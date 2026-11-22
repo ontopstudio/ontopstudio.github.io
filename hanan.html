@@ -41,6 +41,8 @@ const fmtM=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{month:'long',ye
 const fmtH=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'});
 const pad=n=>String(n).padStart(2,'0'),dstr=(y,m,d)=>y+'-'+pad(m+1)+'-'+pad(d),fromS=s=>{const a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2])};
 const dayN=s=>DOWN[(fromS(s).getDay()+1)%7],hij=s=>{try{return fmtH.format(fromS(s))}catch(e){return''}};
+const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function san(r){const f=o=>{const n={};Object.keys(o).forEach(k=>{n[k]=typeof o[k]==='string'?esc(o[k]):o[k]});return n};r.bookings=(r.bookings||[]).map(f);r.blocked=(r.blocked||[]).map(f);r.packages=(r.packages||[]).map(f);return r}
 const ST=['بانتظار التأكيد','مؤكد','مكتمل','ملغي'],PAY=['غير مدفوع','عربون','مدفوع كامل'];
 let CODE='',D=null,TAB='cal',YM=null,SEL=null,FIL='pending';
 function jp(params){return new Promise((res,rej)=>{
@@ -61,8 +63,8 @@ async function tryLogin(){
  try{const r=await api('admin_list');if(!r.ok){$('e').textContent=r.error==='auth'?'رمز غير صحيح':'تعذّر الدخول';return}
   try{localStorage.setItem('hcode',CODE)}catch(e){}load(r)}catch(e){$('e').textContent='تعذّر الاتصال، حاولي مرة أخرى'}
 }
-function load(r){D=r;if(!YM){const a=r.today.split('-');YM={y:+a[0],m:+a[1]-1}}render()}
-async function refresh(){try{const r=await api('admin_list');if(r.ok){D=r;render()}else alert('انتهت الجلسة، سجّلي الدخول مجددًا')}catch(e){alert('تعذّر التحديث')}}
+function load(r){D=san(r);if(!YM){const a=r.today.split('-');YM={y:+a[0],m:+a[1]-1}}render()}
+async function refresh(){try{const r=await api('admin_list');if(r.ok){D=san(r);render()}else alert('انتهت الجلسة، سجّلي الدخول مجددًا')}catch(e){alert('تعذّر التحديث')}}
 const act=b=>b.status==='بانتظار التأكيد'||b.status==='مؤكد';
 const phoneIntl=p=>{p=String(p).replace(/\D/g,'');return p.startsWith('0')?'966'+p.slice(1):p};
 function render(){
@@ -102,19 +104,24 @@ function list(){
  $('add2').onclick=()=>form(null,'');wire()
 }
 function card(b){
- const si=ST.indexOf(b.status),wa='https://wa.me/'+phoneIntl(b.phone)+'?text='+encodeURIComponent('أهلًا '+b.name+'، تم تأكيد حجزك مع المصوّرة حنان واصلي (ONTOP Studio) يوم '+dayN(b.date)+' '+b.date+' الساعة '+b.time+'. رقم الحجز: '+b.id);
+ const si=ST.indexOf(b.status),wa='https://wa.me/'+phoneIntl(b.phone)+'?text='+encodeURIComponent('أهلًا '+b.name+'، تم تأكيد حجزك مع المصوّرة حنان واصلي (ONTOP Studio) يوم '+dayN(b.date)+' '+b.date+' الساعة '+b.time+'. العربون '+(D.deposit||500)+' ريال يُخصم من إجمالي الباقة. رقم الحجز: '+b.id);
+ const pr=Number(b.price)||0,exr=D.extraRate||500,tot=pr+(Number(b.extra)||0)*exr,pd=Number(b.paid)||0;
  return `<div class="card" data-id="${b.id}"><div class="t"><span>${dayN(b.date)} ${b.date}${b.time?' · '+b.time:''}</span><span class="badge s${si}">${b.status}</span></div>
  <div style="font-weight:700;margin-top:2px">${b.name}</div>
  <div class="m">${b.pkg}${b.extra?' + '+b.extra+' ساعة إضافية':''} · ${hij(b.date)}</div>
- ${b.place?'<div class="m">📍 '+b.place+'</div>':''}${b.note?'<div class="m">📝 '+b.note+'</div>':''}
+ ${b.place||b.map?'<div class="m">📍 '+(b.place||'')+(b.map?' <a target="_blank" rel="noopener" href="'+b.map+'" style="color:var(--ac2);font-weight:700">فتح على الخرائط</a>':'')+'</div>':''}${b.note?'<div class="m">📝 '+b.note+'</div>':''}
+ ${pr?'<div class="m">💵 الإجمالي <b>'+tot+'</b> ريال (الباقة '+pr+(b.extra?' + '+b.extra+'×'+exr:'')+') · المدفوع '+pd+' · المتبقي <b>'+Math.max(0,tot-pd)+'</b></div>':''}
+ <div class="m" style="color:${b.agree?'#2e7d32':'#c0392b'}">${b.agree?'✅ وافقت العروس على شروط الحجز ('+b.agree.replace('نعم — ','')+')':'⚠️ لا توجد موافقة مسجلة على الشروط'}</div>
  <div class="m">💰 ${b.pay}${b.paid!==''&&b.paid!=null?' — '+b.paid+' ريال':''}${b.snote?' · '+b.snote:''} · <span style="opacity:.7">${b.id}${b.src==='يدوي'?' · يدوي':''}</span></div>
- <div class="acts">${b.status==='بانتظار التأكيد'?'<button class="ok" data-a="ok">✅ تأكيد</button>':''}${b.status==='مؤكد'&&b.date<=D.today?'<button class="ok" data-a="done">✔ تم التصوير</button>':''}${b.phone?'<a href="tel:'+b.phone+'">📞 اتصال</a><a target="_blank" href="'+wa+'">💬 واتساب</a>':''}<button data-a="edit">✏️ تعديل / الدفع</button>${b.status!=='ملغي'?'<button class="no" data-a="cancel">❌ إلغاء</button>':'<button data-a="reopen">↩ إعادة</button>'}<button class="no" data-a="del">🗑</button></div></div>`
+ <div class="acts">${b.status==='بانتظار التأكيد'?'<button class="ok" data-a="ok">✅ تأكيد</button>':''}${b.status==='مؤكد'&&b.date<=D.today?'<button class="ok" data-a="done">✔ تم التصوير</button>':''}${b.pay==='غير مدفوع'?'<button data-a="dep">💰 استلام العربون</button>':''}${b.pay!=='مدفوع كامل'?'<button data-a="full">💵 مدفوع كامل</button>':''}${b.phone?'<a href="tel:'+b.phone+'">📞 اتصال</a><a target="_blank" href="'+wa+'">💬 واتساب</a>':''}<button data-a="edit">✏️ تعديل / الدفع</button>${b.status!=='ملغي'?'<button class="no" data-a="cancel">❌ إلغاء</button>':'<button data-a="reopen">↩ إعادة</button>'}<button class="no" data-a="del">🗑</button></div></div>`
 }
 function wire(){document.querySelectorAll('.card [data-a]').forEach(x=>x.onclick=()=>doAct(x.closest('.card').dataset.id,x.dataset.a))}
 async function patch(id,p){const r=await api('admin_update',{id:id,patch:JSON.stringify(p)});if(!r.ok){alert(r.error||'تعذّر الحفظ');return false}await refresh();return true}
 async function doAct(id,a){
  const b=D.bookings.find(x=>x.id===id);if(!b)return;
- if(a==='ok')return patch(id,{status:'مؤكد'});
+ if(a==='ok'){if(b.pay==='غير مدفوع'&&!confirm('لم يُسجَّل العربون بعد. هل تريدين تأكيد الحجز على أي حال؟'))return;return patch(id,{status:'مؤكد'})}
+ if(a==='dep')return patch(id,{pay:'عربون',paid:D.deposit||500});
+ if(a==='full'){const t=(Number(b.price)||0)+(Number(b.extra)||0)*(D.extraRate||500);return patch(id,{pay:'مدفوع كامل',paid:t||b.paid||''})}
  if(a==='done')return patch(id,{status:'مكتمل'});
  if(a==='cancel'){if(confirm('إلغاء حجز '+b.name+'؟'))patch(id,{status:'ملغي'});return}
  if(a==='reopen')return patch(id,{status:'بانتظار التأكيد'});
@@ -123,19 +130,20 @@ async function doAct(id,a){
 }
 async function blockDay(s,on){let reason='';if(on)reason=prompt('سبب الإغلاق (اختياري)')||'';const r=await api('admin_block',{date:s,on:on?'1':'0',reason:reason});if(r.ok)refresh();else alert(r.error||'تعذّر')}
 function form(b,date){
- const e=!!b,v=b||{date:date||'',time:'',pkg:(D.packages[0]||{}).name||'',extra:0,name:'',phone:'',place:'',note:'',status:'مؤكد',pay:'غير مدفوع',paid:'',snote:''};
+ const e=!!b,v=b||{date:date||'',time:'',pkg:(D.packages[0]||{}).name||'',extra:0,name:'',phone:'',place:'',note:'',status:'مؤكد',pay:'غير مدفوع',paid:'',snote:'',map:'',price:''};
  const opt=(arr,sel)=>arr.map(x=>`<option ${x===sel?'selected':''}>${x}</option>`).join('');
  $('sh').innerHTML=`<h3 style="color:var(--ac2)">${e?'تعديل الحجز '+b.id:'إضافة حجز يدوي'}</h3>
  <label>اسم العروس<input id="f-name" value="${v.name}"></label><label>الجوال<input id="f-phone" type="tel" value="${v.phone}"></label>
  <label>التاريخ<input id="f-date" type="date" value="${v.date}"></label><label>وقت البدء<input id="f-time" type="time" value="${v.time}"></label>
  <label>الباقة<select id="f-pkg">${opt(D.packages.map(p=>p.name),v.pkg)}</select></label><label>ساعات إضافية<input id="f-extra" type="number" min="0" max="10" value="${v.extra}"></label>
- <label>موقع المناسبة<input id="f-place" value="${v.place}"></label><label>ملاحظات العروس<textarea id="f-note" rows="2">${v.note}</textarea></label>
+ <label>القاعة / المدينة<input id="f-place" value="${v.place}"></label><label>رابط الموقع على الخرائط<input id="f-map" value="${v.map||''}"></label><label>سعر الباقة (ريال)<input id="f-price" type="number" min="0" value="${v.price}"></label><label>ملاحظات العروس<textarea id="f-note" rows="2">${v.note}</textarea></label>
  <label>حالة الحجز<select id="f-status">${opt(ST,v.status)}</select></label><label>حالة الدفع<select id="f-pay">${opt(PAY,v.pay)}</select></label>
  <label>المبلغ المدفوع (ريال)<input id="f-paid" type="number" min="0" value="${v.paid}"></label><label>ملاحظات الاستديو<textarea id="f-snote" rows="2">${v.snote}</textarea></label>
  <div class="err" id="f-e"></div><div class="acts"><button class="ok" id="f-save">حفظ</button><button id="f-x">إلغاء</button></div>`;
  $('ov').style.display='block';$('f-x').onclick=()=>$('ov').style.display='none';
  $('f-save').onclick=async()=>{
-  const o={name:$('f-name').value,phone:$('f-phone').value,date:$('f-date').value,time:$('f-time').value,pkg:$('f-pkg').value,extra:$('f-extra').value||0,place:$('f-place').value,note:$('f-note').value,status:$('f-status').value,pay:$('f-pay').value,paid:$('f-paid').value,snote:$('f-snote').value};
+  const o={name:$('f-name').value,phone:$('f-phone').value,date:$('f-date').value,time:$('f-time').value,pkg:$('f-pkg').value,extra:$('f-extra').value||0,place:$('f-place').value,note:$('f-note').value,status:$('f-status').value,pay:$('f-pay').value,paid:$('f-paid').value,snote:$('f-snote').value,map:$('f-map').value,price:$('f-price').value};
+  if(!e&&o.price==='')o.price=(D.packages.find(p=>p.name===o.pkg)||{}).price||'';
   if(!o.name.trim()||!o.date){$('f-e').textContent='اكتبي الاسم والتاريخ';return}
   let r;if(e){const p={};Object.keys(o).forEach(k=>{if(String(o[k])!==String(v[k]==null?'':v[k]))p[k]=o[k]});if(!Object.keys(p).length){$('ov').style.display='none';return}r=await api('admin_update',{id:b.id,patch:JSON.stringify(p)})}
   else r=await api('admin_add',{d:JSON.stringify(o)});
