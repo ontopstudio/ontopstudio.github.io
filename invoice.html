@@ -60,7 +60,7 @@ function login(){
 async function tryLogin(){
  CODE=$('c').value.trim();if(!CODE)return;$('e').textContent='جارٍ التحقق...';
  try{const r=await api('admin_orders');if(!r.ok){$('e').textContent=r.error==='auth'?'رمز غير صحيح (يلزم رمز الاستديو وليس رمز حنان)':'تعذّر الدخول';return}
-  try{localStorage.setItem('icode',CODE)}catch(e){}D=r;DR=newDraft();render()}catch(e){$('e').textContent='تعذّر الاتصال، حاول مرة أخرى'}
+  try{localStorage.setItem('icode',CODE)}catch(e){}D=r;DR=newDraft();paramDraft();render()}catch(e){$('e').textContent='تعذّر الاتصال، حاول مرة أخرى'}
 }
 async function reload(){try{const r=await api('admin_orders');if(r.ok){D=r;return true}}catch(e){}return false}
 /* ---------- بناء الفاتورة ---------- */
@@ -88,6 +88,7 @@ function render(){
  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;render()});
  TAB==='new'?formView():listView()
 }
+function paramDraft(){const q=new URLSearchParams(location.search),ph=q.get('ph'),no=q.get('no');if(!ph||!no)return;const rows=D.orders.filter(o=>o.no===no);if(!rows.length)return;DR.ph=ph;DR.phone=rows[0].phPhone||'';DR.sel[no]=true;DR.orders=[no];DR.lines=buildLines([no])}
 function phNames(){return [...new Set(D.orders.map(o=>o.ph.trim()).filter(Boolean))].sort()}
 function formView(){
  const names=phNames();
@@ -167,5 +168,5 @@ function listAct(no,a){
  if(a==='edit'){DR={no:v.no,date:v.date,ph:v.ph,phone:v.phone,tax:v.tax,lines:v.lines.map(l=>({d:l[0],q:l[1],u:l[2]})),orders:v.orders||[],discP:0,discF:v.disc||'',notes:v.notes,status:v.status,sel:{}};(v.orders||[]).forEach(n=>DR.sel[n]=true);TAB='new';render()}
 }
 (async()=>{let c='';try{c=localStorage.getItem('icode')||''}catch(e){}
- if(c&&URL_){CODE=c;try{const r=await api('admin_orders');if(r.ok){D=r;DR=newDraft();render();return}}catch(e){}}login()})();
+ if(c&&URL_){CODE=c;try{const r=await api('admin_orders');if(r.ok){D=r;DR=newDraft();paramDraft();render();return}}catch(e){}}login()})();
 </script></body></html>

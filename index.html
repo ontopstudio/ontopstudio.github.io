@@ -78,6 +78,12 @@ h2{font-size:24px;font-weight:800;margin-bottom:4px}
 .terms{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.9;color:var(--tx)}.terms ol{padding-inline-start:20px;margin:0}.terms li{margin-bottom:4px}
 .ck{display:flex!important;align-items:flex-start;gap:8px;margin-top:12px;font-size:14.5px;font-weight:700}.ck input{width:22px!important;height:22px;margin:0!important;flex:none}
 .sumbox{margin-top:14px;background:var(--card);border:1px dashed var(--ac);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.9}
+.mini{display:inline-block;background:var(--card);border:1px solid var(--ln);border-radius:30px;padding:8px 18px;font-size:14px;color:var(--mut);text-decoration:none}.mini b{color:var(--ac)}
+#pkgs-top,#studio-in{scroll-margin-top:72px}
+#hpm{display:none;position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;padding-bottom:40px}
+.hq{font-size:19px;font-weight:800;margin:6px 0 14px;color:var(--ac2)}.hq-s{font-size:12.5px;color:var(--mut)}
+.hr2{background:var(--card);border:1.5px solid var(--ac);border-radius:18px;padding:18px;text-align:center}.hr2 h3{font-size:22px;color:var(--ac2)}.hr2 .pp{margin:4px 0 8px}.hr2 ul{list-style:none;padding:0;text-align:right;margin:10px 0}.hr2 li{font-size:14px;color:var(--mut);padding:5px 0;border-bottom:1px dashed var(--ln)}.hr2 li::before{content:"✓";color:var(--ac);font-weight:800;margin-inline-end:8px}
+.why{font-size:13.5px;line-height:1.9;color:var(--tx);background:var(--bg);border-radius:12px;padding:10px 12px;margin:10px 0;text-align:right}
 .tw{overflow-x:auto}
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:14px}
 th,td{padding:10px 12px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}
@@ -94,26 +100,28 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px 0 30px}
 </head>
 <body>
 <header><div class="w"><div class="logo">ON<b>TOP</b></div>
-<nav><a href="#albums">الألبومات</a><a href="#mats">الخامات</a><a href="#prices">الأسعار</a><a href="#studio">التصوير</a><a href="#works">أعمال</a><a href="#print">المطبعة</a><a href="#contact">تواصل</a></nav></div></header>
+<nav><a href="#albums">الألبومات</a><a href="#mats">الخامات</a><a href="#prices">الأسعار</a><a href="#studio">التصوير</a><a href="#studio-in">خدمات الاستديو</a><a href="#pkgs-top">باقات التصوير</a><a href="#works">أعمال</a><a href="#print">المطبعة</a><a href="#contact">تواصل</a></nav></div></header>
 <div class="w">
 <div class="hero">
 <img class="lg" id="lg" alt="ONTOP Studio">
 <h1>نصنع <span>ذكرياتك</span> ونطبعها بأناقة</h1>
 <p>استديو تصوير فوتوغرافي ومطبعة ألبومات: تصوير شخصي وزواجات ومناسبات، وتصميم وطباعة ألبومات بخامات وأشكال متنوعة.</p>
-<a class="btn" href="#albums">تصفح الألبومات</a><a class="btn o" href="#contact">احجز الآن</a><div style="margin-top:14px"><button class="btn" id="hb" style="display:none;border:0;font-family:inherit;cursor:pointer;background:#2f4160">🛒 تسجيل طلب جديد</button><button class="btn o" id="lgb" style="font-family:inherit;cursor:pointer;margin-inline-start:0">🔒 بوابة المصوّرات</button><div id="who" style="margin-top:10px;font-size:14px;color:var(--mut)"></div></div>
+<a class="btn" href="#albums">تصفح الألبومات</a><a class="btn o" href="#pkgs-top">📸 تصفح باقات التصوير</a><div style="margin-top:14px"><a class="mini" href="#studio-in">📷 تصوير شخصي أو أحوال أو فيزا؟ <b>خدمات التصوير داخل الاستديو ←</b></a></div><div style="margin-top:14px"><button class="btn" id="hb" style="display:none;border:0;font-family:inherit;cursor:pointer;background:#2f4160">🛒 تسجيل طلب جديد</button><button class="btn o" id="lgb" style="font-family:inherit;cursor:pointer;margin-inline-start:0">🔒 بوابة المصوّرات</button><div id="who" style="margin-top:10px;font-size:14px;color:var(--mut)"></div></div>
 </div>
 <section id="albums"><h2>الألبومات</h2><div class="sub" id="upd"></div><div id="cols"></div></section>
 <section id="mats"><h2>الخامات</h2><div class="sub">اختر خامة ألبومك ولونها، وأخبرنا برقم اللون عبر واتساب</div><div id="mcols"></div></section>
 <section id="prices"><h2>جدول الأسعار</h2><div class="sub">الأسعار قابلة للتغيير، تواصل معنا للتأكيد</div>
 <div id="pl"></div></section>
 <section id="studio"><h2>خدمات الاستديو</h2><div class="sub">التصوير داخل الاستديو وخارجه، والدورات التدريبية</div><div class="g" id="sv"></div></section>
-<section id="works"><h2>من أعمال المصوّرة حنان واصلي</h2><div class="sub">لقطات من تصوير الزواجات</div><div class="row vr" id="vr"></div><div style="text-align:center;margin-top:14px"><a class="btn" href="https://www.tiktok.com/@hananwasliy" target="_blank" rel="noopener">شاهد المزيد على تيك توك</a></div><h3 class="ph">باقات التصوير مع المصوّرة حنان واصلي</h3><div style="text-align:center;margin-bottom:16px"><button class="btn" id="bk-open" style="border:0;font-family:inherit;cursor:pointer;background:#2f4160">📅 احجزي موعدك مع حنان</button></div><div class="pkgs" id="pkgs"></div><div class="pnote" id="pnote"></div></section>
+<section id="studio-in"><h2>خدمات التصوير داخل الاستديو</h2><div class="sub">الحضور مباشرة أو بموعد مسبق عبر واتساب</div><div class="g" id="sin"></div>
+<div class="pnote" style="margin-top:16px;text-align:center"><b>الحضور مباشرة أو بموعد مسبق عبر واتساب.</b><br>للأسعار اضغطي «اسأل عن السعر» على الخدمة المطلوبة.<div style="margin-top:12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn o" target="_blank" rel="noopener" href="https://maps.app.goo.gl/GHAVqQpXjMXq39Co6">📍 الموقع وأوقات الدوام على الخرائط</a><a class="btn" target="_blank" rel="noopener" id="sin-wa" href="#">💬 احجزي موعدًا عبر واتساب</a></div></div></section>
+<section id="works"><h2>من أعمال المصوّرة حنان واصلي</h2><div class="sub">لقطات من تصوير الزواجات</div><div class="row vr" id="vr"></div><div style="text-align:center;margin-top:14px"><a class="btn" href="https://www.tiktok.com/@hananwasliy" target="_blank" rel="noopener">شاهد المزيد على تيك توك</a></div><h3 class="ph" id="pkgs-top">باقات التصوير مع المصوّرة حنان واصلي</h3><div style="text-align:center;margin-bottom:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" id="bk-open" style="border:0;font-family:inherit;cursor:pointer;background:#2f4160">📅 احجزي موعدك مع حنان</button><button class="btn" id="hp-open" style="border:0;font-family:inherit;cursor:pointer">✨ ساعديني أختار</button></div><div class="pkgs" id="pkgs"></div><div class="pnote" id="pnote"></div></section>
 <section id="print"><h2>خدمات المطبعة</h2><div class="sub">من التصميم إلى الطباعة والتجليد</div><div class="g" id="pvv"></div></section>
 <section id="contact"><div class="ct"><h2>جاهزون لخدمتك</h2><p id="addr"></p>
 <a class="btn" id="wa" href="#">واتساب</a><a class="btn o" href="https://maps.app.goo.gl/GHAVqQpXjMXq39Co6" target="_blank" rel="noopener">الموقع على الخرائط</a><a class="btn o" href="https://www.tiktok.com/@ontop_studio1" target="_blank" rel="noopener">تيك توك الاستديو</a></div></section>
 </div>
 <div id="lb"><img alt=""><button id="pv">›</button><button id="nx">‹</button><div id="cn"></div></div>
-<div id="bm"></div><div id="cm"></div><div id="lgm"></div><div id="bkm"></div><button id="fab" style="display:none">🛒 صمّم ألبومك</button>
+<div id="bm"></div><div id="cm"></div><div id="lgm"></div><div id="bkm"></div><div id="hpm"></div><button id="fab" style="display:none">🛒 صمّم ألبومك</button>
 <footer>© ONTOP Studio</footer>
 <script src="photographers.js"></script>
 <script>
@@ -174,16 +182,20 @@ function rFab(){$('fab').textContent=CART.length?'🛒 السلة ('+CART.length
 function szList(){const w=B.f!=null&&FORMS[B.f].n.indexOf('خشب')>-1;return SZ.map((x,i)=>({x:x,i:i})).filter(o=>!(w&&o.x.n.indexOf('A3')>-1))}
 const chip=(g,v,on,h)=>`<button class="chip${on?' on':''}" data-g="${g}" data-v="${v}">${h}</button>`;
 function rForms(){$('b-f').innerHTML=FORMS.map((f,i)=>chip('f',i,B.f===i,`<img src="${f.img}" alt=""><span>${f.n}</span>`)).join('')}
+function rImgs(){const box=$('b-fi');if(B.f==null){box.innerHTML='';return}const c=SITE.collections[B.f];
+ box.innerHTML='<div style="font-size:13px;color:var(--mut);margin:12px 0 6px">اختاري الصورة الأقرب لما تريده العروس (اختياري):</div><div class="ch" style="gap:6px">'+c.i.map((x,j)=>`<button class="chip${B.i===j?' on':''}" data-g="i" data-v="${j}" style="padding:3px"><img src="${IMG[x]}" alt="" style="width:72px;height:72px;margin:0 0 2px;object-fit:cover;border-radius:8px"><small>صورة ${j+1}</small></button>`).join('')+'</div>'}
+function fnm(it){return it.f+(it.fj!=null?' — صورة رقم '+(it.fj+1):'')}
+function imgF(it){return it.fj!=null?'g'+it.fx+'-'+it.fj:'f'+it.fx}
 function rSizes(){$('b-s').innerHTML=B.f==null?'<div style="font-size:13px;color:var(--mut)">اختر شكل الألبوم أولًا</div>':szList().map(o=>chip('s',o.i,B.s===o.i,o.x.n.replace('ألبوم ','')+'<small>'+o.x.d+' · '+money(o.x.p)+' ريال</small>')).join('')}
 function rMats(){$('b-m').innerHTML=MATS.map((m,i)=>chip('m',i,B.m===i,m.n)).join('')}
 function rColors(){if(B.m==null){$('b-c').innerHTML='';return}const m=MATS[B.m];$('b-c').innerHTML='<div class="tg'+(m.n==='جلود'?'':' wide')+'" style="padding:12px 0 0">'+m.s.map((u,j)=>`<button class="tl${B.c===j?' on':''}" data-g="c" data-v="${j}" style="background-image:url(${u})"><i>${j+1}</i></button>`).join('')+'</div><div style="font-size:13px;color:var(--mut);margin-top:8px">'+(B.c==null?'اختر لون الخامة':'اللون المختار: رقم '+(B.c+1))+'</div>'}
 function rNames(){$('b-n').innerHTML=NMS.map((n,i)=>chip('n',i,B.n===i,n)).join('')}
 function rExt(){$('b-x').innerHTML=EXT.map((e,i)=>chip('x',i,B.x.indexOf(i)>-1,e.n+'<small>+'+e.p+' ريال</small>')).join('')}
 function openB(){
- B={f:null,s:null,m:null,c:null,n:null,x:[]};
+ B={f:null,i:null,s:null,m:null,c:null,n:null,x:[]};
  $('bm').innerHTML=`<div class="sh"><h3>صمّم ألبومك</h3><button id="b-close" aria-label="إغلاق">×</button></div><div class="sb">
  <div class="bs fm"><h4>اسم العروس</h4><input id="b-bride" value="${BR}" placeholder="اسم العروس صاحبة هذا الألبوم"></div>
- <div class="bs"><h4>1) شكل الألبوم</h4><div class="ch" id="b-f"></div></div>
+ <div class="bs"><h4>1) شكل الألبوم</h4><div class="ch" id="b-f"></div><div id="b-fi"></div></div>
  <div class="bs"><h4>2) المقاس</h4><div class="ch" id="b-s"></div></div>
  <div class="bs"><h4>3) الخامة ولونها</h4><div class="ch" id="b-m"></div><div id="b-c"></div></div>
  <div class="bs"><h4>4) طريقة كتابة الأسماء</h4><div class="ch" id="b-n"></div>
@@ -192,7 +204,7 @@ function openB(){
  <div class="bs fm"><h4>6) وصف أو طلبات خاصة</h4><textarea id="b-note" rows="3" placeholder="أي تفاصيل أخرى تريدها"></textarea></div>
  <div class="err" id="b-err"></div></div>
  <div class="bar"><span class="tot" id="b-tot"></span><button class="btn" id="b-add">أضف إلى السلة</button></div>`;
- rForms();rSizes();rMats();rColors();rNames();rExt();
+ rForms();rImgs();rSizes();rMats();rColors();rNames();rExt();
  $('bm').style.display='block';$('bm').scrollTop=0;lock(1)
 }
 function itemPrice(){return SZ[B.s].p+B.x.reduce((a,i)=>a+EXT[i].p,0)}
@@ -200,13 +212,13 @@ function closeB(){$('bm').style.display='none';lock(0)}
 function addItem(){
  const miss=[];const br=$('b-bride').value.trim();if(!br)miss.push('اسم العروس');if(B.f==null)miss.push('شكل الألبوم');if(B.s==null)miss.push('المقاس');if(B.m==null)miss.push('الخامة');else if(B.c==null)miss.push('لون الخامة');if(B.n==null)miss.push('طريقة الأسماء');
  if(miss.length){$('b-err').textContent='فضلًا اختر: '+miss.join('، ');return}
- CART.push({br:br,fx:B.f,fi:FORMS[B.f].img,ct:MATS[B.m].s[B.c],f:FORMS[B.f].n,s:SZ[B.s].n.replace('ألبوم ',''),sd:SZ[B.s].d,m:MATS[B.m].n,c:B.c+1,nm:NMS[B.n],names:$('b-names').value.trim(),x:B.x.map(i=>EXT[i].n),note:$('b-note').value.trim(),p:itemPrice()});
+ CART.push({br:br,fx:B.f,fj:B.i,fi:(B.i!=null?IMG[SITE.collections[B.f].i[B.i]]:FORMS[B.f].img),ct:MATS[B.m].s[B.c],f:FORMS[B.f].n,s:SZ[B.s].n.replace('ألبوم ',''),sd:SZ[B.s].d,m:MATS[B.m].n,c:B.c+1,nm:NMS[B.n],names:$('b-names').value.trim(),x:B.x.map(i=>EXT[i].n),note:$('b-note').value.trim(),p:itemPrice()});
  BR=br;closeB();rFab();openC()
 }
 function total(){return CART.reduce((a,i)=>a+i.p,0)}
 function rCart(){
  $('cm').innerHTML=`<div class="sh"><h3>السلة</h3><button id="c-close" aria-label="إغلاق">×</button></div><div class="sb">`+
- (CART.length?CART.map((it,k)=>`<div class="ci"><button class="rm" data-r="${k}">حذف</button><b>ألبوم ${k+1} — العروس: ${it.br}</b><br>الشكل: ${it.f}<br>المقاس: ${it.s} (${it.sd})<br>الخامة: ${it.m} — اللون رقم ${it.c}<br>الأسماء: ${it.nm}${it.names?' — '+it.names:''}${it.x.length?'<br>إضافات: '+it.x.join('، '):''}${it.note?'<br>ملاحظات: '+it.note:''}<br><b>${money(it.p)} ريال</b></div>`).join(''):'<div class="ci">السلة فارغة</div>')+
+ (CART.length?CART.map((it,k)=>`<div class="ci"><button class="rm" data-r="${k}">حذف</button><b>ألبوم ${k+1} — العروس: ${it.br}</b><br>الشكل: ${fnm(it)}<br>المقاس: ${it.s} (${it.sd})<br>الخامة: ${it.m} — اللون رقم ${it.c}<br>الأسماء: ${it.nm}${it.names?' — '+it.names:''}${it.x.length?'<br>إضافات: '+it.x.join('، '):''}${it.note?'<br>ملاحظات: '+it.note:''}<br><b>${money(it.p)} ريال</b></div>`).join(''):'<div class="ci">السلة فارغة</div>')+
  `<div class="bs"><button class="chip" id="c-more">+ إضافة ألبوم آخر</button> <button class="chip" id="c-img">📷 مشاركة الطلب كصورة</button> <button class="chip" id="c-new">🗑️ تفريغ السلة</button></div>
  <div class="bs fm"><h4>بيانات المصوّرة</h4><label>اسم المصوّرة<input id="c-n" list="phn" value="${CUS.n}" placeholder="اكتبي اسمك" autocomplete="off"></label><datalist id="phn">${(typeof PHNAMES!=='undefined'?PHNAMES:[]).map(n=>`<option value="${n}">`).join('')}</datalist><label>رقم جوال المصوّرة<input id="c-p" type="tel" inputmode="tel" value="${CUS.p}" placeholder="05xxxxxxxx"></label></div>
  <div class="err" id="c-err"></div><div style="font-size:12.5px;color:var(--mut);margin-top:8px">الأسعار تقديرية، ويؤكدها الاستديو معك بعد استلام الطلب.</div></div>
@@ -222,7 +234,7 @@ const SHEET_KEY=(typeof SHEET_KEY_EXT!=='undefined')?SHEET_KEY_EXT:'';
 function pushSheet(no,ph){
  if(!SHEET_URL)return;
  const d=new Date().toLocaleString('en-GB');
- const rows=CART.map(it=>[no,d,CUS.n,ph,it.br,it.f,it.s+' ('+it.sd+')',it.m,it.c,it.nm,it.names,it.x.join('، '),it.note,it.p,'جديد']);
+ const rows=CART.map(it=>[no,d,CUS.n,ph,it.br,fnm(it),it.s+' ('+it.sd+')',it.m,it.c,it.nm,it.names,it.x.join('، '),it.note,it.p,'جديد']);
  try{fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:SHEET_KEY,rows:rows})}).catch(function(){})}catch(e){}
 }
 function chk(){
@@ -235,7 +247,7 @@ function chk(){
 function buildMsg(ph){
  const d=new Date(),no=CARTNO||(CARTNO='ON-'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+Math.floor(100+Math.random()*900));
  let m='*طلب جديد — ONTOP Studio*\nرقم الطلب: '+no+'\n\n*بيانات المصوّرة*\nالاسم: '+CUS.n+'\nالجوال: '+ph+'\nعدد الألبومات: '+CART.length+'\nعدد العرايس: '+new Set(CART.map(i=>i.br)).size+'\n';
- CART.forEach((it,k)=>{m+='\n━━━━━━━━━━\n*الألبوم '+(k+1)+' — العروس: '+it.br+'*\nالشكل: '+it.f+'\nصورة الشكل: '+SITE_URL+'img/f'+it.fx+'.jpg\nفي الموقع: '+SITE_URL+'#f'+it.fx+'\nالمقاس: '+it.s+' ('+it.sd+')\nالخامة: '+it.m+' — اللون رقم '+it.c+'\nطريقة الأسماء: '+it.nm+'\nالأسماء والتاريخ: '+(it.names||'—')+'\nالإضافات: '+(it.x.length?it.x.join('، '):'—')+'\nملاحظات: '+(it.note||'—')+'\nالسعر التقديري: '+money(it.p)+' ريال\n'});
+ CART.forEach((it,k)=>{m+='\n━━━━━━━━━━\n*الألبوم '+(k+1)+' — العروس: '+it.br+'*\nالشكل: '+fnm(it)+'\nصورة الشكل: '+SITE_URL+'img/'+imgF(it)+'.jpg\nفي الموقع: '+SITE_URL+'#f'+it.fx+(it.fj!=null?'-'+it.fj:'')+'\nالمقاس: '+it.s+' ('+it.sd+')\nالخامة: '+it.m+' — اللون رقم '+it.c+'\nطريقة الأسماء: '+it.nm+'\nالأسماء والتاريخ: '+(it.names||'—')+'\nالإضافات: '+(it.x.length?it.x.join('، '):'—')+'\nملاحظات: '+(it.note||'—')+'\nالسعر التقديري: '+money(it.p)+' ريال\n'});
  m+='\n━━━━━━━━━━\n*الإجمالي التقديري: '+money(total())+' ريال*\n(الأسعار تقديرية ويؤكدها الاستديو)';
  return {m:m,no:no}
 }
@@ -257,7 +269,7 @@ async function shareImg(){
  const W=1080,P=40,TXR=766,TW=706,FF='Tajawal,Arial,sans-serif';
  let c=document.createElement('canvas');c.width=W;c.height=100;let x=c.getContext('2d');
  x.direction='rtl';x.font='400 27px '+FF;
- const rows=CART.map(it=>{const L=[];L.push({t:'العروس: '+it.br,b:1,s:33,coral:1});L.push({t:'ألبوم — '+it.f,b:1,s:29});
+ const rows=CART.map(it=>{const L=[];L.push({t:'العروس: '+it.br,b:1,s:33,coral:1});L.push({t:'ألبوم — '+fnm(it),b:1,s:29});
   [['المقاس: '+it.s+' ('+it.sd+')'],['الخامة: '+it.m+' — اللون رقم '+it.c],['الأسماء: '+it.nm+(it.names?' — '+it.names:'')]].forEach(a=>wrapT(x,a[0],TW).forEach(t=>L.push({t:t,s:27})));
   if(it.x.length)wrapT(x,'إضافات: '+it.x.join('، '),TW).forEach(t=>L.push({t:t,s:27}));
   if(it.note)wrapT(x,'ملاحظات: '+it.note,TW).slice(0,3).forEach(t=>L.push({t:t,s:27}));
@@ -298,7 +310,8 @@ async function shareImg(){
 $('bm').onclick=e=>{
  const t=e.target.closest('[data-g]');
  if(t){const g=t.dataset.g,v=+t.dataset.v;$('b-err').textContent='';
-  if(g==='f'){B.f=v;if(B.s!=null&&!szList().some(o=>o.i===B.s))B.s=null;rForms();rSizes()}
+  if(g==='f'){B.f=v;B.i=null;if(B.s!=null&&!szList().some(o=>o.i===B.s))B.s=null;rForms();rImgs();rSizes()}
+  else if(g==='i'){B.i=(B.i===v?null:v);rImgs()}
   else if(g==='s'){B.s=v;rSizes()}
   else if(g==='m'){B.m=v;B.c=null;rMats();rColors()}
   else if(g==='c'){B.c=v;rColors()}
@@ -445,6 +458,33 @@ $('bkm').onclick=e=>{
 $('bkm').addEventListener('input',e=>{if(e.target.id==='bk-tm'){BKS.time=e.target.value;$('bk-s').innerHTML=dayN(BKS.date)+' '+BKS.date+'<br>'+hij(BKS.date)+(BKS.time?' · '+BKS.time:'')}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(b)openBk(PKGS[+b.dataset.bk].n);if(e.target.id==='bk-open')openBk(null)});
 
+/* ===== خدمات التصوير داخل الاستديو + ساعديني أختار ===== */
+const SIN=[{i:'🧑‍🎨',n:'تصوير شخصي',d:'صور بورتريه بإضاءة احترافية داخل الاستديو.'},{i:'🪪',n:'تصوير الأحوال الشخصية',d:'صور رسمية للهويات والمعاملات.'},{i:'✈️',n:'تصوير الشنقن والفيزا',d:'صور التأشيرات والفيزا بالمقاسات المطلوبة.'},{i:'👶',n:'تصوير الأطفال',d:'جلسات تصوير للأطفال داخل الاستديو.'},{i:'👨‍👩‍👧',n:'تصوير عائلي',d:'جلسات عائلية بأجواء مريحة.'},{i:'🎓',n:'تصوير التخرج',d:'صور تخرج داخل الاستديو.'},{i:'📦',n:'تصوير المنتجات',d:'تصوير منتجات بإضاءة احترافية للمتاجر والإعلانات.'}];
+(function(){const w=n=>'https://wa.me/'+SITE.whatsapp+'?text='+encodeURIComponent(n);
+ $('sin').innerHTML=SIN.map(s=>`<div class="c"><div class="ic">${s.i}</div><h3>${s.n}</h3><p>${s.d}</p><div style="margin-top:10px"><a class="ord" target="_blank" rel="noopener" href="${w('أرغب بالسؤال عن سعر خدمة: '+s.n)}">اسأل عن السعر ←</a></div></div>`).join('');
+ $('sin-wa').href=w('أرغب بحجز موعد للتصوير داخل الاستديو')})();
+const HQ=[{q:'كم ساعة تحتاجين التصوير؟',o:[['حتى 3 ساعات',0],['4 ساعات',1],['يوم كامل (حتى 10 ساعات)',2]]},{q:'هل تريدين تصوير الفيرست لوك؟',o:[['نعم',1],['لا',0]]},{q:'ماذا عن الصور العائلية والعرض التشويقي؟',o:[['لا أحتاج',0],['صور عائلية (8 أو 10 صور)',1],['عرض تشويقي داخل القاعة',2]]}];
+let HA={s:0,a:[]};
+function hpOpen(){HA={s:0,a:[]};hpR();$('hpm').style.display='block';lock(1);$('hpm').scrollTop=0}
+function hpClose(){$('hpm').style.display='none';lock(0)}
+function hpRec(){const a=HA.a,hrs=[3,4,10];let idx=a[0],why=['اخترتِ '+['حتى 3 ساعات','4 ساعات','يومًا كاملًا'][a[0]]+' من التصوير.'],note='';
+ if(a[1]===1&&idx<1){idx=1;why=['الباقة الاقتصادية لا تشمل تصوير الفيرست لوك، فاخترنا لك الفضية (4 ساعات).']}else if(a[1]===1)why.push('الفيرست لوك مشمول في هذه الباقة.');
+ if(a[2]===1){if(idx<1){idx=1;why.push('الصور العائلية متوفرة في الفضية والفل داي، فاخترنا لك الفضية.')}else why.push('الصور العائلية مشمولة في هذه الباقة.')}
+ if(a[2]===2){if(idx<2)note='العرض التشويقي داخل القاعة مشمول في باقة الفل داي، ويمكن إضافته كخدمة اختيارية للباقتين الاقتصادية والفضية. اسألي الاستديو عن سعره.';else why.push('العرض التشويقي داخل القاعة مشمول في الفل داي.')}
+ return {p:PKGS[idx],why:why,note:note}}
+function hpR(){const m=$('hpm');
+ if(HA.s<HQ.length){const q=HQ[HA.s];
+  m.innerHTML=`<div class="sh"><h3>ساعديني أختار الباقة</h3><button id="hp-x" aria-label="إغلاق">×</button></div><div class="sb"><div class="bs"><div class="hq-s">السؤال ${HA.s+1} من ${HQ.length}</div><div class="hq">${q.q}</div><div class="ch" style="flex-direction:column;align-items:stretch">${q.o.map(o=>`<button class="chip" data-hp="${o[1]}" style="text-align:right;font-size:15px;padding:13px 16px">${o[0]}</button>`).join('')}</div>${HA.s?'<div style="margin-top:14px"><button class="chip" id="hp-b">→ رجوع</button></div>':''}</div></div>`;return}
+ const r=hpRec(),p=r.p,wa='https://wa.me/'+SITE.whatsapp+'?text='+encodeURIComponent('أرغب بالاستفسار عن: '+p.n+' مع المصوّرة حنان واصلي');
+ m.innerHTML=`<div class="sh"><h3>الباقة المناسبة لك</h3><button id="hp-x" aria-label="إغلاق">×</button></div><div class="sb"><div class="bs"><div class="hr2"><div class="hq-s">اخترنا لك</div><h3>${p.n}</h3><div class="pp">${String(p.p).replace(/\B(?=(\d{3})+(?!\d))/g,',')} <small>ريال</small></div><div style="font-weight:700;color:var(--ac)">${p.h}</div><ul>${p.f.map(x=>'<li>'+x+'</li>').join('')}</ul><div class="why">${r.why.join('<br>')}${r.note?'<br><b>ملاحظة:</b> '+r.note:''}</div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" data-hpbk="${p.n}" style="border:0;font-family:inherit;cursor:pointer;background:#2f4160">📅 احجزي هذه الباقة</button><a class="btn o" target="_blank" rel="noopener" href="${wa}">💬 اسألي عن الباقة</a></div><div style="margin-top:14px"><button class="chip" id="hp-r">↻ إعادة الاختبار</button></div></div></div></div>`}
+$('hpm').onclick=e=>{const t=e.target;
+ if(t.id==='hp-x'){hpClose();return}
+ if(t.id==='hp-r'){HA={s:0,a:[]};hpR();return}
+ if(t.id==='hp-b'){HA.s--;HA.a.pop();hpR();return}
+ const o=t.closest('[data-hp]');if(o){HA.a.push(+o.dataset.hp);HA.s++;hpR();$('hpm').scrollTop=0;return}
+ const b=t.closest('[data-hpbk]');if(b){const n=b.dataset.hpbk;hpClose();openBk(n)}};
+$('hp-open').onclick=hpOpen;
+
 let K=0,J=0;
 function show(){const l=SITE.collections[K].i;$('lb').firstElementChild.src=IMG[l[J]];$('cn').textContent=(J+1)+" / "+l.length;$('lb').style.display='flex'}
 function mv(d){const n=SITE.collections[K].i.length;J=(J+d+n)%n;show()}
@@ -454,7 +494,7 @@ $('lb').onclick=()=>{$('lb').style.display='none'};
 let sx=0;$('lb').ontouchstart=e=>{sx=e.touches[0].clientX};
 $('lb').ontouchend=e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)mv(d>0?1:-1)};
 
-function route(){const m=/^#f(\d+)$/.exec(location.hash);if(m&&SITE.collections[+m[1]]){K=+m[1];J=0;show()}}
+function route(){const m=/^#f(\d+)(?:-(\d+))?$/.exec(location.hash);if(m&&SITE.collections[+m[1]]){K=+m[1];J=Math.min(+m[2]||0,SITE.collections[K].i.length-1);show()}}
 window.addEventListener('hashchange',route);route();
 </script>
 </body>
