@@ -259,7 +259,7 @@ function buildMsg(ph){
  const d=new Date(),no=CARTNO||(CARTNO='ON-'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+Math.floor(100+Math.random()*900));
  let m='*طلب جديد — ONTOP Studio*\nرقم الطلب: '+no+'\n\n*بيانات المصوّرة*\nالاسم: '+CUS.n+'\nالجوال: '+ph+'\nعدد الألبومات: '+CART.length+'\nعدد العرايس: '+new Set(CART.map(i=>i.br)).size+'\n';
  CART.forEach((it,k)=>{m+='\n━━━━━━━━━━\n*الألبوم '+(k+1)+' — العروس: '+it.br+'*\nالشكل: '+fnm(it)+(it.cu?'\nصورة الشكل: مرفقة مع الطلب (تُرسل في نفس المحادثة)':'\nصورة الشكل: '+SITE_URL+'img/'+imgF(it)+'.jpg\nفي الموقع: '+SITE_URL+'#f'+it.fx+(it.fj!=null?'-'+it.fj:''))+'\nالمقاس: '+it.s+' ('+it.sd+')\nالخامة: '+it.m+' — اللون رقم '+it.c+'\nطريقة الأسماء: '+it.nm+'\nالأسماء والتاريخ: '+(it.names||'—')+'\nالإضافات: '+(it.x.length?it.x.join('، '):'—')+'\nملاحظات: '+(it.note||'—')+'\nالسعر التقديري: '+money(it.p)+' ريال\n'});
- m+='\n━━━━━━━━━━\n*الإجمالي التقديري: '+money(total())+' ريال*\n(الأسعار تقديرية ويؤكدها الاستديو)';
+ m+='\n━━━━━━━━━━\n*الإجمالي: '+money(total())+' ريال*\n(الأسعار تقديرية ويؤكدها الاستديو)';
  return {m:m,no:no}
 }
 function send(){
@@ -317,14 +317,14 @@ async function shareImg(mode){
   y+=rw.h+22
  });
  x.fillStyle='#2f4160';rrect(x,P,y,W-2*P,100,22);x.fill();
- x.textAlign='right';x.fillStyle='#fff';x.font='800 38px '+FF;x.fillText('الإجمالي التقديري: '+money(total())+' ريال',W-P-30,y+64);
+ x.textAlign='right';x.fillStyle='#fff';x.font='800 38px '+FF;x.fillText('الإجمالي: '+money(total())+' ريال',W-P-30,y+64);
  x.textAlign='center';x.fillStyle='#6f675e';x.font='400 22px '+FF;x.fillText('الأسعار تقديرية ويؤكدها الاستديو',W/2,y+140);
  const pdf=mode==='pdf';const blob=pdf?mkPdf(c):await new Promise(res=>c.toBlob(res,'image/png'));
  const f=new File([blob],no+(pdf?'.pdf':'.png'),{type:pdf?'application/pdf':'image/png'});
  const fl=[f].concat(CART.filter(i=>i.cu).map((i,k)=>d2f(i.fi,'shape-'+(k+1)+'.jpg')));
  if(navigator.canShare&&navigator.canShare({files:fl})){
   $('c-err').textContent='';
-  try{await navigator.share({files:fl,text:m,title:'طلب ONTOP Studio'})}catch(e){}
+  try{await navigator.share({files:fl})}catch(e){}
  }else{
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.appendChild(a);a.click();a.remove();
   $('c-err').textContent='تم حفظ '+(pdf?'ملف الطلب':'صورة الطلب')+' في جهازك. أرفقه في محادثة الواتساب ثم أرسله.'
