@@ -186,23 +186,26 @@ let CART=[],B={},CUS={n:'',p:''},BR='',CARTNO=null;
 const money=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
 const lock=on=>{document.body.style.overflow=on?'hidden':''};
 function rFab(){$('fab').textContent=CART.length?'🛒 السلة ('+CART.length+')':'🛒 صمّم ألبومك'}
-function szList(){const w=B.f!=null&&FORMS[B.f].n.indexOf('خشب')>-1;return SZ.map((x,i)=>({x:x,i:i})).filter(o=>!(w&&o.x.n.indexOf('A3')>-1))}
+function szList(){const w=!B.cu&&B.f!=null&&FORMS[B.f].n.indexOf('خشب')>-1;return SZ.map((x,i)=>({x:x,i:i})).filter(o=>!(w&&o.x.n.indexOf('A3')>-1))}
 const chip=(g,v,on,h)=>`<button class="chip${on?' on':''}" data-g="${g}" data-v="${v}">${h}</button>`;
 function rForms(){$('b-f').innerHTML=FORMS.map((f,i)=>chip('f',i,B.f===i,`<img src="${f.img}" alt=""><span>${f.n}</span>`)).join('')}
 function rImgs(){const box=$('b-fi');if(B.f==null){box.innerHTML='';return}const c=SITE.collections[B.f];
  box.innerHTML='<div style="font-size:13px;color:var(--mut);margin:12px 0 6px">اختاري الصورة الأقرب لما تريده العروس (اختياري):</div><div class="ch" style="gap:6px">'+c.i.map((x,j)=>`<button class="chip${B.i===j?' on':''}" data-g="i" data-v="${j}" style="padding:3px"><img src="${IMG[x]}" alt="" style="width:72px;height:72px;margin:0 0 2px;object-fit:cover;border-radius:8px"><small>صورة ${j+1}</small></button>`).join('')+'</div>'}
-function fnm(it){return it.f+(it.fj!=null?' — صورة رقم '+(it.fj+1):'')}
-function imgF(it){return it.fj!=null?'g'+it.fx+'-'+it.fj:'f'+it.fx}
-function rSizes(){$('b-s').innerHTML=B.f==null?'<div style="font-size:13px;color:var(--mut)">اختر شكل الألبوم أولًا</div>':szList().map(o=>chip('s',o.i,B.s===o.i,o.x.n.replace('ألبوم ','')+'<small>'+o.x.d+' · '+money(o.x.p)+' ريال</small>')).join('')}
+function rCu(){const b=$('b-cu');if(!b)return;b.innerHTML=B.cu?`<div class="ci" style="display:flex;gap:10px;align-items:center;border-color:var(--ac2)"><img src="${B.cu}" alt="" style="width:84px;height:84px;object-fit:cover;border-radius:12px"><div style="flex:1;font-size:13.5px"><b>شكل خاص حسب صورتك ✅</b><br><input id="b-cd" placeholder="وصف قصير للشكل (اختياري)" value="${B.cd.replace(/"/g,'&quot;')}" style="width:100%;margin-top:6px"></div><button class="rm" id="b-cu-rm" type="button">حذف</button></div>`:`<button class="chip" id="b-cu-add" type="button" style="margin-top:12px;border-style:dashed;width:100%">➕ شكل آخر غير موجود — أرفقي صورته</button>`}
+function readImg(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.82))};im.onerror=()=>cb(null);im.src=r.result};r.onerror=()=>cb(null);r.readAsDataURL(file)}
+function d2f(u,n){const a=u.split(','),bin=atob(a[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return new File([u8],n,{type:'image/jpeg'})}
+function fnm(it){if(it.cu)return it.f;return it.f+(it.fj!=null?' — صورة رقم '+(it.fj+1):'')}
+function imgF(it){if(it.cu)return '';return it.fj!=null?'g'+it.fx+'-'+it.fj:'f'+it.fx}
+function rSizes(){$('b-s').innerHTML=(B.f==null&&!B.cu)?'<div style="font-size:13px;color:var(--mut)">اختر شكل الألبوم أولًا</div>':szList().map(o=>chip('s',o.i,B.s===o.i,o.x.n.replace('ألبوم ','')+'<small>'+o.x.d+' · '+money(o.x.p)+' ريال</small>')).join('')}
 function rMats(){$('b-m').innerHTML=MATS.map((m,i)=>chip('m',i,B.m===i,m.n)).join('')}
 function rColors(){if(B.m==null){$('b-c').innerHTML='';return}const m=MATS[B.m];$('b-c').innerHTML='<div class="tg'+(m.n==='جلود'?'':' wide')+'" style="padding:12px 0 0">'+m.s.map((u,j)=>`<button class="tl${B.c===j?' on':''}" data-g="c" data-v="${j}" style="background-image:url(${u})"><i>${j+1}</i></button>`).join('')+'</div><div style="font-size:13px;color:var(--mut);margin-top:8px">'+(B.c==null?'اختر لون الخامة':'اللون المختار: رقم '+(B.c+1))+'</div>'}
 function rNames(){$('b-n').innerHTML=NMS.map((n,i)=>chip('n',i,B.n===i,n)).join('')}
 function rExt(){$('b-x').innerHTML=EXT.map((e,i)=>chip('x',i,B.x.indexOf(i)>-1,e.n+'<small>+'+e.p+' ريال</small>')).join('')}
 function openB(){
- B={f:null,i:null,s:null,m:null,c:null,n:null,x:[]};
+ B={f:null,i:null,s:null,m:null,c:null,n:null,x:[],cu:null,cd:''};
  $('bm').innerHTML=`<div class="sh"><h3>صمّم ألبومك</h3><button id="b-close" aria-label="إغلاق">×</button></div><div class="sb">
  <div class="bs fm"><h4>اسم العروس</h4><input id="b-bride" value="${BR}" placeholder="اسم العروس صاحبة هذا الألبوم"></div>
- <div class="bs"><h4>1) شكل الألبوم</h4><div class="ch" id="b-f"></div><div id="b-fi"></div></div>
+ <div class="bs"><h4>1) شكل الألبوم</h4><div class="ch" id="b-f"></div><div id="b-fi"></div><div id="b-cu"></div><input type="file" id="b-file" accept="image/*" hidden></div>
  <div class="bs"><h4>2) المقاس</h4><div class="ch" id="b-s"></div></div>
  <div class="bs"><h4>3) الخامة ولونها</h4><div class="ch" id="b-m"></div><div id="b-c"></div></div>
  <div class="bs"><h4>4) طريقة كتابة الأسماء</h4><div class="ch" id="b-n"></div>
@@ -211,25 +214,26 @@ function openB(){
  <div class="bs fm"><h4>6) وصف أو طلبات خاصة</h4><textarea id="b-note" rows="3" placeholder="أي تفاصيل أخرى تريدها"></textarea></div>
  <div class="err" id="b-err"></div></div>
  <div class="bar"><span class="tot" id="b-tot"></span><button class="btn" id="b-add">أضف إلى السلة</button></div>`;
- rForms();rImgs();rSizes();rMats();rColors();rNames();rExt();
+ rForms();rImgs();rCu();rSizes();rMats();rColors();rNames();rExt();
  $('bm').style.display='block';$('bm').scrollTop=0;lock(1)
 }
 function itemPrice(){return SZ[B.s].p+B.x.reduce((a,i)=>a+EXT[i].p,0)}
 function closeB(){$('bm').style.display='none';lock(0)}
 function addItem(){
- const miss=[];const br=$('b-bride').value.trim();if(!br)miss.push('اسم العروس');if(B.f==null)miss.push('شكل الألبوم');if(B.s==null)miss.push('المقاس');if(B.m==null)miss.push('الخامة');else if(B.c==null)miss.push('لون الخامة');if(B.n==null)miss.push('طريقة الأسماء');
+ const miss=[];const br=$('b-bride').value.trim();if(!br)miss.push('اسم العروس');if(B.f==null&&!B.cu)miss.push('شكل الألبوم');if(B.s==null)miss.push('المقاس');if(B.m==null)miss.push('الخامة');else if(B.c==null)miss.push('لون الخامة');if(B.n==null)miss.push('طريقة الأسماء');
  if(miss.length){$('b-err').textContent='فضلًا اختر: '+miss.join('، ');return}
- CART.push({br:br,fx:B.f,fj:B.i,fi:(B.i!=null?IMG[SITE.collections[B.f].i[B.i]]:FORMS[B.f].img),ct:MATS[B.m].s[B.c],f:FORMS[B.f].n,s:SZ[B.s].n.replace('ألبوم ',''),sd:SZ[B.s].d,m:MATS[B.m].n,c:B.c+1,nm:NMS[B.n],names:$('b-names').value.trim(),x:B.x.map(i=>EXT[i].n),note:$('b-note').value.trim(),p:itemPrice()});
+ const cd=B.cu?($('b-cd')?$('b-cd').value.trim():B.cd):'';
+ CART.push({br:br,cu:!!B.cu,fx:B.cu?null:B.f,fj:B.cu?null:B.i,fi:(B.cu?B.cu:(B.i!=null?IMG[SITE.collections[B.f].i[B.i]]:FORMS[B.f].img)),ct:MATS[B.m].s[B.c],f:(B.cu?'شكل خاص حسب الصورة المرفقة'+(cd?' ('+cd+')':''):FORMS[B.f].n),s:SZ[B.s].n.replace('ألبوم ',''),sd:SZ[B.s].d,m:MATS[B.m].n,c:B.c+1,nm:NMS[B.n],names:$('b-names').value.trim(),x:B.x.map(i=>EXT[i].n),note:$('b-note').value.trim(),p:itemPrice()});
  BR=br;closeB();rFab();openC()
 }
 function total(){return CART.reduce((a,i)=>a+i.p,0)}
 function rCart(){
  $('cm').innerHTML=`<div class="sh"><h3>السلة</h3><button id="c-close" aria-label="إغلاق">×</button></div><div class="sb">`+
- (CART.length?CART.map((it,k)=>`<div class="ci"><button class="rm" data-r="${k}">حذف</button><b>ألبوم ${k+1} — العروس: ${it.br}</b><br>الشكل: ${fnm(it)}<br>المقاس: ${it.s} (${it.sd})<br>الخامة: ${it.m} — اللون رقم ${it.c}<br>الأسماء: ${it.nm}${it.names?' — '+it.names:''}${it.x.length?'<br>إضافات: '+it.x.join('، '):''}${it.note?'<br>ملاحظات: '+it.note:''}<br><b>${money(it.p)} ريال</b></div>`).join(''):'<div class="ci">السلة فارغة</div>')+
- `<div class="bs"><button class="chip" id="c-more">+ إضافة ألبوم آخر</button> <button class="chip" id="c-img">📷 مشاركة الطلب كصورة</button> <button class="chip" id="c-new">🗑️ تفريغ السلة</button></div>
+ (CART.length?CART.map((it,k)=>`<div class="ci"><button class="rm" data-r="${k}">حذف</button><b>ألبوم ${k+1} — العروس: ${it.br}</b><br>الشكل: ${fnm(it)}${it.cu?`<br><img src="${it.fi}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:10px;margin:6px 0">`:''}<br>المقاس: ${it.s} (${it.sd})<br>الخامة: ${it.m} — اللون رقم ${it.c}<br>الأسماء: ${it.nm}${it.names?' — '+it.names:''}${it.x.length?'<br>إضافات: '+it.x.join('، '):''}${it.note?'<br>ملاحظات: '+it.note:''}<br><b>${money(it.p)} ريال</b></div>`).join(''):'<div class="ci">السلة فارغة</div>')+
+ `<div class="bs"><button class="chip" id="c-more">+ إضافة ألبوم آخر</button> <button class="chip" id="c-pdf">📄 إرسال الطلب كملف PDF</button> <button class="chip" id="c-new">🗑️ تفريغ السلة</button></div>
  <div class="bs fm"><h4>بيانات المصوّرة</h4><label>اسم المصوّرة<input id="c-n" list="phn" value="${CUS.n}" placeholder="اكتبي اسمك" autocomplete="off"></label><datalist id="phn">${(typeof PHNAMES!=='undefined'?PHNAMES:[]).map(n=>`<option value="${n}">`).join('')}</datalist><label>رقم جوال المصوّرة<input id="c-p" type="tel" inputmode="tel" value="${CUS.p}" placeholder="05xxxxxxxx"></label></div>
  <div class="err" id="c-err"></div><div style="font-size:12.5px;color:var(--mut);margin-top:8px">الأسعار تقديرية، ويؤكدها الاستديو معك بعد استلام الطلب.</div></div>
- <div class="bar"><span class="tot">الإجمالي: ${money(total())} ريال</span><button class="btn" id="c-send">تأكيد وإرسال عبر واتساب</button></div>`
+ <div class="bar"><span class="tot">الإجمالي: ${money(total())} ريال</span><button class="btn" id="c-send">📷 تأكيد وإرسال الطلب كصورة</button></div>`
 }
 function openC(){rCart();$('cm').style.display='block';$('cm').scrollTop=0;lock(1)}
 function closeC(){$('cm').style.display='none';lock(0)}
@@ -254,7 +258,7 @@ function chk(){
 function buildMsg(ph){
  const d=new Date(),no=CARTNO||(CARTNO='ON-'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+Math.floor(100+Math.random()*900));
  let m='*طلب جديد — ONTOP Studio*\nرقم الطلب: '+no+'\n\n*بيانات المصوّرة*\nالاسم: '+CUS.n+'\nالجوال: '+ph+'\nعدد الألبومات: '+CART.length+'\nعدد العرايس: '+new Set(CART.map(i=>i.br)).size+'\n';
- CART.forEach((it,k)=>{m+='\n━━━━━━━━━━\n*الألبوم '+(k+1)+' — العروس: '+it.br+'*\nالشكل: '+fnm(it)+'\nصورة الشكل: '+SITE_URL+'img/'+imgF(it)+'.jpg\nفي الموقع: '+SITE_URL+'#f'+it.fx+(it.fj!=null?'-'+it.fj:'')+'\nالمقاس: '+it.s+' ('+it.sd+')\nالخامة: '+it.m+' — اللون رقم '+it.c+'\nطريقة الأسماء: '+it.nm+'\nالأسماء والتاريخ: '+(it.names||'—')+'\nالإضافات: '+(it.x.length?it.x.join('، '):'—')+'\nملاحظات: '+(it.note||'—')+'\nالسعر التقديري: '+money(it.p)+' ريال\n'});
+ CART.forEach((it,k)=>{m+='\n━━━━━━━━━━\n*الألبوم '+(k+1)+' — العروس: '+it.br+'*\nالشكل: '+fnm(it)+(it.cu?'\nصورة الشكل: مرفقة مع الطلب (تُرسل في نفس المحادثة)':'\nصورة الشكل: '+SITE_URL+'img/'+imgF(it)+'.jpg\nفي الموقع: '+SITE_URL+'#f'+it.fx+(it.fj!=null?'-'+it.fj:''))+'\nالمقاس: '+it.s+' ('+it.sd+')\nالخامة: '+it.m+' — اللون رقم '+it.c+'\nطريقة الأسماء: '+it.nm+'\nالأسماء والتاريخ: '+(it.names||'—')+'\nالإضافات: '+(it.x.length?it.x.join('، '):'—')+'\nملاحظات: '+(it.note||'—')+'\nالسعر التقديري: '+money(it.p)+' ريال\n'});
  m+='\n━━━━━━━━━━\n*الإجمالي التقديري: '+money(total())+' ريال*\n(الأسعار تقديرية ويؤكدها الاستديو)';
  return {m:m,no:no}
 }
@@ -262,11 +266,22 @@ function send(){
  const ph=chk();if(!ph)return;
  const r=buildMsg(ph);pushSheet(r.no,ph);
  window.open('https://wa.me/'+SITE.whatsapp+'?text='+encodeURIComponent(r.m),'_blank');
- const e=$('c-err');e.style.color='var(--ac2)';e.textContent='تم فتح الواتساب. بعد إرسال الطلب اضغطي «تفريغ السلة» لبدء طلب جديد.'
+ const e=$('c-err');e.style.color='var(--ac2)';e.textContent=CART.some(i=>i.cu)?'تم فتح الواتساب. الطلب فيه شكل خاص: أرسلي صورة الشكل في نفس المحادثة (استخدمي «مشاركة الطلب كصورة» لإرسالها مع الطلب). بعد الإرسال اضغطي «تفريغ السلة».':'تم فتح الواتساب. بعد إرسال الطلب اضغطي «تفريغ السلة» لبدء طلب جديد.'
 }
 function wrapT(x,t,w){const out=[];let l='';t.split(' ').forEach(wd=>{const tt=l?l+' '+wd:wd;if(x.measureText(tt).width>w&&l){out.push(l);l=wd}else l=tt});if(l)out.push(l);return out}
 function rrect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
-async function shareImg(){
+function mkPdf(c){const j=atob(c.toDataURL('image/jpeg',.9).split(',')[1]),L=j.length,w=c.width,h=c.height,pw=595,ph=Math.round(595*h/w),p=[],o=[];let n=0;
+ const add=t=>{p.push(t);n+=t.length};
+ add('%PDF-1.4\n');
+ const obj=(i,t)=>{o[i]=n;add(i+' 0 obj\n'+t+'\nendobj\n')};
+ obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');
+ obj(3,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+pw+' '+ph+']/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>');
+ o[4]=n;add('4 0 obj\n<</Type/XObject/Subtype/Image/Width '+w+'/Height '+h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+L+'>>\nstream\n');add(j);add('\nendstream\nendobj\n');
+ const cs='q '+pw+' 0 0 '+ph+' 0 0 cm /I Do Q';obj(5,'<</Length '+cs.length+'>>\nstream\n'+cs+'\nendstream');
+ const x=n;add('xref\n0 6\n0000000000 65535 f \n');for(let i=1;i<=5;i++)add(String(o[i]).padStart(10,'0')+' 00000 n \n');
+ add('trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF');
+ const u=new Uint8Array(n);let k=0;p.forEach(t=>{for(let i=0;i<t.length;i++)u[k++]=t.charCodeAt(i)&255});return new Blob([u],{type:'application/pdf'})}
+async function shareImg(mode){
  const ph=chk();if(!ph)return;
  const r=buildMsg(ph),m=r.m,no=r.no;pushSheet(no,ph);
  $('c-err').textContent='جارٍ تجهيز صورة الطلب...';
@@ -304,20 +319,23 @@ async function shareImg(){
  x.fillStyle='#2f4160';rrect(x,P,y,W-2*P,100,22);x.fill();
  x.textAlign='right';x.fillStyle='#fff';x.font='800 38px '+FF;x.fillText('الإجمالي التقديري: '+money(total())+' ريال',W-P-30,y+64);
  x.textAlign='center';x.fillStyle='#6f675e';x.font='400 22px '+FF;x.fillText('الأسعار تقديرية ويؤكدها الاستديو',W/2,y+140);
- const blob=await new Promise(res=>c.toBlob(res,'image/png'));
- const f=new File([blob],no+'.png',{type:'image/png'});
- if(navigator.canShare&&navigator.canShare({files:[f]})){
+ const pdf=mode==='pdf';const blob=pdf?mkPdf(c):await new Promise(res=>c.toBlob(res,'image/png'));
+ const f=new File([blob],no+(pdf?'.pdf':'.png'),{type:pdf?'application/pdf':'image/png'});
+ const fl=[f].concat(CART.filter(i=>i.cu).map((i,k)=>d2f(i.fi,'shape-'+(k+1)+'.jpg')));
+ if(navigator.canShare&&navigator.canShare({files:fl})){
   $('c-err').textContent='';
-  try{await navigator.share({files:[f],text:m,title:'طلب ONTOP Studio'})}catch(e){}
+  try{await navigator.share({files:fl,text:m,title:'طلب ONTOP Studio'})}catch(e){}
  }else{
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.appendChild(a);a.click();a.remove();
-  $('c-err').textContent='تم حفظ صورة الطلب في جهازك. أرفقها في محادثة الواتساب بعد الضغط على زر الإرسال.'
+  $('c-err').textContent='تم حفظ '+(pdf?'ملف الطلب':'صورة الطلب')+' في جهازك. أرفقه في محادثة الواتساب ثم أرسله.'
  }
 }
+$('bm').addEventListener('change',e=>{if(e.target.id!=='b-file'||!e.target.files[0])return;const f=e.target.files[0];e.target.value='';readImg(f,u=>{if(!u){$('b-err').textContent='تعذّر قراءة الصورة، جرّبي صورة أخرى';return}B.cu=u;B.cd='';B.f=null;B.i=null;if(B.s!=null&&!szList().some(o=>o.i===B.s))B.s=null;$('b-err').textContent='';rForms();rImgs();rCu();rSizes()})});
+$('bm').addEventListener('input',e=>{if(e.target.id==='b-cd')B.cd=e.target.value});
 $('bm').onclick=e=>{
  const t=e.target.closest('[data-g]');
  if(t){const g=t.dataset.g,v=+t.dataset.v;$('b-err').textContent='';
-  if(g==='f'){B.f=v;B.i=null;if(B.s!=null&&!szList().some(o=>o.i===B.s))B.s=null;rForms();rImgs();rSizes()}
+  if(g==='f'){B.f=v;B.i=null;B.cu=null;B.cd='';rCu();if(B.s!=null&&!szList().some(o=>o.i===B.s))B.s=null;rForms();rImgs();rSizes()}
   else if(g==='i'){B.i=(B.i===v?null:v);rImgs()}
   else if(g==='s'){B.s=v;rSizes()}
   else if(g==='m'){B.m=v;B.c=null;rMats();rColors()}
@@ -325,6 +343,8 @@ $('bm').onclick=e=>{
   else if(g==='n'){B.n=v;rNames()}
   else if(g==='x'){const k=B.x.indexOf(v);if(k>-1)B.x.splice(k,1);else B.x.push(v);rExt()}
   return}
+ if(e.target.id==='b-cu-add'){$('b-file').click();return}
+ if(e.target.id==='b-cu-rm'){B.cu=null;B.cd='';rCu();rSizes();return}
  if(e.target.id==='b-close')closeB();
  if(e.target.id==='b-add')addItem()
 };
@@ -333,8 +353,8 @@ $('cm').onclick=e=>{
  if(r){CUS.n=$('c-n').value;CUS.p=$('c-p').value;CART.splice(+r.dataset.r,1);rFab();rCart();return}
  if(e.target.id==='c-close')closeC();
  if(e.target.id==='c-more'){CUS.n=$('c-n').value;CUS.p=$('c-p').value;closeC();openB()}
- if(e.target.id==='c-send')send();
- if(e.target.id==='c-img')shareImg();
+ if(e.target.id==='c-send')shareImg('img');
+ if(e.target.id==='c-pdf')shareImg('pdf');
  if(e.target.id==='c-new'&&confirm('تفريغ السلة وبدء طلب جديد؟')){CART=[];CARTNO=null;BR='';rFab();rCart()}
 };
 $('fab').onclick=()=>CART.length?openC():openB();
