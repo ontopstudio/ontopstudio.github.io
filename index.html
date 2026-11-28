@@ -166,8 +166,11 @@ const vs=[...document.querySelectorAll('.row video')];
 vs.forEach(v=>{v.muted=true;v.onclick=()=>{v.muted=!v.muted;if(!v.muted)vs.forEach(o=>{if(o!==v)o.muted=true})}});
 if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.play().catch(()=>{})}else{e.target.pause()}}),{threshold:.6});vs.forEach(v=>io.observe(v))}
 const PKGS=[{n:"الباقة الاقتصادية",p:2800,h:"3 ساعات تصوير فوتو وفيديو",f:["تصوير العرسان","تصوير صورتين عائليتين","ألبوم كبير (30×45) مع ميني ألبوم","40 صورة في 10 صفحات","لوحة خشبية كبيرة","تصوير الزفة (مجانًا)","يوسبي خشبي محفور بأسماء العرسان، تُحفظ فيه جميع لقطات الألبوم المختارة"]},{n:"الباقة الفضية",p:3500,tg:"الأكثر طلبًا",h:"4 ساعات تصوير فوتو وفيديو",f:["تصوير العرسان","ألبوم كبير (30×45) مع ميني ألبوم","50 صورة في 10 صفحات","لوحة خشبية كبيرة","تصوير 8 صور عائلية","تصوير الزفة (مجانًا)","تصوير الفيرست لوك (مجانًا)","يوسبي خشبي محفور بأسماء العرسان، تُحفظ فيه جميع لقطات الألبوم المختارة"]},{n:"باقة الفل داي",p:6500,top:1,tg:"الأشمل",h:"10 ساعات تصوير فوتو وفيديو",f:["تصوير العرسان","ألبوم كبير (30×60) مع ميني ألبوم","70 صورة في 20 صفحة","لوحة خشبية كبيرة","تصوير 10 صور عائلية","تصوير العرض التشويقي داخل القاعة","تصوير الزفة (مجانًا)","تصوير الفيرست لوك (مجانًا)","يوسبي خشبي محفور بأسماء العرسان، تُحفظ فيه جميع لقطات الألبوم المختارة"]}];
-$('pkgs').innerHTML=PKGS.map((p,i)=>`<div class="pk2${p.top?' top':''}">${p.tg?`<span class="tg">${p.tg}</span>`:''}<h4>${p.n}</h4><span class="hr">${p.h}</span><div class="pp">${String(p.p).replace(/\B(?=(\d{3})+(?!\d))/g,',')} <small>ريال</small></div><ul>${p.f.map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn bk" data-bk="${i}" style="border:0;font-family:inherit;cursor:pointer;width:100%">📅 احجزي هذه الباقة</button></div>`).join('');
-$('pnote').innerHTML=`<b>الأسعار بالريال السعودي.</b> يتم تأكيد الحجز بعد دفع العربون (500 ريال) ويُخصم من سعر الباقة.<br><b>إضافات اختيارية:</b> ساعة إضافية (500 ريال للساعة)، ميني ألبوم للعائلة، وتصوير العرض التشويقي (للباقتين الاقتصادية والفضية).`;
+const mn_=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');let DEP=500,XR=500,TEASER=3000;
+function rPkgs(){$('pkgs').innerHTML=PKGS.map((p,i)=>`<div class="pk2${p.top?' top':''}">${p.tg?`<span class="tg">${p.tg}</span>`:''}<h4>${p.n}</h4><span class="hr">${p.h}</span><div class="pp">${String(p.p).replace(/\B(?=(\d{3})+(?!\d))/g,',')} <small>ريال</small></div><ul>${p.f.map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn bk" data-bk="${i}" style="border:0;font-family:inherit;cursor:pointer;width:100%">📅 احجزي هذه الباقة</button></div>`).join('');}
+rPkgs();
+function rNote(){$('pnote').innerHTML=`<b>الأسعار بالريال السعودي.</b> يتم تأكيد الحجز بعد دفع العربون (${mn_(DEP)} ريال) ويُخصم من سعر الباقة.<br><b>إضافات اختيارية:</b> ساعة إضافية (${mn_(XR)} ريال للساعة)، ميني ألبوم للعائلة، وتصوير العرض التشويقي داخل القاعة (${mn_(TEASER)} ريال، للباقتين الاقتصادية والفضية، ومشمول في الفل داي).`}
+rNote();
 const PRICES={albums:[{n:"ألبوم A6",d:"ألبوم صغير",p:350},{n:"ألبوم A5",d:"30 × 21 سم",p:595},{n:"ألبوم وسط",d:"38 × 26 سم",p:695},{n:"ألبوم A4",d:"30 × 45 سم",p:790},{n:"ألبوم A3",d:"30 × 60 سم",p:1190},{n:"ألبوم بانوراما",d:"30 × 80 سم",p:1390}],withA6:[{n:"ألبوم A5",d:"30 × 21 سم",p:595},{n:"ألبوم وسط + A6",d:"38 × 26 سم",p:750},{n:"ألبوم A4 + A6",d:"30 × 45 سم",p:790},{n:"ألبوم A3 + A6",d:"30 × 60 سم",p:1190},{n:"ألبوم بانوراما + A6",d:"30 × 80 سم",p:1390}],extras:[{n:"ألبوم صغير A6 إضافي",d:"بنفس تصميم الألبوم",p:"+100"},{n:"يوسبي خشبي محفور",d:"أسماء العرسان بالليزر، سعة 8 جيجا",p:"35"}]};
 const prow=x=>`<div class="pr-row"><div class="pn"><b>${x.n}</b><span>${x.d}</span></div><div class="pc"><strong>${x.p}</strong><small>ريال</small></div></div>`;
 const palb=x=>`<div class="pa"><div class="pn"><b>${x.n}</b><span>${x.d}</span></div><div class="pb"><div class="pc"><small>الألبوم</small><strong>${x.p}</strong><small>ريال</small></div>${x.w?`<div class="pc w"><small>+ ألبوم A6</small><strong>${x.w}</strong><small>ريال</small></div>`:''}</div></div>`;
@@ -382,13 +385,16 @@ let BKS={f:{n:'',p:'',l:'',m:'',t:''}};
 const mny=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
 function bkPk(){const base=BKS.cfg&&BKS.cfg.packages&&BKS.cfg.packages.length?BKS.cfg.packages:PKGS.map(p=>({name:p.n,hours:parseInt(p.h,10)||0,price:p.p}));return base.map(p=>({name:p.name,hours:p.hours,price:p.price||((PKGS.find(x=>x.n===p.name)||{}).p)||0}))}
 function bkRates(){const c=BKS.cfg||{};return {dep:c.deposit||500,rate:c.extraRate||500}}
-function bkCalc(pk){const r=bkRates(),price=pk.price||0,ex=BKS.extra*r.rate,total=price+ex;return {price:price,ex:ex,total:total,dep:r.dep,rest:Math.max(0,total-r.dep),rate:r.rate}}
+function applyCfg(c){if(!c)return;try{(c.packages||[]).forEach(q=>{const p=PKGS.find(x=>x.n===q.name);if(p&&q.price>0)p.p=q.price});if(c.deposit>0)DEP=c.deposit;if(c.extraRate>0)XR=c.extraRate;if(c.teaser>0)TEASER=c.teaser;rPkgs();rNote()}catch(e){}}
+function bkTz(pk){return !!pk&&/اقتصادي|فضي/.test(pk.name)}
+function bkFd(){return bkPk().find(p=>/فل/.test(p.name))}
+function bkCalc(pk){const r=bkRates(),price=pk.price||0,ex=BKS.extra*r.rate,tz=(BKS.teaser&&bkTz(pk))?TEASER:0,total=price+ex+tz;return {tz:tz,price:price,ex:ex,total:total,dep:r.dep,rest:Math.max(0,total-r.dep),rate:r.rate}}
 function bkTerms(){const r=bkRates();return ['الالتزام بالوقت المحدد في الحجز، ما لم يكن هناك ظرف قاهر للتأخير.','يكون التصوير بعدد الساعات المحددة في الباقة المختارة.','في حال زيادة الساعات عن ساعات الباقة، تُحتسب كل ساعة إضافية بمبلغ '+mny(r.rate)+' ريال.','يُدفع باقي سعر الباقة عند البدء في التصوير.','يتم تأكيد الحجز بعد دفع العربون ('+mny(r.dep)+' ريال)، ويُخصم من إجمالي سعر الباقة.','في حال إلغاء العروس بعد تأكيد الحجز، فإن مبلغ العربون غير مسترد.','مدة تسليم الألبوم تتراوح من (3 أشهر إلى 5 أشهر كحد أقصى)، وتبدأ المدة بعد اختيار العروس لصور الألبوم.']}
 async function openBk(name){
- BKS={f:BKS.f,cfg:null,pi:null,date:null,time:'',extra:0,ym:null,busy:false,agree:false};
+ BKS={f:BKS.f,cfg:null,pi:null,date:null,time:'',extra:0,teaser:false,ym:null,busy:false,agree:false};
  $('bkm').style.display='block';lock(1);$('bkm').scrollTop=0;
  $('bkm').innerHTML='<div class="sh"><h3>حجز موعد تصوير</h3><button id="bk-x" aria-label="إغلاق">×</button></div><div class="sb"><div class="bs" style="text-align:center;color:var(--mut)">جارٍ تحميل المواعيد...</div></div>';
- try{BKS.cfg=await jp({action:'config'})}catch(e){BKS.cfg=null}
+ try{BKS.cfg=await jp({action:'config'});applyCfg(BKS.cfg)}catch(e){BKS.cfg=null}
  const n=new Date(),t=(BKS.cfg&&BKS.cfg.today)||dstr(n.getFullYear(),n.getMonth(),n.getDate());
  BKS.today=t;const a=t.split('-');BKS.ym={y:+a[0],m:+a[1]-1};
  if(name){const i=bkPk().findIndex(p=>p.name===name);if(i>-1)BKS.pi=i}
@@ -421,12 +427,13 @@ function bkT(){
  let h='<h4>3) وقت البدء</h4>';
  h+=`<div class="fm"><input id="bk-tm" type="time" value="${BKS.time}"></div><div style="font-size:12.5px;color:var(--mut);margin-top:4px">اختاري وقت البدء المناسب لك.</div>`;
  h+=`<div style="margin-top:14px;font-size:14px">ساعات إضافية (اختياري):</div><div class="step"><button class="chip" data-bx="-1">−</button><b style="min-width:30px;text-align:center;font-size:18px">${BKS.extra}</b><button class="chip" data-bx="1">+</button></div><div style="font-size:12.5px;color:var(--mut);margin-top:4px">تُحتسب الساعات الإضافية بسعر إضافي يؤكده الاستديو معك.</div>`;
- const c=bkCalc(pk);h+=`<div class="sumbox">سعر الباقة: <b>${mny(c.price)} ريال</b>${BKS.extra?'<br>ساعات إضافية: '+BKS.extra+' × '+mny(c.rate)+' = <b>'+mny(c.ex)+' ريال</b>':''}<br>الإجمالي: <b>${mny(c.total)} ريال</b><br>العربون عند تأكيد الحجز: ${mny(c.dep)} ريال (يُخصم من الإجمالي)<br>المتبقي عند بدء التصوير: <b>${mny(c.rest)} ريال</b></div>`;box.innerHTML=h;
+ if(bkTz(pk)){h+=`<div style="margin-top:14px;font-size:14px">العرض التشويقي داخل القاعة (اختياري):</div><div class="step"><button class="chip${BKS.teaser?' on':''}" data-bz="1">🎬 ${BKS.teaser?'تمت الإضافة':'إضافة العرض التشويقي'} (+${mny(TEASER)} ريال)</button></div>`;const fd=bkFd();if(BKS.teaser&&fd&&(pk.price||0)+TEASER>=(fd.price||0)){h+=`<div style="font-size:13px;color:var(--ac);margin-top:6px;line-height:1.8">💡 باقة الفل داي بـ${mny(fd.price)} ريال فيها ${fd.hours||10} ساعات والعرض التشويقي مشمول.</div>`}}
+ const c=bkCalc(pk);h+=`<div class="sumbox">سعر الباقة: <b>${mny(c.price)} ريال</b>${BKS.extra?'<br>ساعات إضافية: '+BKS.extra+' × '+mny(c.rate)+' = <b>'+mny(c.ex)+' ريال</b>':''}${c.tz?'<br>العرض التشويقي: <b>'+mny(c.tz)+' ريال</b>':''}<br>الإجمالي: <b>${mny(c.total)} ريال</b><br>العربون عند تأكيد الحجز: ${mny(c.dep)} ريال (يُخصم من الإجمالي)<br>المتبقي عند بدء التصوير: <b>${mny(c.rest)} ريال</b></div>`;box.innerHTML=h;
  $('bk-s').innerHTML=dayN(BKS.date)+' '+BKS.date+'<br>'+hij(BKS.date)+(BKS.time?' · '+BKS.time:'')
 }
 function bkMsg(id){
  const pk=bkPk()[BKS.pi],f=BKS.f;
- const cc=bkCalc(pk);return '*طلب حجز تصوير — ONTOP Studio*\n'+(id?'رقم الحجز: '+id+'\n':'')+'المصوّرة المطلوبة: حنان واصلي\nالباقة: '+pk.name+(pk.hours?' ('+pk.hours+' ساعات)':'')+(BKS.extra?' + '+BKS.extra+' ساعة إضافية (بسعر إضافي)':'')+'\nالموعد: '+dayN(BKS.date)+' '+BKS.date+(hij(BKS.date)?' ('+hij(BKS.date)+')':'')+'\nوقت البدء: '+BKS.time+'\n\n*بيانات العروس*\nالاسم: '+f.n+'\nالجوال: '+f.p+'\nالقاعة / المدينة: '+(f.l||'—')+'\nموقع المناسبة: '+(f.m||'—')+'\nملاحظات: '+(f.t||'—')+'\n\n*ملخص السعر*\nسعر الباقة: '+mny(cc.price)+' ريال'+(BKS.extra?'\nساعات إضافية: '+BKS.extra+' × '+mny(cc.rate)+' = '+mny(cc.ex)+' ريال':'')+'\nالإجمالي: '+mny(cc.total)+' ريال\nالعربون: '+mny(cc.dep)+' ريال (يُخصم من الإجمالي)\nالمتبقي عند بدء التصوير: '+mny(cc.rest)+' ريال\n\n✅ وافقت العروس على شروط الحجز\nالحالة: بانتظار التأكيد'
+ const cc=bkCalc(pk);return '*طلب حجز تصوير — ONTOP Studio*\n'+(id?'رقم الحجز: '+id+'\n':'')+'المصوّرة المطلوبة: حنان واصلي\nالباقة: '+pk.name+(pk.hours?' ('+pk.hours+' ساعات)':'')+(BKS.extra?' + '+BKS.extra+' ساعة إضافية (بسعر إضافي)':'')+(cc.tz?' + العرض التشويقي':'')+'\nالموعد: '+dayN(BKS.date)+' '+BKS.date+(hij(BKS.date)?' ('+hij(BKS.date)+')':'')+'\nوقت البدء: '+BKS.time+'\n\n*بيانات العروس*\nالاسم: '+f.n+'\nالجوال: '+f.p+'\nالقاعة / المدينة: '+(f.l||'—')+'\nموقع المناسبة: '+(f.m||'—')+'\nملاحظات: '+(f.t||'—')+'\n\n*ملخص السعر*\nسعر الباقة: '+mny(cc.price)+' ريال'+(BKS.extra?'\nساعات إضافية: '+BKS.extra+' × '+mny(cc.rate)+' = '+mny(cc.ex)+' ريال':'')+(cc.tz?'\nالعرض التشويقي: '+mny(cc.tz)+' ريال':'')+'\nالإجمالي: '+mny(cc.total)+' ريال\nالعربون: '+mny(cc.dep)+' ريال (يُخصم من الإجمالي)\nالمتبقي عند بدء التصوير: '+mny(cc.rest)+' ريال\n\n✅ وافقت العروس على شروط الحجز\nالحالة: بانتظار التأكيد'
 }
 function bkWa(msg){return 'https://wa.me/'+SITE.whatsapp+'?text='+encodeURIComponent(msg)}
 function bkDone(id,fallback){
@@ -440,7 +447,7 @@ async function bkSubmit(){
  err('');if(BKS.busy)return;BKS.busy=true;$('bk-go').textContent='جارٍ الإرسال...';
  if(typeof SHEET_URL==='undefined'||!SHEET_URL){window.open(bkWa(bkMsg('')),'_blank');BKS.busy=false;$('bk-go').textContent='إرسال طلب الحجز';return}
  try{
-  const r=await jp({action:'book',d:JSON.stringify({pkg:pk.name,date:BKS.date,time:BKS.time,extra:BKS.extra,name:f.n,phone:f.p,place:f.l,map:f.m,agree:true,note:f.t})});
+  const r=await jp({action:'book',d:JSON.stringify({pkg:pk.name,date:BKS.date,time:BKS.time,extra:BKS.extra,name:f.n,phone:f.p,place:f.l,map:f.m,agree:true,note:(bkCalc(pk).tz?'🎬 العرض التشويقي (+'+mny(TEASER)+' ريال) — ':'')+f.t})});
   BKS.busy=false;
   if(r&&r.ok){bkDone(r.id,false)}
   else{$('bk-go').textContent='إرسال طلب الحجز';err((r&&r.error)||'تعذّر إرسال الطلب');try{BKS.cfg=await jp({action:'config'});bkC()}catch(e){}}
@@ -452,11 +459,12 @@ $('bkm').onclick=e=>{
  if(t.id==='bk-x'||t.id==='bk-x2'){bkClose();return}
  if(t.id==='bk-go'){bkSubmit();return}
  if(t.id==='bk-geo'){if(!navigator.geolocation){$('bk-e').textContent='المتصفح لا يدعم تحديد الموقع، الصقي الرابط يدويًا';return}navigator.geolocation.getCurrentPosition(p=>{$('bk-m').value='https://www.google.com/maps?q='+p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);$('bk-e').textContent=''},()=>{$('bk-e').textContent='لم نتمكن من تحديد موقعك. اسمحي بالوصول للموقع أو الصقي الرابط يدويًا'},{enableHighAccuracy:true,timeout:10000});return}
- const b=t.closest('[data-bp],[data-bd],[data-bt],[data-bn],[data-bx]');if(!b)return;
+ const b=t.closest('[data-bp],[data-bd],[data-bt],[data-bn],[data-bx],[data-bz]');if(!b)return;
  if(b.dataset.bp!=null){BKS.pi=+b.dataset.bp;BKS.time='';bkP();bkT()}
  else if(b.dataset.bd){BKS.date=b.dataset.bd;bkC();bkT()}
  else if(b.dataset.bt){BKS.time=b.dataset.bt;bkT()}
  else if(b.dataset.bn){let m=BKS.ym.m+(+b.dataset.bn),y=BKS.ym.y;if(m<0){m=11;y--}if(m>11){m=0;y++}BKS.ym={y:y,m:m};bkC()}
+ else if(b.dataset.bz){BKS.teaser=!BKS.teaser;bkT()}
  else if(b.dataset.bx){BKS.extra=Math.max(0,Math.min(10,BKS.extra+(+b.dataset.bx)));bkT()}
 };
 $('bkm').addEventListener('input',e=>{if(e.target.id==='bk-tm'){BKS.time=e.target.value;$('bk-s').innerHTML=dayN(BKS.date)+' '+BKS.date+'<br>'+hij(BKS.date)+(BKS.time?' · '+BKS.time:'')}});
@@ -488,6 +496,7 @@ $('hpm').onclick=e=>{const t=e.target;
  const o=t.closest('[data-hp]');if(o){HA.a.push(+o.dataset.hp);HA.s++;hpR();$('hpm').scrollTop=0;return}
  const b=t.closest('[data-hpbk]');if(b){const n=b.dataset.hpbk;hpClose();openBk(n)}};
 $('hp-open').onclick=hpOpen;
+if(SHEET_URL)jp({action:'config'}).then(applyCfg).catch(()=>{});
 function showHow(t,v,i,alt){$('hwm').innerHTML='<div class="sh"><h3>'+t+'</h3><button id="hw-x" aria-label="إغلاق">×</button></div><div class="sb"><div class="bs"><video src="'+v+'" controls playsinline autoplay muted loop preload="auto"></video><p style="text-align:center;color:var(--mut);font-size:13.5px;margin:12px 0">خطوات سهلة وسريعة من البداية حتى إرسال الطلب</p><img class="pst" src="'+i+'" alt="'+alt+'" loading="lazy"></div></div>';$('hwm').style.display='block';lock(1);$('hwm').scrollTop=0}
 $('hw-open').onclick=()=>showHow('كيف أحجز مع حنان؟','how-to-book.mp4','how-to-book.jpg','طريقة حجز العرائس');
 $('hwm').onclick=e=>{if(e.target.id==='hw-x'){const v=$('hwm').querySelector('video');if(v)v.pause();$('hwm').style.display='none';lock(0)}};
