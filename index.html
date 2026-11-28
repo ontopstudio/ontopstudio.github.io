@@ -324,7 +324,7 @@ async function shareImg(mode){
  const fl=[f].concat(CART.filter(i=>i.cu).map((i,k)=>d2f(i.fi,'shape-'+(k+1)+'.jpg')));
  if(navigator.canShare&&navigator.canShare({files:fl})){
   $('c-err').textContent='';
-  try{await navigator.share({files:fl})}catch(e){}
+  try{await navigator.share({files:fl,text:'*طلب جديد — ONTOP Studio*\nالمصوّرة: '+CUS.n+'\nرقم الطلب: '+no+'\nعدد الألبومات: '+CART.length+'\nالإجمالي: '+money(total())+' ريال'})}catch(e){}
  }else{
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.appendChild(a);a.click();a.remove();
   $('c-err').textContent='تم حفظ '+(pdf?'ملف الطلب':'صورة الطلب')+' في جهازك. أرفقه في محادثة الواتساب ثم أرسله.'
