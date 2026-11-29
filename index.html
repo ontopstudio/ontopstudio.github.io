@@ -365,20 +365,37 @@ const PH=(typeof PHLIST!=="undefined")?PHLIST:(location.hostname.indexOf("github
 let AUTH=null;
 async function sha(s){const b=new TextEncoder().encode(s.trim().toLowerCase());const d=await crypto.subtle.digest('SHA-256',b);return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function applyAuth(){const on=!!AUTH;$('fab').style.display=on?'block':'none';$('hb').style.display=on?'inline-block':'none';$('lgb').style.display=on?'none':'inline-block';$('who').innerHTML=on?'تم تسجيل الدخول · <a href="#" id="lgo" style="color:var(--ac)">تسجيل الخروج</a>':'';if(on)rFab()}
-function loadAuth(){try{CUS.p=localStorage.getItem('php')||'';CUS.n=localStorage.getItem('phn')||''}catch(e){}try{const s=JSON.parse(localStorage.getItem('ph')||'null');if(s){const f=PH.find(q=>q.h===s.h);if(f)AUTH={n:f.n,h:f.h}}}catch(e){}applyAuth()}
+function loadAuth(){try{CUS.p=localStorage.getItem('php')||'';CUS.n=localStorage.getItem('phn')||''}catch(e){}try{const s=JSON.parse(localStorage.getItem('ph')||'null');if(s){if(s.h==='sheet'&&s.c){AUTH={n:'مصوّرة',h:'sheet'};jp({action:'ph_login',code:s.c}).then(r=>{if(r&&r.ph===true&&r.name){AUTH.n=r.name;CUS.n=r.name;CUS.p=r.phone||CUS.p}if(r&&r.ph===false){AUTH=null;try{localStorage.removeItem('ph')}catch(e){}applyAuth()}}).catch(()=>{})}else{const f=PH.find(q=>q.h===s.h);if(f)AUTH={n:f.n,h:f.h}}}}catch(e){}applyAuth()}
 function openL(){
- $('lgm').innerHTML=`<div class="sh"><h3>بوابة المصوّرات</h3><button id="lg-x" aria-label="إغلاق">×</button></div><div class="sb"><div class="bs"><div style="font-size:14.5px;color:var(--mut);line-height:1.9">هذه البوابة مخصصة للمصوّرات المتعاونات مع الاستديو، لتسجيل طلبات ألبومات عرايسهن واختياراتهن.<br>أدخلي الرمز الموحّد للمصوّرات.</div></div><div class="bs fm"><label>رمز الدخول<input id="lg-c" type="password" autocomplete="off" placeholder="الرمز"></label><div class="err" id="lg-e"></div></div><div class="bs"><button class="btn" id="lg-go" style="border:0;font-family:inherit;cursor:pointer;width:100%">دخول</button></div><div class="bs" style="text-align:center"><button class="chip" id="lg-how" type="button">🎬 كيف أطلب الألبومات؟ شاهدي الشرح</button></div><div class="bs" style="text-align:center;font-size:14px"><a class="ord" target="_blank" rel="noopener" href="https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('أرغب بالحصول على رمز دخول بوابة المصوّرات')}">ليس لديك رمز؟ اطلبيه عبر واتساب ←</a></div></div>`;
+ $('lgm').innerHTML=`<div class="sh"><h3>بوابة المصوّرات</h3><button id="lg-x" aria-label="إغلاق">×</button></div><div class="sb"><div class="bs"><div style="font-size:14.5px;color:var(--mut);line-height:1.9">هذه البوابة مخصصة للمصوّرات المتعاونات مع الاستديو، لتسجيل طلبات ألبومات عرايسهن واختياراتهن.<br>أدخلي رقم جوالك المسجّل لدى الاستديو.</div></div><div class="bs fm"><label>رقم الجوال<input id="lg-c" type="text" inputmode="tel" autocomplete="off" placeholder="05xxxxxxxx" dir="ltr"></label><div class="err" id="lg-e"></div></div><div class="bs"><button class="btn" id="lg-go" style="border:0;font-family:inherit;cursor:pointer;width:100%">دخول</button></div><div class="bs" style="text-align:center"><button class="chip" id="lg-how" type="button">🎬 كيف أطلب الألبومات؟ شاهدي الشرح</button></div><div class="bs" style="text-align:center"><button class="chip" id="lg-req" type="button">📝 أول مرة؟ سجّلي رقمك لطلب الدخول</button></div><div class="bs fm" id="lg-rq" style="display:none"><label>الاسم<input id="lg-rn" autocomplete="off" placeholder="اسمك أو اسم الاستديو"></label><label>رقم الجوال<input id="lg-rp" inputmode="tel" autocomplete="off" placeholder="05xxxxxxxx" dir="ltr"></label><div class="err" id="lg-re"></div><button class="btn" id="lg-rs" type="button" style="border:0;font-family:inherit;cursor:pointer;width:100%;margin-top:8px">إرسال الطلب</button></div></div>`;
  $('lgm').style.display='block';lock(1)
 }
 function closeL(){$('lgm').style.display='none';lock(0)}
 async function doLogin(){
- const v=$('lg-c').value;if(!v.trim()){$('lg-e').textContent='اكتبي رمز الدخول';return}
+ const v=$('lg-c').value;if(!v.trim()){$('lg-e').textContent='اكتبي رقم جوالك';return}
  let hs;try{hs=await sha(v)}catch(e){$('lg-e').textContent='يلزم فتح الموقع عبر الرابط الرسمي (https)';return}
- const f=PH.find(q=>q.h===hs);if(!f){$('lg-e').textContent='رمز غير صحيح';return}
- AUTH={n:f.n,h:f.h};try{localStorage.setItem('ph',JSON.stringify({h:f.h}))}catch(e){}
+ $('lg-e').textContent='جارٍ التحقق...';
+ let r=null;try{r=await jp({action:'ph_login',code:v.trim()})}catch(e){}
+ if(r&&typeof r.ph==='boolean'){
+  if(!r.ph){$('lg-e').textContent=r.pending?'طلبك بانتظار موافقة الاستديو، سنفعّل رقمك قريبًا':r.off?'هذا الرقم موقوف، تواصلي مع الاستديو':r.unknown?'هذا الرقم غير مسجّل. اضغطي «أول مرة؟» لتسجيل رقمك':'غير صحيح';return}
+  AUTH={n:r.name||'مصوّرة',h:'sheet'};try{localStorage.setItem('ph',JSON.stringify({h:'sheet',c:v.trim()}))}catch(e){}
+  if(r.name){CUS.n=r.name;CUS.p=r.phone||'';try{localStorage.setItem('phn',CUS.n);localStorage.setItem('php',CUS.p)}catch(e){}}
+ }else{
+  const f=PH.find(q=>q.h===hs);if(!f){$('lg-e').textContent=(typeof SHEET_URL!=='undefined'&&SHEET_URL&&!r)?'تعذّر الاتصال، تأكدي من الإنترنت وحاولي مرة أخرى':'غير صحيح';return}
+  AUTH={n:f.n,h:f.h};try{localStorage.setItem('ph',JSON.stringify({h:f.h}))}catch(e){}
+ }
  closeL();applyAuth();openB()
 }
-$('lgm').onclick=e=>{if(e.target.id==='lg-x')closeL();if(e.target.id==='lg-go')doLogin();if(e.target.id==='lg-how')showHow('كيف أطلب الألبومات؟','how-to-order.mp4','how-to-order.jpg','طريقة طلب الألبومات')};
+async function reqCode(){
+ const n=$('lg-rn').value.trim(),p=$('lg-rp').value.trim(),e=$('lg-re');e.style.color='';
+ if(!n){e.textContent='اكتبي الاسم';return}if(!/^(05|5|\+?9665|009665)\d{8}$|^05\d{8}$/.test(p.replace(/[\s-]/g,''))&&!/^\d{9,14}$/.test(p.replace(/[\s+-]/g,''))){e.textContent='اكتبي رقم جوال صحيح';return}
+ e.textContent='جارٍ الإرسال...';
+ try{const r=await jp({action:'ph_request',name:n,phone:p});
+  if(r&&r.ok){e.style.color='var(--ac2,#2f4160)';e.textContent=r.exists?(r.active?'رقمك مفعّل، ادخلي به مباشرة':'رقمك مسجّل وبانتظار موافقة الاستديو'):'وصل طلبك ✅ سيفعّل الاستديو رقمك قريبًا، ثم ادخلي برقم جوالك'}
+  else e.textContent=(r&&r.error==='phone')?'رقم الجوال غير صحيح':'تعذّر إرسال الطلب، حاولي لاحقًا'
+ }catch(x){e.textContent='تعذّر الاتصال، تأكدي من الإنترنت'}
+}
+$('lgm').onclick=e=>{if(e.target.id==='lg-x')closeL();if(e.target.id==='lg-go')doLogin();if(e.target.id==='lg-req')$('lg-rq').style.display='block';if(e.target.id==='lg-rs')reqCode();if(e.target.id==='lg-how')showHow('كيف أطلب الألبومات؟','how-to-order.mp4','how-to-order.jpg','طريقة طلب الألبومات')};
 $('lgm').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='lg-c')doLogin()};
 $('lgb').onclick=openL;
 document.addEventListener('click',e=>{if(e.target.id==='lgo'){e.preventDefault();AUTH=null;try{localStorage.removeItem('ph')}catch(x){}CART=[];CARTNO=null;applyAuth()}});
