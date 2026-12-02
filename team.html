@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>خدمة العملاء — ONTOP Studio</title>
+<script src="photographers.js"></script>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--tx:#1d1a17;--mut:#6f675e;--ac:#c0605f;--ac2:#2f4160;--ln:#e8e0d3}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--tx);font-family:Tahoma,Arial,sans-serif;line-height:1.7;padding-bottom:50px}
+button,input,select{font-family:inherit;font-size:15px}
+header{background:var(--ac2);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+header h1{font-size:17px}header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;padding:6px 12px;cursor:pointer;margin-inline-start:6px;font-size:14px}
+.w{max-width:760px;margin:auto;padding:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}.chips button{border:1.5px solid var(--ln);background:var(--card);border-radius:20px;padding:5px 13px;cursor:pointer;font-size:13.5px}.chips button.on{background:var(--ac2);color:#fff;border-color:var(--ac2)}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:12px 14px;margin-top:10px}.card .t{display:flex;justify-content:space-between;gap:8px;font-weight:700;flex-wrap:wrap}.m{font-size:13.5px;color:var(--mut)}
+.alb{border-top:1px dashed var(--ln);margin-top:8px;padding-top:8px;font-size:13.5px}.alb b{color:var(--ac2)}
+.badge{display:inline-block;border-radius:10px;padding:0 10px;font-size:12px;font-weight:700;color:#fff;background:#6f675e}
+.s-جديد{background:#d89b00}.s-مؤكد{background:#8a5cb5}.s-معتمد{background:#0e8a8a}.s-معالجة,.s-طباعة,.s-تركيب{background:#2f6db5}.s-جاهز{background:#2e9b4e}.s-أُبلغت{background:#4f8a2e}.s-تم{background:#6f675e}
+.bx{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;font-weight:700;background:#efe6d8;color:#6f675e}.bx.ok{background:#dff1e1;color:#2e7d3b}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}.acts button,.acts a{border:1.5px solid var(--ln);background:var(--bg);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:14px;color:var(--tx);text-decoration:none}
+.acts .ok{background:#2e9b4e;color:#fff;border-color:#2e9b4e;font-weight:700}.acts .main{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}.acts button[disabled]{opacity:.45;cursor:not-allowed}
+.login{max-width:380px;margin:60px auto;background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:22px;text-align:center}.login input{width:100%;margin:12px 0;padding:11px;border:1.5px solid var(--ln);border-radius:12px;background:var(--bg)}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:12px;padding:9px 16px;cursor:pointer;font-weight:700}
+.err{color:#c0392b;font-size:13.5px;min-height:20px}.empty{color:var(--mut);text-align:center;padding:16px;font-size:14px}
+.steps{display:flex;gap:4px;margin-top:8px;font-size:11.5px}.steps i{flex:1;text-align:center;font-style:normal;padding:3px 2px;border-radius:8px;background:#eee7dc;color:var(--mut)}.steps i.on{background:var(--ac2);color:#fff;font-weight:700}.steps i.dn{background:#cfe8d3;color:#2e7d3b}
+</style></head><body>
+<div id="app"></div>
+<script>
+const URL_=(typeof SHEET_URL_EXT!=='undefined')?SHEET_URL_EXT:'';
+const $=id=>document.getElementById(id);
+const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const phoneIntl=p=>{p=String(p||'').replace(/\D/g,'');return p.startsWith('0')?'966'+p.slice(1):p};
+const stCls=s=>'s-'+String(s).split(' ')[0];
+const LSK='tcode';let CODE='',D=null;
+function jp(params){return new Promise((res,rej)=>{
+ if(!URL_){rej(new Error('no-url'));return}
+ const cb='jp'+Date.now()+Math.floor(Math.random()*1e5),s=document.createElement('script');
+ function done(){clearTimeout(t);delete window[cb];s.remove()}
+ const t=setTimeout(()=>{done();rej(new Error('timeout'))},25000);
+ window[cb]=d=>{done();res(d)};s.onerror=()=>{done();rej(new Error('network'))};
+ const q=Object.keys(params).map(k=>encodeURIComponent(k)+'='+encodeURIComponent(params[k])).join('&');
+ s.src=URL_+(URL_.indexOf('?')>-1?'&':'?')+q+'&callback='+cb;document.body.appendChild(s)})}
+const api=(a,p)=>jp(Object.assign({action:a,code:CODE},p||{}));
+async function load(){const r=await api('team_orders',{done:SHOWDONE?1:0});if(!r.ok||r.role!==ROLE)return false;D=r;return true}
+async function refresh(){try{if(await load()){render();return true}}catch(e){}alert(T.fail);return false}
+function login(msg){
+ $('app').innerHTML=`<header><h1>${T.title}</h1></header><div class="login"><div style="font-size:38px">🎧</div><h2 style="font-size:19px;color:var(--ac2)">${T.login}</h2><input id="c" type="password" placeholder="${T.code}" autocomplete="off"><div class="err" id="e">${msg||''}</div><button class="btn" id="g">${T.enter}</button></div>`;
+ $('g').onclick=tryLogin;$('c').onkeydown=e=>{if(e.key==='Enter')tryLogin()}
+}
+async function tryLogin(){
+ CODE=$('c').value.trim();if(!CODE)return;$('e').textContent=T.checking;
+ try{if(await load()){try{localStorage.setItem(LSK,CODE)}catch(e){}render()}else $('e').textContent=T.bad}catch(e){$('e').textContent=T.net}
+}
+async function setStage(no,stage){const r=await api('stage_set',{no:no,stage:stage});if(!r.ok){alert(r.error||T.fail);return false}return refresh()}
+function boot(){let c='';try{c=localStorage.getItem(LSK)||''}catch(e){}if(!c){login();return}CODE=c;load().then(ok=>ok?render():login()).catch(()=>login(T.net))}
+
+const ROLE='cs';let SHOWDONE=false,TAB='new';
+const T={title:'🎧 خدمة العملاء — ONTOP',login:'دخول خدمة العملاء',code:'رمز الدخول',enter:'دخول',checking:'جارٍ التحقق...',bad:'رمز غير صحيح',net:'تعذّر الاتصال، حاول مرة أخرى',fail:'تعذّر تنفيذ العملية'};
+const GROUPS={new:{l:'جديدة',st:['جديد']},work:{l:'قيد العمل',st:['مؤكد','معتمد','معالجة الصور','طباعة','تركيب']},ready:{l:'جاهزة — أبلغي المصوّرة',st:['جاهز للتسليم']},wait:{l:'بانتظار التسليم',st:['أُبلغت المصورة']},done:{l:'المسلّمة',st:['تم التسليم']}};
+const days=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return'';return Math.floor((Date.now()-new Date(+m[1],+m[2]-1,+m[3]).getTime())/86400000)};
+function render(){
+ const cnt=k=>D.orders.filter(o=>GROUPS[k].st.indexOf(o.stage)>-1).length;
+ $('app').innerHTML=`<header><h1>${T.title}</h1><div><button id="rf">تحديث ↻</button><button id="lo">خروج</button></div></header><div class="w"><div class="chips">${Object.keys(GROUPS).map(k=>`<button data-k="${k}" class="${TAB===k?'on':''}">${GROUPS[k].l}${k==='done'?'':' ('+cnt(k)+')'}</button>`).join('')}</div><div id="list"></div></div>`;
+ $('rf').onclick=refresh;$('lo').onclick=()=>{try{localStorage.removeItem(LSK)}catch(e){}CODE='';login()};
+ document.querySelectorAll('.chips button').forEach(b=>b.onclick=async()=>{TAB=b.dataset.k;const need=TAB==='done';if(need!==SHOWDONE){SHOWDONE=need;await refresh()}else render()});
+ const L=D.orders.filter(o=>GROUPS[TAB].st.indexOf(o.stage)>-1);
+ $('list').innerHTML=L.length?L.map(card).join(''):'<div class="empty">لا توجد طلبات هنا</div>';
+ document.querySelectorAll('#list .card').forEach(c=>{const o=D.orders.find(x=>x.no===c.dataset.no);c.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(o,b.dataset.a))})
+}
+function card(o){
+ const a=days(o.date),acts=[];
+ if(o.stage==='جديد')acts.push('<button class="ok" data-a="confirm">✅ تم تأكيد الطلب مع المصوّرة</button>');
+ if(['مؤكد','معتمد'].indexOf(o.stage)>-1&&D.prodPhone)acts.push('<button data-a="prod">💬 إرسال الطلب للإنتاج</button>');
+ if(o.stage==='جاهز للتسليم'){acts.push('<button class="main" data-a="wa">💬 أبلغي المصوّرة أن الألبوم جاهز</button>','<button class="ok" data-a="told">✔ تم الإبلاغ</button>')}
+ if(o.stage==='أُبلغت المصورة'){acts.push('<button class="ok" data-a="deliver">📦 تم التسليم للمصوّرة</button>','<button data-a="wa2">💬 تذكير</button>')}
+ if(o.phPhone)acts.push(`<a href="tel:${esc(o.phPhone)}">📞 اتصال</a>`);
+ return `<div class="card" data-no="${esc(o.no)}"><div class="t"><span>${esc(o.no)} · ${esc(String(o.date).slice(0,10))}${a>0?' <span class="m">(منذ '+a+' يوم)</span>':''}</span><span><span class="badge ${stCls(o.stage)}">${esc(o.stage)}</span> <span class="bx ${o.box?'ok':''}">📦 ${o.box?'وصل البوكس':'لم يصل'}</span></span></div>
+ <div style="font-weight:700">${esc(o.ph||'—')} <span class="m">${esc(o.phPhone||'')}</span></div>
+ ${o.albums.map(r=>`<div class="alb"><b>${esc(r.bride)}</b> · ${esc(r.form)} · ${esc(r.size)}</div>`).join('')}
+ <div class="m" style="margin-top:6px">${o.count} ألبوم</div><div class="acts">${acts.join('')}</div></div>`
+}
+function waTo(phone,msg){window.open('https://wa.me/'+phoneIntl(phone)+'?text='+encodeURIComponent(msg),'_blank')}
+async function act(o,a){
+ if(a==='confirm')return setStage(o.no,'مؤكد');
+ if(a==='prod'){waTo(D.prodPhone,'طلب جديد رقم '+o.no+' للمصوّرة '+o.ph+' — '+o.count+' ألبوم:\n'+o.albums.map(r=>'• '+r.bride+' · '+r.form+' · '+r.size).join('\n')+'\n(رابط الصور في الرسالة التالية)');return}
+ if(a==='wa'||a==='wa2'){waTo(o.phPhone,'أهلًا '+o.ph+'، ألبومات طلبك رقم '+o.no+' ('+o.count+' ألبوم) جاهزة للتسليم ✅ تقدرين تستلمينها من الاستديو. ONTOP Studio');return}
+ if(a==='told')return setStage(o.no,'أُبلغت المصورة');
+ if(a==='deliver'){if(!confirm('تأكيد تسليم الطلب '+o.no+' للمصوّرة؟'))return;return setStage(o.no,'تم التسليم')}
+}
+
+boot();
+</script></body></html>

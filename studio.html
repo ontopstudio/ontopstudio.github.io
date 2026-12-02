@@ -15,7 +15,7 @@ header h1{font-size:17px}header button,header a{background:rgba(255,255,255,.18)
 .btn{background:var(--ac);color:#fff;border:0;border-radius:12px;padding:9px 16px;cursor:pointer;font-weight:700}.btn.o{background:var(--card);color:var(--ac2);border:1.5px solid var(--ln)}.btn.g{background:#2e9b4e}
 .card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:12px 14px;margin-top:10px}.card .t{display:flex;justify-content:space-between;gap:8px;font-weight:700;flex-wrap:wrap}.m{font-size:13.5px;color:var(--mut)}
 .alb{border-top:1px dashed var(--ln);margin-top:8px;padding-top:8px;font-size:13.5px}.alb b{color:var(--ac2)}
-.badge{display:inline-block;border-radius:10px;padding:0 10px;font-size:12px;font-weight:700;color:#fff;background:#6f675e}.s-جديد{background:#d89b00}.s-قيد{background:#2f6db5}.s-جاهز{background:#2e9b4e}.s-تم{background:#6f675e}.s-ملغي{background:#c0392b}.late{background:#c0392b}
+.badge{display:inline-block;border-radius:10px;padding:0 10px;font-size:12px;font-weight:700;color:#fff;background:#6f675e}.s-جديد{background:#d89b00}.s-قيد,.s-معالجة,.s-طباعة,.s-تركيب{background:#2f6db5}.s-مؤكد{background:#8a5cb5}.s-معتمد{background:#0e8a8a}.s-أُبلغت{background:#4f8a2e}.bx{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;font-weight:700;background:#efe6d8;color:#6f675e}.bx.ok{background:#dff1e1;color:#2e7d3b}.s-جاهز{background:#2e9b4e}.s-تم{background:#6f675e}.s-ملغي{background:#c0392b}.late{background:#c0392b}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}.acts button,.acts a,.acts select{border:1.5px solid var(--ln);background:var(--bg);border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13.5px;color:var(--tx);text-decoration:none}
 .acts .ok{background:#2e9b4e;color:#fff;border-color:#2e9b4e}.acts .no{color:#c0392b}
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.stat{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px;text-align:center;cursor:pointer}.stat b{display:block;font-size:26px;color:var(--ac2)}.stat span{font-size:12.5px;color:var(--mut)}
@@ -44,7 +44,7 @@ const DOWN=['السبت','الأحد','الإثنين','الثلاثاء','ال�
 const fmtM=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{month:'long',year:'numeric'});
 const fmtH=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'});
 const dayN=s=>DOWN[(fromS(s).getDay()+1)%7],hij=s=>{try{return fmtH.format(fromS(s))}catch(e){return''}};
-const OST=['جديد','قيد التصميم','قيد الطباعة','جاهز للتسليم','تم التسليم','ملغي'],BST=['بانتظار التأكيد','مؤكد','مكتمل','ملغي'],PAY=['غير مدفوع','عربون','مدفوع كامل'];
+const OST=['جديد','مؤكد','معتمد','معالجة الصور','طباعة','تركيب','جاهز للتسليم','أُبلغت المصورة','تم التسليم','ملغي'],BST=['بانتظار التأكيد','مؤكد','مكتمل','ملغي'],PAY=['غير مدفوع','عربون','مدفوع كامل'];
 const FORMS=['صناديق خشب وزجاج','صندوق بدرج للألبوم المصغّر وUSB','صندوق بغطاء يفتح','صندوق منزلق','صناديق بمقبض','صندوق جلد وكتان بلوحة خشب','صناديق مغلقة بلوحة معدنية','صناديق قطيفة'];
 const DIMS={'A6':'','A5':'30 × 21 سم','وسط + A6':'38 × 26 سم','A4 + A6':'30 × 45 سم','A3 + A6':'30 × 60 سم','بانوراما + A6':'30 × 80 سم'};
 const NMS=['بصمة ذهبي','بصمة فضي','بصمة أسود','أسماء خشبية','قطعة معدنية ذهبي','قطعة معدنية فضي','قطعة خشبية'],MATS=['جلود','مخمل','قماش'];
@@ -74,15 +74,43 @@ async function tryLogin(){
 const pd=s=>{s=String(s||'');let m=s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);if(m)return new Date(+m[3],+m[2]-1,+m[1]).getTime();m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3]).getTime();return 0};
 const phoneIntl=p=>{p=String(p||'').replace(/\D/g,'');return p.startsWith('0')?'966'+p.slice(1):p};
 const stCls=s=>'s-'+String(s).split(' ')[0];
-function groups(){const g={};O.orders.forEach(o=>{(g[o.no]=g[o.no]||{no:o.no,date:o.date,ts:pd(o.date),ph:o.ph,phPhone:o.phPhone,rows:[]}).rows.push(o)});return Object.values(g).sort((a,b)=>b.ts-a.ts)}
+function groups(){const g={};O.orders.forEach(o=>{(g[o.no]=g[o.no]||{no:o.no,date:o.date,ts:pd(o.date),ph:o.ph,phPhone:o.phPhone,rows:[]}).rows.push(o)});Object.values(g).forEach(x=>{x.box=x.rows.every(r=>!!r.box)?x.rows[0].box:''});return Object.values(g).sort((a,b)=>b.ts-a.ts)}
 function gStatus(g){const s=[...new Set(g.rows.map(r=>r.status||'جديد'))];return s.length===1?s[0]:'مختلطة'}
-function isLate(g){const st=gStatus(g);return st!=='تم التسليم'&&st!=='ملغي'&&g.ts&&(Date.now()-g.ts)/86400000>LATE_DAYS}
+function isLate(g){const st=gStatus(g);return st!=='تم التسليم'&&st!=='ملغي'&&st!=='أُبلغت المصورة'&&g.ts&&(Date.now()-g.ts)/86400000>LATE_DAYS}
 function render(){
- const late=groups().filter(isLate).length;
- $('app').innerHTML=`<header><h1>🗂 لوحة الاستديو — ONTOP</h1><div><a href="invoice.html">🧾 الفواتير</a><button id="rf">تحديث ↻</button><button id="lo">خروج</button></div></header><div class="w"><div class="tabs"><button data-t="orders" class="${TAB==='orders'?'on':''}">طلبات المصوّرات</button><button data-t="book" class="${TAB==='book'?'on':''}">حجوزات حنان</button><button data-t="sum" class="${TAB==='sum'?'on':''}">ملخص${late?' ('+late+' متأخر)':''}</button></div><div id="body"></div></div>`;
+ const late=groups().filter(isLate).length,nbox=boxWait().length;
+ $('app').innerHTML=`<header><h1>🗂 لوحة الاستديو — ONTOP</h1><div><a href="invoice.html">🧾 الفواتير</a><button id="rf">تحديث ↻</button><button id="lo">خروج</button></div></header><div class="w"><div class="tabs"><button data-t="orders" class="${TAB==='orders'?'on':''}">طلبات المصوّرات</button><button data-t="box" class="${TAB==='box'?'on':''}">📦 البوكسات${nbox?' ('+nbox+')':''}</button><button data-t="book" class="${TAB==='book'?'on':''}">حجوزات حنان</button><button data-t="sum" class="${TAB==='sum'?'on':''}">ملخص${late?' ('+late+' متأخر)':''}</button></div><div id="body"></div></div>`;
  $('rf').onclick=refresh;$('lo').onclick=()=>{try{localStorage.removeItem('icode')}catch(e){}CODE='';login()};
  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;render()});
- TAB==='orders'?ordersView():TAB==='book'?bookView():sumView()
+ TAB==='orders'?ordersView():TAB==='box'?boxView():TAB==='book'?bookView():sumView()
+}
+/* =============== البوكسات =============== */
+let BSEL={};
+function boxWait(){return groups().filter(g=>['معتمد','معالجة الصور','طباعة','تركيب','جاهز للتسليم'].indexOf(gStatus(g))>-1&&!g.box)}
+function boxArrived(){return groups().filter(g=>g.box&&['معتمد','معالجة الصور','طباعة','تركيب'].indexOf(gStatus(g))>-1)}
+function boxView(){
+ const W=boxWait(),by={};W.forEach(g=>(by[g.ph||'—']=by[g.ph||'—']||[]).push(g));
+ const names=Object.keys(by).sort(),A=boxArrived();
+ $('body').innerHTML=`<div class="m" style="margin-bottom:6px">اختاري المصوّرة، وحدّدي الطلبات اللي وصلت بوكساتها، ثم «وصلت البوكسات». يفتح بعدها واتساب برسالة جاهزة للموظفة.</div>
+ ${names.length?names.map(n=>`<div class="card"><div class="t"><span>${esc(n)}</span><span class="m">${by[n].length} طلب</span></div>${by[n].map(g=>`<label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" data-bn="${esc(g.no)}" ${BSEL[g.no]?'checked':''}><span><b>${esc(g.no)}</b> · ${g.rows.length} ألبوم (${esc(g.rows.map(r=>r.bride).join('، '))}) · <span class="badge ${stCls(gStatus(g))}">${esc(gStatus(g))}</span></span></label>`).join('')}<div class="acts"><button data-all="${esc(n)}">تحديد الكل</button></div></div>`).join(''):'<div class="empty">لا توجد طلبات بانتظار البوكسات</div>'}
+ ${names.length?'<div class="acts"><button class="btn g" id="bgo">📦 وصلت البوكسات للطلبات المحددة</button></div>':''}
+ ${A.length?`<div class="h2">وصلت بوكساتها (لم يكتمل تركيبها)</div>${A.map(g=>`<div class="card"><div class="t"><span>${esc(g.ph)} · ${esc(g.no)}</span><span class="bx ok">وصل ${esc(String(g.box).slice(0,10))}</span></div><div class="acts"><button data-un="${esc(g.no)}">تراجع (لم يصل)</button></div></div>`).join('')}`:''}`;
+ document.querySelectorAll('[data-bn]').forEach(c=>c.onchange=()=>{BSEL[c.dataset.bn]=c.checked});
+ document.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{by[b.dataset.all].forEach(g=>BSEL[g.no]=true);boxView()});
+ document.querySelectorAll('[data-un]').forEach(b=>b.onclick=async()=>{const r=await api('box_arrive',{nos:b.dataset.un,undo:1});if(!r.ok)return alert(r.error||'تعذّر');refresh()});
+ if($('bgo'))$('bgo').onclick=boxGo
+}
+async function boxGo(){
+ const nos=Object.keys(BSEL).filter(k=>BSEL[k]);if(!nos.length)return alert('حدّدي طلبًا واحدًا على الأقل');
+ const G=groups().filter(g=>nos.indexOf(g.no)>-1);
+ const r=await api('box_arrive',{nos:nos.join(',')});if(!r.ok)return alert(r.error||'تعذّر الحفظ');
+ BSEL={};
+ const by={};G.forEach(g=>(by[g.ph||'—']=by[g.ph||'—']||[]).push(g));
+ const msg='📦 وصلت البوكسات للمطبعة\n'+Object.keys(by).map(n=>'• '+n+': '+by[n].map(g=>g.no+' ('+g.rows.length+' ألبوم)').join('، ')).join('\n')+'\nتقدرين تكملين التركيب بعد الطباعة.\nBoxes have arrived at the print shop — you can continue with installation after printing.';
+ const pp=O&&O.prodPhone?phoneIntl(O.prodPhone):'';
+ await refresh();
+ if(pp)window.open('https://wa.me/'+pp+'?text='+encodeURIComponent(msg),'_blank');
+ else{try{await navigator.clipboard.writeText(msg)}catch(e){}alert('تم الحفظ. أضف «جوال الإنتاج» في ورقة إعدادات_الحجز ليفتح الواتساب تلقائيًا. نسخت الرسالة للحافظة.')}
 }
 /* =============== طلبات المصوّرات =============== */
 function ordersView(){
@@ -104,8 +132,8 @@ function oCard(g){
  return `<div class="card" data-no="${esc(g.no)}"><div class="t"><span>${esc(g.no)} · ${esc(String(g.date).slice(0,10))}</span><span><span class="badge ${stCls(st)}">${esc(st)}</span>${late?' <span class="badge late">متأخر +'+LATE_DAYS+' يوم</span>':''}</span></div>
  <div style="font-weight:700">${esc(g.ph||'—')} <span class="m">${esc(g.phPhone||'')}</span></div>
  ${g.rows.map(r=>`<div class="alb"><b>${esc(r.bride)}</b> · ${esc(r.form)} · ${esc(r.size)}<br><span class="m">${esc(r.mat)} — لون ${esc(r.color)} · ${esc(r.nm)}${r.names?' — '+esc(r.names):''}${r.ext?' · إضافات: '+esc(r.ext):''}</span>${r.note?'<br><span class="m">📝 '+esc(r.note)+'</span>':''}${r.snote?'<br><span class="m" style="color:var(--ac2)">🗒 '+esc(r.snote)+'</span>':''}<br><span class="m">${mny(r.price)} ريال · <span class="badge ${stCls(r.status||'جديد')}">${esc(r.status||'جديد')}</span></span> <button class="chip-e" data-e="${r.row}" style="border:1px solid var(--ln);background:var(--bg);border-radius:8px;cursor:pointer;margin-inline-start:6px">✏️ تعديل الألبوم</button></div>`).join('')}
- <div class="m" style="margin-top:6px">الإجمالي التقديري: <b>${mny(tot)} ريال</b> · ${g.rows.length} ألبوم</div>
- <div class="acts"><select data-s>${OST.map(s=>`<option ${s===st?'selected':''}>${s}</option>`).join('')}${st==='مختلطة'?'<option selected disabled>مختلطة</option>':''}</select><button class="ok" data-a="save">حفظ الحالة</button><button data-a="wa">💬 أبلغي المصوّرة</button><a href="invoice.html?ph=${encodeURIComponent(g.ph)}&no=${encodeURIComponent(g.no)}" target="_blank">🧾 فاتورة</a><button data-a="oed">✏️ بيانات الطلب</button><button class="no" data-a="del">🗑</button></div></div>`
+ <div class="m" style="margin-top:6px">الإجمالي التقديري: <b>${mny(tot)} ريال</b> · ${g.rows.length} ألبوم · <span class="bx ${g.box?'ok':''}">📦 ${g.box?'وصل البوكس '+esc(String(g.box).slice(0,10)):'البوكس لم يصل'}</span></div>
+ <div class="acts">${st==='مؤكد'?'<button class="ok" data-a="approve">✅ اعتماد (الفاتورة والدفع تمام)</button>':''}<select data-s>${OST.map(s=>`<option ${s===st?'selected':''}>${s}</option>`).join('')}${st==='مختلطة'?'<option selected disabled>مختلطة</option>':''}</select><button class="ok" data-a="save">حفظ الحالة</button><button data-a="wa">💬 أبلغي المصوّرة</button><a href="invoice.html?ph=${encodeURIComponent(g.ph)}&no=${encodeURIComponent(g.no)}" target="_blank">🧾 فاتورة</a><button data-a="oed">✏️ بيانات الطلب</button><button class="no" data-a="del">🗑</button></div></div>`
 }
 function wireOrders(){
  document.querySelectorAll('#olist .card').forEach(c=>{
@@ -123,6 +151,7 @@ function waNotify(g){
 }
 async function oAct(g,a,card){
  if(a==='save'){const v=card.querySelector('[data-s]').value;if(OST.indexOf(v)<0)return;return oUpdate(g,{status:v})}
+ if(a==='approve')return oUpdate(g,{status:'معتمد'});
  if(a==='wa'){window.open('https://wa.me/'+phoneIntl(g.phPhone)+'?text='+encodeURIComponent(waNotify(g)),'_blank');return}
  if(a==='oed')return orderHeadForm(g);
  if(a==='del'){if(!confirm('حذف الطلب '+g.no+' بكل ألبوماته نهائيًا؟ يفضّل تغيير الحالة إلى «ملغي».'))return;const r=await api('order_delete',{no:g.no,rows:g.rows.map(x=>x.row).join(',')});if(r.ok)refresh();else alert(r.error||'تعذّر الحذف')}
@@ -250,7 +279,7 @@ function sumView(){
  const unpaidInv=O.invoices.filter(v=>v.status==='غير مدفوعة'),invSum=unpaidInv.reduce((a,v)=>a+v.total,0);
  const ex=B.extraRate||500,bkRest=bs.filter(b=>b.status==='مؤكد'&&b.date>=t).reduce((a,b)=>a+Math.max(0,(Number(b.price)||0)+(Number(b.extra)||0)*ex-(Number(b.paid)||0)),0);
  const card=(n,l,tab,of)=>`<div class="stat" data-go="${tab}" data-of="${of||''}"><b>${n}</b><span>${l}</span></div>`;
- $('body').innerHTML=`<div class="h2">طلبات المصوّرات</div><div class="stats">${card(cnt('جديد'),'جديدة','orders','جديد')}${card(cnt('قيد التصميم'),'قيد التصميم','orders','قيد التصميم')}${card(cnt('قيد الطباعة'),'قيد الطباعة','orders','قيد الطباعة')}${card(cnt('جاهز للتسليم'),'جاهزة للتسليم','orders','جاهز للتسليم')}${card(late.length,'متأخرة (+'+LATE_DAYS+' يوم)','orders','late')}</div>
+ $('body').innerHTML=`<div class="h2">طلبات المصوّرات</div><div class="stats">${card(cnt('جديد'),'جديدة (بانتظار خدمة العملاء)','orders','جديد')}${card(cnt('مؤكد'),'مؤكدة — بانتظار اعتمادك','orders','مؤكد')}${card(cnt('معتمد'),'معتمدة — بانتظار البدء','orders','معتمد')}${card(cnt('معالجة الصور'),'معالجة الصور','orders','معالجة الصور')}${card(cnt('طباعة'),'طباعة','orders','طباعة')}${card(cnt('تركيب'),'تركيب','orders','تركيب')}${card(cnt('جاهز للتسليم'),'جاهزة (بانتظار إبلاغ المصوّرة)','orders','جاهز للتسليم')}${card(boxWait().length,'طلبات بانتظار البوكس','box','')}${card(late.length,'متأخرة (+'+LATE_DAYS+' يوم)','orders','late')}</div>
  <div class="h2">حجوزات حنان</div><div class="stats">${card(pend,'بانتظار التأكيد','book','')}${card(up.length,'قادمة (مؤكدة ومنتظرة)','book','')}${card(in30,'خلال 30 يومًا','book','')}</div>${up[0]?`<div class="card"><b>أقرب حجز:</b> ${dayN(up[0].date)} ${esc(up[0].date)} · ${esc(up[0].time)} — ${esc(up[0].name)} (${esc(up[0].pkg)})</div>`:''}
  <div class="h2">المبالغ غير المحصّلة</div><div class="stats"><div class="stat"><b>${mny(invSum)}</b><span>فواتير غير مدفوعة (${unpaidInv.length}) ريال</span></div><div class="stat"><b>${mny(bkRest)}</b><span>متبقي من الحجوزات المؤكدة القادمة ريال</span></div></div>
  ${late.length?`<div class="h2">طلبات متأخرة</div>${late.slice(0,6).map(g=>`<div class="card"><b>${esc(g.no)}</b> · ${esc(g.ph)} · ${esc(gStatus(g))} · منذ ${Math.floor((Date.now()-g.ts)/86400000)} يومًا</div>`).join('')}`:''}`;
