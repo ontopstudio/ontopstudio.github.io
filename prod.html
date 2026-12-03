@@ -11,7 +11,7 @@ header h1{font-size:17px}header button{background:rgba(255,255,255,.18);color:#f
 .w{max-width:760px;margin:auto;padding:14px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}.chips button{border:1.5px solid var(--ln);background:var(--card);border-radius:20px;padding:5px 13px;cursor:pointer;font-size:13.5px}.chips button.on{background:var(--ac2);color:#fff;border-color:var(--ac2)}
 .card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:12px 14px;margin-top:10px}.card .t{display:flex;justify-content:space-between;gap:8px;font-weight:700;flex-wrap:wrap}.m{font-size:13.5px;color:var(--mut)}
-.alb{border-top:1px dashed var(--ln);margin-top:8px;padding-top:8px;font-size:13.5px}.alb b{color:var(--ac2)}
+.big{margin:10px 0}.big>div{padding:5px 0}.big .m{display:block}.big b{font-size:19px;color:var(--ink,#222)}.alb{border-top:1px dashed var(--ln);margin-top:8px;padding-top:8px;font-size:13.5px}.alb b{color:var(--ac2)}
 .badge{display:inline-block;border-radius:10px;padding:0 10px;font-size:12px;font-weight:700;color:#fff;background:#6f675e}
 .s-جديد{background:#d89b00}.s-مؤكد{background:#8a5cb5}.s-معتمد{background:#0e8a8a}.s-استلام{background:#1f7a8c}.s-معالجة,.s-طباعة,.s-تركيب{background:#2f6db5}.s-جاهز{background:#2e9b4e}.s-أُبلغت{background:#4f8a2e}.s-تم{background:#6f675e}
 .bx{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;font-weight:700;background:#efe6d8;color:#6f675e}.bx.ok{background:#dff1e1;color:#2e7d3b}
@@ -21,6 +21,11 @@ header h1{font-size:17px}header button{background:rgba(255,255,255,.18);color:#f
 .btn{background:var(--ac);color:#fff;border:0;border-radius:12px;padding:9px 16px;cursor:pointer;font-weight:700}
 .err{color:#c0392b;font-size:13.5px;min-height:20px}.empty{color:var(--mut);text-align:center;padding:16px;font-size:14px}
 .steps{display:flex;gap:4px;margin-top:8px;font-size:11.5px}.steps i{flex:1;text-align:center;font-style:normal;padding:3px 2px;border-radius:8px;background:#eee7dc;color:var(--mut)}.steps i.on{background:var(--ac2);color:#fff;font-weight:700}.steps i.dn{background:#cfe8d3;color:#2e7d3b}
+.fab{display:block;width:100%;margin:2px 0 8px;background:var(--ac2);color:#fff;border:0;border-radius:14px;padding:11px;font-weight:700;cursor:pointer;font-size:15px}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}.sheet{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:16px 16px 22px;max-height:92vh;overflow:auto}
+.sheet h3{color:var(--ac2);font-size:17px;margin-bottom:6px}.sheet label{display:block;font-size:13.5px;color:var(--mut);margin-top:10px}.sheet select,.sheet input{width:100%;padding:10px;border:1.5px solid var(--ln);border-radius:12px;background:var(--bg);margin-top:3px}
+.sheet .row{display:flex;gap:8px;margin-top:14px}.sheet .row button{flex:1;padding:11px;border-radius:12px;border:1.5px solid var(--ln);background:var(--bg);cursor:pointer;font-weight:700}.sheet .row .go{background:var(--ac);color:#fff;border-color:var(--ac)}
+.tag{display:inline-block;background:#efe6d8;color:#6f675e;border-radius:10px;padding:0 8px;font-size:11.5px}
 </style></head><body>
 <div id="app"></div>
 <script>
@@ -54,29 +59,56 @@ function boot(){let c='';try{c=localStorage.getItem(LSK)||''}catch(e){}if(!c){lo
 
 const ROLE='prod';let SHOWDONE=false,TAB='work';
 const T={title:'🛠 الإنتاج — Production',login:'دخول الإنتاج · Production login',code:'رمز الدخول · Code',enter:'دخول · Enter',checking:'جارٍ التحقق... Checking',bad:'رمز غير صحيح · Wrong code',net:'تعذّر الاتصال · Connection failed',fail:'تعذّر التنفيذ · Failed'};
-const AR={'تم الاستلام':'Box received','معالجة الصور':'Photo editing','طباعة':'Printing','تركيب':'Installation','جاهز للتسليم':'Ready','أُبلغت المصورة':'Customer notified','تم التسليم':'Delivered'};
+const AR={'في المصنع':'Waiting for box','تم الاستلام':'Box received','معالجة الصور':'Photo editing','طباعة':'Printing','تركيب':'Installation','جاهز للتسليم':'Ready','أُبلغت المصورة':'Customer notified','تم التسليم':'Delivered'};
 const FLOW=['تم الاستلام','معالجة الصور','طباعة','تركيب','جاهز للتسليم'];
-const GR={work:{l:'قيد العمل · In progress',st:['تم الاستلام','معالجة الصور','طباعة','تركيب']},ready:{l:'جاهزة · Ready',st:['جاهز للتسليم']},done:{l:'السابقة · Past',st:['أُبلغت المصورة','تم التسليم']}};
+const GR={work:{l:'قيد العمل · In progress',st:['في المصنع','تم الاستلام','معالجة الصور','طباعة','تركيب']},ready:{l:'جاهزة · Ready',st:['جاهز للتسليم']},done:{l:'السابقة · Past',st:['أُبلغت المصورة','تم التسليم']}};
 function render(){
  const cnt=k=>D.albums.filter(o=>GR[k].st.indexOf(o.stage)>-1).length;
- $('app').innerHTML=`<header><h1>${T.title}</h1><div><button id="rf">↻</button><button id="lo">Exit · خروج</button></div></header><div class="w"><div class="chips">${Object.keys(GR).map(k=>`<button data-k="${k}" class="${TAB===k?'on':''}">${GR[k].l}${k==='done'?'':' ('+cnt(k)+')'}</button>`).join('')}</div><div id="list"></div></div>`;
- $('rf').onclick=refresh;$('lo').onclick=()=>{try{localStorage.removeItem(LSK)}catch(e){}CODE='';login()};
+ $('app').innerHTML=`<header><h1>${T.title}</h1><div><button id="rf">↻</button><button id="lo">Exit · خروج</button></div></header><div class="w"><div class="chips">${Object.keys(GR).map(k=>`<button data-k="${k}" class="${TAB===k?'on':''}">${GR[k].l}${k==='done'?'':' ('+cnt(k)+')'}</button>`).join('')}</div><button class="fab" id="addb">➕ إضافة ألبوم موجود · Add existing album</button><div id="list"></div></div>`;
+ $('addb').onclick=()=>albumForm();$('rf').onclick=refresh;$('lo').onclick=()=>{try{localStorage.removeItem(LSK)}catch(e){}CODE='';login()};
  document.querySelectorAll('.chips button').forEach(b=>b.onclick=async()=>{TAB=b.dataset.k;const need=TAB==='done';if(need!==SHOWDONE){SHOWDONE=need;await refresh()}else render()});
  let L=D.albums.filter(o=>GR[TAB].st.indexOf(o.stage)>-1);
  L.sort((a,b)=>String(a.log&&a.log[a.stage]||a.upd).localeCompare(String(b.log&&b.log[b.stage]||b.upd)));
  $('list').innerHTML=L.length?L.map(card).join(''):'<div class="empty">لا توجد ألبومات · Nothing here</div>';
- document.querySelectorAll('#list .card').forEach(c=>{const o=D.albums.find(x=>x.row===+c.dataset.row);c.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>setStage([o],b.dataset.to))})
+ document.querySelectorAll('#list .card').forEach(c=>{const o=D.albums.find(x=>x.row===+c.dataset.row);const eb=c.querySelector('[data-ed]');if(eb)eb.onclick=()=>albumForm(o);c.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>setStage([o],b.dataset.to))})
+}
+const SN={'في المصنع':'بانتظار البوكس'};
+let PHS=null;
+async function albumForm(o){
+ if(!PHS){try{const r=await api('prod_phs');PHS=r.ok?r.list:[]}catch(e){PHS=[]}}
+ const ed=!!o,ST=[['في المصنع','بانتظار البوكس · Waiting for box'],['تم الاستلام','تم الاستلام · Box received'],['معالجة الصور','معالجة الصور · Photo editing'],['طباعة','طباعة · Printing'],['تركيب','تركيب · Installation'],['جاهز للتسليم','جاهز للتسليم · Ready']];
+ const m=document.createElement('div');m.className='mask';
+ m.innerHTML=`<div class="sheet"><h3>${ed?'✏️ تعديل ألبوم · Edit album':'➕ إضافة ألبوم موجود · Add existing album'}</h3>
+ <label>المصوّرة · Photographer</label><select id="fp"><option value="">— اختاري · Choose —</option>${PHS.map(x=>`<option value="${esc(x.phone)}" ${ed&&o.phPhone===x.phone?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
+ <label>اسم العروس · Bride's name</label><input id="fb" value="${ed?esc(o.bride):''}">
+ <label>المقاس · Album size</label><input id="fs" placeholder="A4 + A6" value="${ed?esc(o.size):''}">
+ ${ed?'':`<label>المرحلة الحالية · Current stage</label><select id="fg">${ST.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select>`}
+ <div class="err" id="fe"></div>
+ <div class="row"><button id="fc">إلغاء · Cancel</button><button class="go" id="fk">${ed?'حفظ · Save':'حفظ · Save'}</button></div></div>`;
+ document.body.appendChild(m);
+ const q=i=>m.querySelector('#'+i);q('fc').onclick=()=>m.remove();
+ q('fk').onclick=async()=>{
+  const ph=q('fp').value,br=q('fb').value.trim(),sz=q('fs').value.trim();
+  if(!ph&&!ed){q('fe').textContent='اختاري المصوّرة · Choose the photographer';return}
+  if(!br||!sz){q('fe').textContent='اكتبي اسم العروس والمقاس · Enter bride name and size';return}
+  q('fk').disabled=true;q('fe').textContent='...';
+  try{const r=ed?await api('prod_edit',{items:o.row+':'+o.no,bride:br,size:sz,phone:ph}):await api('prod_add',{phone:ph,bride:br,size:sz,stage:q('fg').value});
+   if(!r.ok){q('fe').textContent=r.error||T.fail;q('fk').disabled=false;return}
+   m.remove();await refresh()}catch(e){q('fe').textContent=T.net;q('fk').disabled=false}
+ }
 }
 function steps(o){const i=FLOW.indexOf(o.stage);return '<div class="steps">'+FLOW.map((s,k)=>`<i class="${k<i?'dn':k===i?'on':''}">${s}<br>${AR[s]}</i>`).join('')+'</div>'}
 function card(o){
  const i=FLOW.indexOf(o.stage),acts=[];
- const nxt={'تم الاستلام':['معالجة الصور','▶ ابدئي معالجة الصور · Start photo editing'],'معالجة الصور':['طباعة','🖨 تمت المعالجة — للطباعة · Editing done → Printing'],'طباعة':['تركيب','🔧 تمت الطباعة — للتركيب · Printed → Installation'],'تركيب':['جاهز للتسليم','✅ جاهز للتسليم · Mark Ready']}[o.stage];
+ const nxt={'في المصنع':o.own?['تم الاستلام','📦 وصل البوكس · Box arrived']:null,'تم الاستلام':['معالجة الصور','▶ ابدئي معالجة الصور · Start photo editing'],'معالجة الصور':['طباعة','🖨 تمت المعالجة — للطباعة · Editing done → Printing'],'طباعة':['تركيب','🔧 تمت الطباعة — للتركيب · Printed → Installation'],'تركيب':['جاهز للتسليم','✅ جاهز للتسليم · Mark Ready']}[o.stage];
  if(nxt)acts.push(`<button class="main" data-to="${nxt[0]}">${nxt[1]}</button>`);
+ if(o.own)acts.push(`<button data-ed="1">✏️ تعديل · Edit</button>`);
  if(i>0)acts.push(`<button data-to="${FLOW[i-1]}">↩ رجوع · Back</button>`);
  if(o.stage==='جاهز للتسليم')acts.push('<span class="m">بانتظار فحص خدمة العملاء · Waiting for customer-service check</span>');
- return `<div class="card" data-row="${o.row}"><div class="t"><span><b>${esc(o.bride)}</b> · ${esc(o.form)} · ${esc(o.size)}</span><span class="badge ${stCls(o.stage)}">${esc(o.stage)} · ${esc(AR[o.stage]||'')}</span></div>
+ return `<div class="card" data-row="${o.row}"><div class="t"><span class="badge ${stCls(o.stage)}">${esc(SN[o.stage]||o.stage)} · ${esc(AR[o.stage]||'')}</span></div>
+ <div class="big"><div><span class="m">المصوّرة · The photographer</span><b>${esc(o.ph||'—')}</b></div><div><span class="m">العروس · The bride's name</span><b>${esc(o.bride)}</b></div><div><span class="m">المقاس · Album size</span><b>${esc(o.size)}</b></div></div>
  ${FLOW.indexOf(o.stage)>-1?steps(o):''}
- <div class="alb"><span class="m">الخامة · Material: ${esc(o.mat)} — اللون · Color: ${esc(o.color)}<br>الأسماء · Names: ${esc(o.nm)}${o.names?' — '+esc(o.names):''}${o.hasDes?' 🎨':''}${o.ext?'<br>إضافات · Extras: '+esc(o.ext):''}${o.note?'<br>📝 '+esc(o.note):''}</span></div>
+ ${(o.ext||o.note)?`<div class="alb"><span class="m">${o.ext?'إضافات · Extras: '+esc(o.ext):''}${o.ext&&o.note?'<br>':''}${o.note?'📝 '+esc(o.note):''}</span></div>`:''}
  <div class="acts">${acts.join('')}</div></div>`
 }
 

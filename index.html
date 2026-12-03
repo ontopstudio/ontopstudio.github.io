@@ -295,7 +295,11 @@ function send(){
  const ph=chk();if(!ph)return;
  const r=buildMsg(ph);pushSheet(r.no,ph);
  window.open('https://wa.me/'+SITE.whatsapp+'?text='+encodeURIComponent(r.m),'_blank');
- const e=$('c-err');e.style.color='var(--ac2)';e.textContent=CART.some(i=>i.cu)?'تم فتح الواتساب. الطلب فيه شكل خاص: أرسلي صورة الشكل في نفس المحادثة (استخدمي «مشاركة الطلب كصورة» لإرسالها مع الطلب). بعد الإرسال اضغطي «تفريغ السلة».':'تم فتح الواتساب. بعد إرسال الطلب اضغطي «تفريغ السلة» لبدء طلب جديد.'
+ afterSent(r.no,CART.some(i=>i.cu)?'الطلب فيه شكل خاص: أرسلي صورة الشكل في نفس محادثة الواتساب.':'');
+}
+function afterSent(no,msg){
+ SENT={no:no,items:CART.map(i=>({br:i.br,sz:i.s+' ('+i.sd+')'})),tries:0};SENTMSG=msg||'';
+ CART=[];CARTNO=null;BR='';try{rFab()}catch(e){}closeC();openMy()
 }
 function wrapT(x,t,w){const out=[];let l='';t.split(' ').forEach(wd=>{const tt=l?l+' '+wd:wd;if(x.measureText(tt).width>w&&l){out.push(l);l=wd}else l=tt});if(l)out.push(l);return out}
 function rrect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
@@ -354,9 +358,10 @@ async function shareImg(mode){
  if(navigator.canShare&&navigator.canShare({files:fl})){
   $('c-err').textContent='';
   try{await navigator.share({files:fl,text:'*طلب جديد — ONTOP Studio*\nالمصوّرة: '+CUS.n+'\nرقم الطلب: '+no+'\nعدد الألبومات: '+CART.length+'\nالإجمالي: '+money(total())+' ريال'})}catch(e){}
+  afterSent(no,'')
  }else{
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.appendChild(a);a.click();a.remove();
-  $('c-err').textContent='تم حفظ '+(pdf?'ملف الطلب':'صورة الطلب')+' في جهازك. أرفقه في محادثة الواتساب ثم أرسله.'
+  afterSent(no,'تم حفظ '+(pdf?'ملف الطلب':'صورة الطلب')+' في جهازك. أرفقيه في محادثة الواتساب ثم أرسليه.')
  }
 }
 $('bm').addEventListener('change',e=>{if(e.target.id!=='b-file'||!e.target.files[0])return;const f=e.target.files[0];e.target.value='';readImg(f,u=>{if(!u){$('b-err').textContent='تعذّر قراءة الصورة، جرّبي صورة أخرى';return}B.cu=u;B.cd='';B.f=null;B.i=null;if(B.s!=null&&!szList().some(o=>o.i===B.s))B.s=null;$('b-err').textContent='';rForms();rImgs();rCu();rSizes()})});
@@ -428,18 +433,27 @@ $('dzm').addEventListener('click',e=>{const t=e.target.closest('[data-df],[data-
  if(t.id==='dz-ok'){if(!DZ.a.trim()&&!DZ.b.trim()){alert('اكتبي الاسمين أولًا');return}B.des={a:DZ.a.trim(),b:DZ.b.trim(),d:DZ.d.trim(),f:DZ.f,l:DZ.l};const ni=$('b-names');if(ni)ni.value=dzTxt(B.des);$('dzm').style.display='none';rDz();return}
  if(t.dataset.df!=null)DZ.f=+t.dataset.df;else if(t.dataset.dl!=null)DZ.l=+t.dataset.dl;else if(t.dataset.db!=null)DZ.bx=+t.dataset.db;dzView()});
 /* ---- طلباتي: بمطابقة رقم الجوال فقط، بدون أسعار ---- */
-const MYL={review:['قيد المراجعة','#d89b00'],prep:['تحت التجهيز','#2f6db5'],ready:['جاهز للاستلام ✅','#2e9b4e'],done:['تم التسليم','#6f675e'],cancel:['مُلغى','#c0392b']};
+const MYL={review:['بانتظار التأكيد','#d89b00'],prep:['جاري التجهيز','#2f6db5'],ready:['جاهز للاستلام ✅','#2e9b4e'],done:['تم التسليم','#6f675e'],cancel:['مُلغى','#c0392b']};
 async function chkMy(){const ph=dig(CUS.p||'');if(!AUTH||ph.length<9)return;try{const r=await jp({action:'ph_orders',phone:ph});if(r&&r.ok){MYR=r;const b=$('mob');if(b)b.textContent=r.ready?'📋 طلباتي ('+r.ready+' جاهز ✅)':'📋 طلباتي'}}catch(e){}}
-async function openMy(){
+let SENT=null,MYT=null,SENTMSG='';
+async function openMy(quiet){
  $('mom').style.display='block';lock(1);
  const head='<div class="sh"><h3>طلباتي</h3><button id="my-x" aria-label="إغلاق">×</button></div>',ph=dig(CUS.p||'');
  if(ph.length<9){$('mom').innerHTML=head+'<div class="sb"><div class="bs fm"><div style="font-size:14px;color:var(--mut)">اكتبي رقم جوالك المسجّل لدى الاستديو لنعرض طلباتك.</div><label>رقم الجوال<input id="my-p" type="tel" inputmode="tel" placeholder="05xxxxxxxx" dir="ltr"></label><div class="err" id="my-e"></div></div><div class="bs"><button class="btn" id="my-go" style="border:0;font-family:inherit;cursor:pointer;width:100%">عرض طلباتي</button></div></div>';return}
- $('mom').innerHTML=head+'<div class="sb"><div class="bs" style="text-align:center;color:var(--mut)">جارٍ التحميل...</div></div>';
+ if(!quiet)$('mom').innerHTML=head+'<div class="sb"><div class="bs" style="text-align:center;color:var(--mut)">جارٍ التحميل...</div></div>';
  let r=null;try{r=await jp({action:'ph_orders',phone:ph})}catch(e){}
  if(!r||!r.ok){const m=!r?'تعذّر الاتصال، تأكدي من الإنترنت':(r.error==='auth'?'هذا الرقم غير مفعّل لدى الاستديو':'رقم الجوال غير صحيح');$('mom').innerHTML=head+'<div class="sb"><div class="bs"><div class="err" style="display:block">'+m+'</div></div><div class="bs"><button class="btn" id="my-chg" style="border:0;font-family:inherit;cursor:pointer;width:100%">تغيير الرقم / إعادة المحاولة</button></div></div>';return}
  MYR=r;const b=$('mob');if(b)b.textContent=r.ready?'📋 طلباتي ('+r.ready+' جاهز ✅)':'📋 طلباتي';
+ clearTimeout(MYT);let sb='',pend='',jd=false;
+ if(SENT){const got=r.albums.filter(a=>a.no===SENT.no).length;
+  if(got>=SENT.items.length){SENT=null;jd=true}
+  else{SENT.tries=(SENT.tries||0)+1;
+   pend=SENT.items.filter((x,i)=>i>=got).map(x=>`<div class="ci"><span style="float:left;background:#d89b00;color:#fff;border-radius:10px;padding:1px 10px;font-size:12.5px;font-weight:700">بانتظار التأكيد</span><b>${esc_(x.br)}</b><br><span style="font-size:13px;color:var(--mut)">${esc_(x.sz)}<br>رقم الطلب <bdi dir="ltr">${esc_(SENT.no)}</bdi> · جارٍ تسجيله...</span></div>`).join('');
+   if(SENT.tries<8)MYT=setTimeout(()=>{if($('mom').style.display==='block')openMy(true)},3000)}}
+ if(SENT||jd){sb='<div class="bs" style="background:rgba(46,155,78,.12);border:1.5px solid #2e9b4e;border-radius:14px;padding:12px 14px;font-weight:700;color:#2e7d3b;line-height:1.9">✅ وصل طلبك إلى الاستديو، وسنراجعه ونؤكده لك.<br><span style="font-weight:400;font-size:13.5px">تابعي حالته من هنا: بانتظار التأكيد ← جاري التجهيز ← جاهز للاستلام.'+(SENTMSG?'<br>'+SENTMSG:'')+'</span></div>'}
+ if(!SENT)SENTMSG='';
  const ord=['ready','prep','review','done','cancel'],L=r.albums.slice().sort((a,b)=>ord.indexOf(a.st)-ord.indexOf(b.st));
- $('mom').innerHTML=head+'<div class="sb">'+(r.ready?`<div class="bs" style="background:rgba(46,155,78,.12);border:1.5px solid #2e9b4e;border-radius:14px;padding:12px 14px;font-weight:700;color:#2e7d3b">🎉 عندك ${r.ready} ألبوم جاهز للاستلام من الاستديو</div>`:'')+(L.length?L.map(a=>{const s=MYL[a.st]||MYL.review;return `<div class="ci"><span style="float:left;background:${s[1]};color:#fff;border-radius:10px;padding:1px 10px;font-size:12.5px;font-weight:700">${s[0]}</span><b>${esc_(a.bride)}</b><br><span style="font-size:13px;color:var(--mut)">${esc_(a.size)} · ${esc_(a.form)}<br>رقم الطلب <bdi dir="ltr">${esc_(a.no)}</bdi> · آخر تحديث: <bdi dir="ltr">${esc_(a.upd)}</bdi></span></div>`}).join(''):'<div class="bs" style="text-align:center;color:var(--mut)">لا توجد طلبات مسجّلة برقم جوالك بعد.</div>')+'<div class="bs" style="font-size:12.5px;color:var(--mut);text-align:center">تظهر هنا الطلبات المسجّلة برقم جوالك فقط.<br><button class="chip" id="my-rf" type="button" style="margin-top:8px">تحديث ↻</button></div></div>'}
+ $('mom').innerHTML=head+'<div class="sb">'+sb+pend+(r.ready?`<div class="bs" style="background:rgba(46,155,78,.12);border:1.5px solid #2e9b4e;border-radius:14px;padding:12px 14px;font-weight:700;color:#2e7d3b">🎉 عندك ${r.ready} ألبوم جاهز للاستلام من الاستديو</div>`:'')+(L.length?L.map(a=>{const s=MYL[a.st]||MYL.review;return `<div class="ci"><span style="float:left;background:${s[1]};color:#fff;border-radius:10px;padding:1px 10px;font-size:12.5px;font-weight:700">${s[0]}</span><b>${esc_(a.bride)}</b><br><span style="font-size:13px;color:var(--mut)">${esc_(a.size)}${a.form?' · '+esc_(a.form):''}<br>رقم الطلب <bdi dir="ltr">${esc_(a.no)}</bdi> · آخر تحديث: <bdi dir="ltr">${esc_(a.upd)}</bdi></span></div>`}).join(''):'<div class="bs" style="text-align:center;color:var(--mut)">لا توجد طلبات مسجّلة برقم جوالك بعد.</div>')+'<div class="bs" style="font-size:12.5px;color:var(--mut);text-align:center">تظهر هنا الطلبات المسجّلة برقم جوالك فقط.<br><button class="chip" id="my-rf" type="button" style="margin-top:8px">تحديث ↻</button></div></div>'}
 $('mom').onclick=e=>{const id=e.target.id;if(id==='my-x'){$('mom').style.display='none';lock(0)}else if(id==='my-rf')openMy();else if(id==='my-chg'){CUS.p='';openMy()}else if(id==='my-go'){const v=dig($('my-p').value);if(v.length<9){$('my-e').textContent='اكتبي رقم جوال صحيح';return}CUS.p=v;try{localStorage.setItem('php',v)}catch(x){}openMy()}};
 $('mob').onclick=openMy;
 let AUTH=null;
