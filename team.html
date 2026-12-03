@@ -21,6 +21,8 @@ header h1{font-size:17px}header button{background:rgba(255,255,255,.18);color:#f
 .btn{background:var(--ac);color:#fff;border:0;border-radius:12px;padding:9px 16px;cursor:pointer;font-weight:700}
 .err{color:#c0392b;font-size:13.5px;min-height:20px}.empty{color:var(--mut);text-align:center;padding:16px;font-size:14px}
 .steps{display:flex;gap:4px;margin-top:8px;font-size:11.5px}.steps i{flex:1;text-align:center;font-style:normal;padding:3px 2px;border-radius:8px;background:#eee7dc;color:var(--mut)}.steps i.on{background:var(--ac2);color:#fff;font-weight:700}.steps i.dn{background:#cfe8d3;color:#2e7d3b}
+.sumb{display:flex;gap:6px;overflow-x:auto;margin:2px 0 10px;padding-bottom:4px}.sumb button{flex:0 0 auto;border:1.5px solid var(--ln);background:var(--card);border-radius:14px;padding:5px 11px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:6px;color:var(--tx)}.sumb button b{background:var(--ac2);color:#fff;border-radius:9px;min-width:22px;text-align:center;font-size:13px}.sumb button.z b{background:#bdb5a8}.sumb button.on{border-color:var(--ac2);background:#e9eef6}.sumb i{font-style:normal;color:#c26a00;font-weight:700;font-size:12px}
+.stay{font-size:12px;color:var(--mut);margin-inline-start:4px}.stay.late{color:#c26a00;font-weight:700}
 </style></head><body>
 <div id="app"></div>
 <script>
@@ -52,17 +54,24 @@ async function tryLogin(){
 async function setStage(rows,stage){const r=await api('stage_set',{items:rows.map(x=>x.row+':'+x.no).join(','),stage:stage});if(!r.ok){alert(r.error||T.fail);return false}return refresh()}
 function boot(){let c='';try{c=localStorage.getItem(LSK)||''}catch(e){}if(!c){login();return}CODE=c;load().then(ok=>ok?render():login()).catch(()=>login(T.net))}
 
-const ROLE='cs';let SHOWDONE=false,TAB='new',SEL={};
+const ROLE='cs';let SHOWDONE=false,TAB='new',SEL={},STG='';
+const SUMST=['في المصنع','تم الاستلام','معالجة الصور','طباعة','تركيب','جاهز للتسليم'],SUML={'في المصنع':'بانتظار البوكس'},LATE=3;
+const inSt=o=>{const d=days(o.log&&o.log[o.stage]||o.upd);return d===''?0:d};
 const T={title:'🎧 خدمة العملاء — ONTOP',login:'دخول خدمة العملاء',code:'رمز الدخول',enter:'دخول',checking:'جارٍ التحقق...',bad:'رمز غير صحيح',net:'تعذّر الاتصال، حاول مرة أخرى',fail:'تعذّر تنفيذ العملية'};
 const LBL=s=>s==='معتمد'?'تحت الطلب':s;
 const GROUPS={new:{l:'جديدة',st:['جديد']},work:{l:'قيد العمل',st:['مؤكد','معتمد','في المصنع','تم الاستلام','معالجة الصور','طباعة','تركيب']},ready:{l:'جاهزة — افحصي وأبلغي',st:['جاهز للتسليم']},wait:{l:'بانتظار التسليم',st:['أُبلغت المصورة']},done:{l:'المسلّمة',st:['تم التسليم']}};
 const days=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return'';return Math.floor((Date.now()-new Date(+m[1],+m[2]-1,+m[3]).getTime())/86400000)};
+function sumBar(){
+ const n=st=>D.albums.filter(o=>o.stage===st).length,late=st=>D.albums.filter(o=>o.stage===st&&inSt(o)>=LATE).length;
+ return '<div class="sumb">'+SUMST.map(st=>{const c=n(st),l=late(st);return `<button data-st="${st}" class="${STG===st?'on':''}${c?'':' z'}">${SUML[st]||st}<b>${c}</b>${l?'<i title="متأخرة">⚠'+l+'</i>':''}</button>`}).join('')+'</div>'+(STG?`<div class="m" style="margin:2px 0 6px">يعرض: <b>${SUML[STG]||STG}</b> <a href="#" id="stx">إلغاء التصفية</a></div>`:'')
+}
 function render(){
  const cnt=k=>D.albums.filter(o=>GROUPS[k].st.indexOf(o.stage)>-1).length;
- $('app').innerHTML=`<header><h1>${T.title}</h1><div><button id="rf">تحديث ↻</button><button id="lo">خروج</button></div></header><div class="w"><div class="chips">${Object.keys(GROUPS).map(k=>`<button data-k="${k}" class="${TAB===k?'on':''}">${GROUPS[k].l}${k==='done'?'':' ('+cnt(k)+')'}</button>`).join('')}</div><div id="list"></div></div>`;
+ $('app').innerHTML=`<header><h1>${T.title}</h1><div><button id="rf">تحديث ↻</button><button id="lo">خروج</button></div></header><div class="w"><div class="chips">${Object.keys(GROUPS).map(k=>`<button data-k="${k}" class="${TAB===k?'on':''}">${GROUPS[k].l}${k==='done'?'':' ('+cnt(k)+')'}</button>`).join('')}</div>${sumBar()}<div id="list"></div></div>`;
+ document.querySelectorAll('.sumb button').forEach(b=>b.onclick=()=>{STG=STG===b.dataset.st?'':b.dataset.st;TAB=STG==='جاهز للتسليم'?'ready':(STG?'work':TAB);render()});if($('stx'))$('stx').onclick=e=>{e.preventDefault();STG='';render()};
  $('rf').onclick=refresh;$('lo').onclick=()=>{try{localStorage.removeItem(LSK)}catch(e){}CODE='';login()};
  document.querySelectorAll('.chips button').forEach(b=>b.onclick=async()=>{TAB=b.dataset.k;const need=TAB==='done';if(need!==SHOWDONE){SHOWDONE=need;await refresh()}else render()});
- const L=D.albums.filter(o=>GROUPS[TAB].st.indexOf(o.stage)>-1),g={},ord=[];
+ const L=D.albums.filter(o=>GROUPS[TAB].st.indexOf(o.stage)>-1&&(!STG||o.stage===STG)),g={},ord=[];
  L.forEach(o=>{if(!g[o.no]){g[o.no]={no:o.no,date:o.date,ph:o.ph,phPhone:o.phPhone,rows:[]};ord.push(o.no)}g[o.no].rows.push(o)});
  $('list').innerHTML=ord.length?ord.map(n=>card(g[n])).join(''):'<div class="empty">لا توجد ألبومات هنا</div>';
  document.querySelectorAll('#list .card').forEach(c=>{const no=c.dataset.no,grp=g[no];
@@ -72,6 +81,11 @@ function render(){
 const isSel=r=>SEL[r.row]!==false;
 function picked(c,grp){return grp.rows.filter(r=>{const x=c.querySelector('[data-sel="'+r.row+'"]');return x?x.checked:true})}
 function sync(c){const n=c.querySelectorAll('[data-sel]:checked').length;c.querySelectorAll('[data-n]').forEach(x=>x.textContent=n);c.querySelectorAll('[data-a]').forEach(b=>{if(b.dataset.needs)b.disabled=!n})}
+function stay(r){
+ if(['أُبلغت المصورة','تم التسليم','جديد'].indexOf(r.stage)>-1)return '';
+ const d=inSt(r),late=d>=LATE;
+ return ` <span class="stay${late?' late':''}">${d>0?'منذ '+(d===1?'يوم':d===2?'يومين':d<=10?d+' أيام':d+' يوم'):'اليوم'}${late?' ⚠ متأخر':''}</span>`
+}
 function card(g){
  const a=days(g.date),acts=[],multi=g.rows.length>1,st=g.rows[0].stage;
  if(st==='جديد')acts.push('<button class="ok" data-a="confirm" data-needs="1">✅ تم تأكيد الطلب مع المصوّرة (<span data-n></span>)</button>');
@@ -81,7 +95,7 @@ function card(g){
  if(g.phPhone)acts.push(`<a href="tel:${esc(g.phPhone)}">📞 اتصال</a>`);
  return `<div class="card" data-no="${esc(g.no)}"><div class="t"><span>${esc(g.no)} · ${esc(String(g.date).slice(0,10))}${a>0?' <span class="m">(منذ '+a+' يوم)</span>':''}</span></div>
  <div style="font-weight:700">${esc(g.ph||'—')} <span class="m">${esc(g.phPhone||'')}</span></div>
- ${g.rows.map(r=>`<div class="alb"><label><input type="checkbox" data-sel="${r.row}" ${isSel(r)?'checked':''}><b>${esc(r.bride)}</b> · ${esc(r.form)} · ${esc(r.size)} <span class="badge ${stCls(r.stage)}">${esc(LBL(r.stage))}</span></label></div>`).join('')}
+ ${g.rows.map(r=>`<div class="alb"><label><input type="checkbox" data-sel="${r.row}" ${isSel(r)?'checked':''}><b>${esc(r.bride)}</b> · ${esc(r.form)} · ${esc(r.size)} <span class="badge ${stCls(r.stage)}">${esc(LBL(r.stage))}</span>${stay(r)}</label></div>`).join('')}
  <div class="acts">${acts.join('')}</div></div>`
 }
 function waTo(phone,msg){return window.open('https://wa.me/'+phoneIntl(phone)+'?text='+encodeURIComponent(msg),'_blank')}

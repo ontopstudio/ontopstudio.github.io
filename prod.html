@@ -79,22 +79,25 @@ async function albumForm(o){
  const ed=!!o,ST=[['في المصنع','بانتظار البوكس · Waiting for box'],['تم الاستلام','تم الاستلام · Box received'],['معالجة الصور','معالجة الصور · Photo editing'],['طباعة','طباعة · Printing'],['تركيب','تركيب · Installation'],['جاهز للتسليم','جاهز للتسليم · Ready']];
  const m=document.createElement('div');m.className='mask';
  m.innerHTML=`<div class="sheet"><h3>${ed?'✏️ تعديل ألبوم · Edit album':'➕ إضافة ألبوم موجود · Add existing album'}</h3>
- <label>المصوّرة · Photographer</label><select id="fp"><option value="">— اختاري · Choose —</option>${PHS.map(x=>`<option value="${esc(x.phone)}" ${ed&&o.phPhone===x.phone?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
+ <label>المصوّرة · Photographer</label><select id="fp"><option value="">— اختاري · Choose —</option>${PHS.map(x=>`<option value="${esc(x.phone)}" ${ed&&o.phPhone===x.phone?'selected':''}>${esc(x.name)}${x.pending?' (بانتظار الموافقة)':''}</option>`).join('')}${ed?'':'<option value="__new__">➕ مصوّرة غير موجودة · New photographer</option>'}</select>
+ <div id="fnw" style="display:none"><label>اسم المصوّرة · Photographer name</label><input id="fnn"><label>جوالها · Her mobile (05xxxxxxxx)</label><input id="fnp" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx"></div>
  <label>اسم العروس · Bride's name</label><input id="fb" value="${ed?esc(o.bride):''}">
  <label>المقاس · Album size</label><input id="fs" placeholder="A4 + A6" value="${ed?esc(o.size):''}">
  ${ed?'':`<label>المرحلة الحالية · Current stage</label><select id="fg">${ST.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select>`}
  <div class="err" id="fe"></div>
  <div class="row"><button id="fc">إلغاء · Cancel</button><button class="go" id="fk">${ed?'حفظ · Save':'حفظ · Save'}</button></div></div>`;
  document.body.appendChild(m);
- const q=i=>m.querySelector('#'+i);q('fc').onclick=()=>m.remove();
+ const q=i=>m.querySelector('#'+i);q('fc').onclick=()=>m.remove();q('fp').onchange=()=>{q('fnw').style.display=q('fp').value==='__new__'?'block':'none'};
  q('fk').onclick=async()=>{
   const ph=q('fp').value,br=q('fb').value.trim(),sz=q('fs').value.trim();
+  const nw=ph==='__new__',nn=nw?q('fnn').value.trim():'',np=nw?q('fnp').value.replace(/\D/g,''):'';
   if(!ph&&!ed){q('fe').textContent='اختاري المصوّرة · Choose the photographer';return}
+  if(nw&&(!nn||!/^05\d{8}$/.test(np))){q('fe').textContent='اكتبي اسم المصوّرة وجوالها (05xxxxxxxx) · Enter name and mobile';return}
   if(!br||!sz){q('fe').textContent='اكتبي اسم العروس والمقاس · Enter bride name and size';return}
   q('fk').disabled=true;q('fe').textContent='...';
-  try{const r=ed?await api('prod_edit',{items:o.row+':'+o.no,bride:br,size:sz,phone:ph}):await api('prod_add',{phone:ph,bride:br,size:sz,stage:q('fg').value});
+  try{const r=ed?await api('prod_edit',{items:o.row+':'+o.no,bride:br,size:sz,phone:ph}):await api('prod_add',nw?{phone:np,newName:nn,bride:br,size:sz,stage:q('fg').value}:{phone:ph,bride:br,size:sz,stage:q('fg').value});
    if(!r.ok){q('fe').textContent=r.error||T.fail;q('fk').disabled=false;return}
-   m.remove();await refresh()}catch(e){q('fe').textContent=T.net;q('fk').disabled=false}
+   m.remove();if(nw)PHS=null;if(r.existed)alert('هذا الرقم مسجّل باسم «'+r.existed+'» وتم ربط الألبوم بها · Number already registered as: '+r.existed);await refresh()}catch(e){q('fe').textContent=T.net;q('fk').disabled=false}
  }
 }
 function steps(o){const i=FLOW.indexOf(o.stage);return '<div class="steps">'+FLOW.map((s,k)=>`<i class="${k<i?'dn':k===i?'on':''}">${s}<br>${AR[s]}</i>`).join('')+'</div>'}
