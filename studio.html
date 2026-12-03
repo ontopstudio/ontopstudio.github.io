@@ -90,6 +90,7 @@ const FA=window.FAC_ASSETS||{forms:[],sw:[[],[],[]],logo:'',fonts:{}};
 const FSTY=[['ruqaa','رقعة'],['naskh','نسخ مائل'],['classic','نسخ كلاسيكي'],['brush','فرشاة']];
 const FSIZES=['A6','A5','A5 + USB','وسط','وسط + A6','A4 + A6','A3 + A6','بانوراما + A6'];
 const FMATS=['جلود','مخمل','قماش'];
+const FSZD={'A6':'A6','A5':'A5(30*21)','A5 + USB':'A5(30*21) + USB','وسط':'الوسط (26*38)','وسط + A6':'الوسط (26*38) + A6','A4 + A6':'A4(45*30) + A6','A3 + A6':'A3(30*60) + A6','بانوراما + A6':'بانوراما (30*80) + A6'};
 let FAL=[],FNO='',FDATE='',FPDF=null;
 const fNew=()=>({fi:-1,fimg:'',n1:'',n2:'',dt:'',nm:'text',sty:0,nimg:'',sz:'',szx:'',mat:'',mc:0,mct:'',ns:'',nsx:'',note:''});
 function fInit(){if(!FAL.length)FAL.push(fNew());if(!FDATE){const d=new Date();FDATE=d.getFullYear()+'/'+pad(d.getMonth()+1)+'/'+pad(d.getDate())}
@@ -110,7 +111,7 @@ function drawNames(c,W,H,n1,n2,dt,fk){
 function fNamesImg(a,k,W,H){const cv=document.createElement('canvas');cv.width=W||1200;cv.height=H||800;drawNames(cv.getContext('2d'),cv.width,cv.height,a.n1,a.n2,a.dt,FSTY[k][0]);return cv}
 const fsz=a=>a.sz==='__x'?(a.szx||'').trim():a.sz;
 const fns=a=>a.ns==='__x'?(a.nsx||'').trim():a.ns;
-function fMat(a){const p=[];if(a.mat)p.push(a.mat);if(FMATS.indexOf(a.mat)>-1&&a.mc)p.push('لون رقم '+a.mc);if(a.mct.trim())p.push(a.mct.trim()+' (مكتوب)');if(!a.mat&&!p.length)return'—';return p.join(' · ')}
+function fMat(a){const p=[];if(a.mat)p.push(a.mat);if(FMATS.indexOf(a.mat)>-1&&a.mc)p.push('لون رقم '+a.mc);if(a.mct.trim())p.push(a.mct.trim());if(!a.mat&&!p.length)return'—';return p.join(' · ')}
 function facView(){
  fInit();
  const card=(a,i)=>{const hasM=FMATS.indexOf(a.mat);
@@ -122,7 +123,7 @@ function facView(){
   <input style="margin-top:6px;width:100%" placeholder="التاريخ (مثال: 1448/1/16)" data-f="dt" value="${esc(a.dt)}">
   <div class="acts"><button data-fa="design">🎨 تصميم</button><label class="btn o" style="cursor:pointer">📷 رفع صورة مصممة<input type="file" accept="image/*" hidden data-fa="upnames"></label>${a.nm!=='text'?'<button data-fa="totext">↩ العودة للنص</button><button data-fa="dl">⬇ حفظ الصورة</button>':''}</div>
   ${a.nm!=='text'?`<div class="m">${a.nm==='design'?'تصميم الأسماء ('+FSTY[a.sty][1]+')':'صورة مرفوعة'} — تظهر في الـ PDF بدل النص</div><img class="nprev" src="${a.nimg}">`:''}
-  <div class="row2" style="margin-top:10px"><label>المقاس<select data-f="sz"><option value="">— اختر</option>${FSIZES.map(s=>`<option ${a.sz===s?'selected':''}>${esc(s)}</option>`).join('')}<option value="__x" ${a.sz==='__x'?'selected':''}>آخر (اكتبه)</option></select>${a.sz==='__x'?`<input data-f="szx" placeholder="اكتب المقاس" value="${esc(a.szx)}">`:''}</label>
+  <div class="row2" style="margin-top:10px"><label>المقاس<select data-f="sz"><option value="">— اختر</option>${FSIZES.map(s=>`<option value="${esc(s)}" ${a.sz===s?'selected':''}>${esc(FSZD[s]||s)}</option>`).join('')}<option value="__x" ${a.sz==='__x'?'selected':''}>آخر (اكتبه)</option></select>${a.sz==='__x'?`<input data-f="szx" placeholder="اكتب المقاس" value="${esc(a.szx)}">`:''}</label>
   <label>الخامة (اختياري)<select data-f="mat" data-r="1"><option value="">— بدون</option>${FMATS.map(s=>`<option ${a.mat===s?'selected':''}>${s}</option>`).join('')}<option ${a.mat==='نفس الشكل والخامة'?'selected':''}>نفس الشكل والخامة</option></select></label></div>
   ${hasM>-1?`<div class="m" style="margin-top:8px">اللون: اختر الرقم (${FA.sw[hasM].length} لونًا)</div><div class="swg">${FA.sw[hasM].map((u,k)=>`<div class="sw ${a.mc===k+1?'on':''}" data-fa="clr" data-k="${k+1}"><img src="${u}"><i>${k+1}</i></div>`).join('')}</div>`:''}
   <label>لون مكتوب (اختياري)<input data-f="mct" placeholder="مثال: كحلي" value="${esc(a.mct)}"></label>
@@ -168,7 +169,7 @@ const PS=8,PW=210*PS,PH=297*PS,mm=v=>v*PS,ptp=v=>v*PS*25.4/72;
 function fWrap(c,t,mw){const w=String(t).split(/\s+/),L=[];let cur='';w.forEach(x=>{const n=cur?cur+' '+x:x;if(c.measureText(n).width>mw&&cur){L.push(cur);cur=x}else cur=n});if(cur)L.push(cur);return L}
 function fCover(c,im,x,y,w,h){const s=Math.max(w/im.width,h/im.height),sw=w/s,sh=h/s;c.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,x,y,w,h)}
 function fContain(c,im,x,y,w,h){const s=Math.min(w/im.width,h/im.height),dw=im.width*s,dh=im.height*s;c.drawImage(im,x+(w-dw)/2,y+(h-dh)/2,dw,dh)}
-const FSZL=a=>fsz(a)||'—';
+const FSZL=a=>fsz(a)||'—',FSZP=a=>a.sz==='__x'?(a.szx||'—'):(FSZD[a.sz]||a.sz||'—');
 async function facPages(){
  await facFonts();const logo=await fLoad(FA.logo);
  const imgs=await Promise.all(FAL.map(async a=>({f:await fLoad(a.fimg||FA.forms[a.fi]),n:a.nm!=='text'?await fLoad(a.nimg):null})));
@@ -195,7 +196,7 @@ async function facPages(){
    bx(x2,cy,62,ch);
    if(a.nm!=='text'&&im.n)fContain(c,im.n,mm(x2+2),mm(cy+2),mm(58),mm(ch-4));
    else{const nm=[a.n1.trim(),a.n2.trim()].filter(Boolean).join(' و ');c.font='800 '+ptp(17)+'px '+F;const ls=fWrap(c,nm,mm(56)),lh=7.5,tot=ls.length*lh+(a.dt?9:0);let y=cy+ch/2-tot/2+lh/2;ls.forEach(l=>{T(l,x2+31,y,17,'center','#111','800');y+=lh});if(a.dt){c.direction='ltr';T(a.dt,x2+31,y+2,15,'center','#111','700');c.direction='rtl'}}
-   const rows=[['مقاس الألبوم',FSZL(a)],['خامه الألبوم',fMat(a)],['طريقه الاسماء',fns(a)||'—']];if(a.note.trim())rows.push(['ملاحظات',a.note.trim()]);
+   const rows=[['مقاس الألبوم',FSZP(a)],['خامه الألبوم',fMat(a)],['طريقه الاسماء',fns(a)||'—']];if(a.note.trim())rows.push(['ملاحظات',a.note.trim()]);
    const gap=2.2,tot=top+73-3.2-hy,rh=(tot-gap*(rows.length-1))/rows.length;let y=hy;
    rows.forEach(r=>{const w=xl-2-x1;bx(xl,y,31,rh,'#e3eaeb');T(r[0],xl+15.5,y+rh/2,12);bx(x1,y,w,rh);
     c.font='800 '+ptp(12.5)+'px '+F;const ls=fWrap(c,r[1],mm(w-4)).slice(0,3),lh=5.2;let yy=y+rh/2-(ls.length-1)*lh/2;ls.forEach(l=>{T(l,x1+w/2,yy,12.5,'center','#111','800');yy+=lh});y+=rh+gap});
