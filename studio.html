@@ -192,7 +192,6 @@ async function facPages(){
    bx(x2,hy,62,9,'#e3eaeb');T('الاسماء',x2+31,hy+4.6,12);
    bx(x3,cy,42,ch);
    if(im.f){c.save();c.beginPath();c.rect(mm(x3),mm(cy),mm(42),mm(ch));c.clip();fCover(c,im.f,mm(x3),mm(cy),mm(42),mm(ch));c.restore()}else T('بدون شكل',x3+21,cy+ch/2,10,'center','#999');
-   if(a.fimg){rect(x3,cy+ch-5,42,5,'rgba(0,0,0,.65)');T('شكل من الاستديو (صورة مرفقة)',x3+21,cy+ch-2.5,7.5,'center','#fff')}
    bx(x2,cy,62,ch);
    if(a.nm!=='text'&&im.n)fContain(c,im.n,mm(x2+2),mm(cy+2),mm(58),mm(ch-4));
    else{const nm=[a.n1.trim(),a.n2.trim()].filter(Boolean).join(' و ');c.font='800 '+ptp(17)+'px '+F;const ls=fWrap(c,nm,mm(56)),lh=7.5,tot=ls.length*lh+(a.dt?9:0);let y=cy+ch/2-tot/2+lh/2;ls.forEach(l=>{T(l,x2+31,y,17,'center','#111','800');y+=lh});if(a.dt){c.direction='ltr';T(a.dt,x2+31,y+2,15,'center','#111','700');c.direction='rtl'}}
