@@ -50,7 +50,7 @@ h2{font-size:24px;font-weight:800;margin-bottom:4px}
 .pa{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:12px 16px;margin-bottom:10px}.pb{display:flex;gap:10px;margin-top:10px}.pb .pc{flex:1;min-width:0}.pc.w{background:transparent;border:1.5px solid var(--ac2);color:var(--tx)}.pc.w strong{color:var(--ac)}.pc.w small{color:var(--mut);opacity:1}
 .col .row.mrow img{height:300px}
 .tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px;padding:14px 16px 6px}.tg.wide{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}.tl{position:relative;aspect-ratio:1;border:0;border-radius:12px;background-size:cover;background-position:center;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}.tg.wide .tl{aspect-ratio:1.7}.tl.st{cursor:default}.tl i{position:absolute;bottom:4px;inset-inline-start:4px;font-style:normal;font-size:11px;font-weight:800;background:rgba(255,255,255,.9);color:#2f4160;border-radius:8px;padding:0 6px;line-height:1.5}.tl.on{outline:3px solid var(--ac);outline-offset:2px}
-#bm,#cm,#lgm{display:none;position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;padding-bottom:110px}
+#bm,#cm,#lgm,#mom,#dzm{display:none;position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;padding-bottom:110px}
 .sh{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--ln);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;z-index:2}
 .sh h3{font-size:18px}.sh button{background:none;border:0;font-size:28px;line-height:1;color:var(--tx);cursor:pointer}
 .sb{max-width:640px;margin:auto;padding:0 18px}.bs{margin-top:22px}.bs h4{font-size:15px;margin-bottom:8px;color:var(--ac2)}
@@ -136,7 +136,7 @@ header nav{display:none}
 <div class="bt"><a class="btn" href="#albums">تصفح الألبومات</a><a class="btn o" href="#pkgs-top">📸 تصفح باقات التصوير<small>مع المصوّرة حنان واصلي</small></a><button class="btn o" id="lgb" type="button">🔒 بوابة المصوّرات</button></div>
 <div class="fan" id="fan" aria-label="نماذج من أعمالنا"></div><div class="dots" id="fdots"></div>
 <a class="svc" href="#studio"><span><b>📷 خدمات الاستديو</b><small>تصوير شخصي، أحوال، فيزا</small></span><em>اعرف أكثر ←</em></a>
-<div style="margin-top:14px"><button class="btn" id="hb" style="display:none;border:0;font-family:inherit;cursor:pointer;background:#2f4160">🛒 تسجيل طلب جديد</button><div id="who" style="margin-top:10px;font-size:14px;color:var(--mut)"></div></div>
+<div style="margin-top:14px"><button class="btn o" id="mob" style="display:none;font-family:inherit;cursor:pointer;margin-inline-start:8px">📋 طلباتي</button><button class="btn" id="hb" style="display:none;border:0;font-family:inherit;cursor:pointer;background:#2f4160">🛒 تسجيل طلب جديد</button><div id="who" style="margin-top:10px;font-size:14px;color:var(--mut)"></div></div>
 </div>
 <section id="albums"><h2>الألبومات</h2><div class="sub" id="upd"></div><div id="cols"></div></section>
 <section id="mats"><h2>الخامات</h2><div class="sub">اختر خامة ألبومك ولونها، وأخبرنا برقم اللون عبر واتساب</div><div id="mcols"></div></section>
@@ -152,7 +152,7 @@ header nav{display:none}
 <a class="btn" id="wa" href="#">واتساب</a><a class="btn o" href="https://maps.app.goo.gl/GHAVqQpXjMXq39Co6" target="_blank" rel="noopener">الموقع على الخرائط</a><a class="btn o" href="https://www.tiktok.com/@ontop_studio1" target="_blank" rel="noopener">تيك توك الاستديو</a></div></section>
 </div>
 <div id="lb"><img alt=""><button id="pv">›</button><button id="nx">‹</button><div id="cn"></div></div>
-<div id="bm"></div><div id="cm"></div><div id="lgm"></div><div id="bkm"></div><div id="hpm"></div><div id="hwm"></div><button id="fab" style="display:none">🛒 صمّم ألبومك</button>
+<div id="bm"></div><div id="cm"></div><div id="lgm"></div><div id="mom"></div><div id="dzm"></div><div id="bkm"></div><div id="hpm"></div><div id="hwm"></div><button id="fab" style="display:none">🛒 صمّم ألبومك</button>
 <button id="up" aria-label="للأعلى">↑</button>
 <footer>© ONTOP Studio</footer>
 <script src="photographers.js"></script>
@@ -231,19 +231,19 @@ function rColors(){if(B.m==null){$('b-c').innerHTML='';return}const m=MATS[B.m];
 function rNames(){$('b-n').innerHTML=NMS.map((n,i)=>chip('n',i,B.n===i,n)).join('')}
 function rExt(){$('b-x').innerHTML=EXT.map((e,i)=>chip('x',i,B.x.indexOf(i)>-1,e.n+'<small>+'+e.p+' ريال</small>')).join('')}
 function openB(){
- B={f:null,i:null,s:null,m:null,c:null,n:null,x:[],cu:null,cd:'',cc:''};
+ B={f:null,i:null,s:null,m:null,c:null,n:null,x:[],cu:null,cd:'',cc:'',des:null};
  $('bm').innerHTML=`<div class="sh"><h3>صمّم ألبومك</h3><button id="b-close" aria-label="إغلاق">×</button></div><div class="sb">
  <div class="bs fm"><h4>اسم العروس</h4><input id="b-bride" value="${BR}" placeholder="اسم العروس صاحبة هذا الألبوم"></div>
  <div class="bs"><h4>1) شكل الألبوم</h4><div class="ch" id="b-f"></div><div id="b-fi"></div><div id="b-cu"></div><input type="file" id="b-file" accept="image/*" hidden></div>
  <div class="bs"><h4>2) المقاس</h4><div class="ch" id="b-s"></div></div>
  <div class="bs"><h4>3) الخامة ولونها</h4><div class="ch" id="b-m"></div><div id="b-c"></div></div>
- <div class="bs"><h4>4) طريقة كتابة الأسماء</h4><div class="ch" id="b-n"></div>
+ <div class="bs"><h4>4) طريقة كتابة الأسماء</h4><div class="ch" id="b-n"></div><div id="b-dz"></div>
   <div class="fm"><label>الأسماء والتاريخ كما تريد كتابتها<input id="b-names" placeholder="مثال: أحمد و ملاذ — 1447/5/10"></label></div></div>
  <div class="bs"><h4>5) إضافات اختيارية</h4><div class="ch" id="b-x"></div></div>
  <div class="bs fm"><h4>6) وصف أو طلبات خاصة</h4><textarea id="b-note" rows="3" placeholder="أي تفاصيل أخرى تريدها"></textarea></div>
  <div class="err" id="b-err"></div></div>
  <div class="bar"><span class="tot" id="b-tot"></span><button class="btn" id="b-add">أضف إلى السلة</button></div>`;
- rForms();rImgs();rCu();rSizes();rMats();rColors();rNames();rExt();
+ rForms();rImgs();rCu();rSizes();rMats();rColors();rNames();rExt();rDz();
  $('bm').style.display='block';$('bm').scrollTop=0;lock(1)
 }
 function itemPrice(){return SZ[B.s].p+B.x.reduce((a,i)=>a+EXT[i].p,0)}
@@ -252,13 +252,13 @@ function addItem(){
  const miss=[];const br=$('b-bride').value.trim();if(!br)miss.push('اسم العروس');if(B.f==null&&!B.cu)miss.push('شكل الألبوم');if(B.s==null)miss.push('المقاس');if(B.m==null)miss.push('الخامة');else if(B.c==null&&!B.cc.trim())miss.push('لون الخامة');if(B.n==null)miss.push('طريقة الأسماء');
  if(miss.length){$('b-err').textContent='فضلًا اختر: '+miss.join('، ');return}
  const cd=B.cu?($('b-cd')?$('b-cd').value.trim():B.cd):'';
- CART.push({br:br,cu:!!B.cu,fx:B.cu?null:B.f,fj:B.cu?null:B.i,fi:(B.cu?B.cu:(B.i!=null?IMG[SITE.collections[B.f].i[B.i]]:FORMS[B.f].img)),ct:(B.cc.trim()?'':MATS[B.m].s[B.c]),cc:B.cc.trim(),f:(B.cu?'شكل خاص حسب الصورة المرفقة'+(cd?' ('+cd+')':''):FORMS[B.f].n),s:SZ[B.s].n.replace('ألبوم ',''),sd:SZ[B.s].d,m:MATS[B.m].n,c:(B.cc.trim()?B.cc.trim():B.c+1),nm:NMS[B.n],names:$('b-names').value.trim(),x:B.x.map(i=>EXT[i].n),note:$('b-note').value.trim(),p:itemPrice()});
+ CART.push({br:br,cu:!!B.cu,fx:B.cu?null:B.f,fj:B.cu?null:B.i,fi:(B.cu?B.cu:(B.i!=null?IMG[SITE.collections[B.f].i[B.i]]:FORMS[B.f].img)),ct:(B.cc.trim()?'':MATS[B.m].s[B.c]),cc:B.cc.trim(),f:(B.cu?'شكل خاص حسب الصورة المرفقة'+(cd?' ('+cd+')':''):FORMS[B.f].n),s:SZ[B.s].n.replace('ألبوم ',''),sd:SZ[B.s].d,m:MATS[B.m].n,c:(B.cc.trim()?B.cc.trim():B.c+1),nm:NMS[B.n],names:$('b-names').value.trim(),x:B.x.map(i=>EXT[i].n),note:$('b-note').value.trim(),des:B.des,p:itemPrice()});
  BR=br;closeB();rFab();openC()
 }
 function total(){return CART.reduce((a,i)=>a+i.p,0)}
 function rCart(){
  $('cm').innerHTML=`<div class="sh"><h3>السلة</h3><button id="c-close" aria-label="إغلاق">×</button></div><div class="sb">`+
- (CART.length?CART.map((it,k)=>`<div class="ci"><button class="rm" data-r="${k}">حذف</button><b>ألبوم ${k+1} — العروس: ${it.br}</b><br>الشكل: ${fnm(it)}${it.cu?`<br><img src="${it.fi}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:10px;margin:6px 0">`:''}<br>المقاس: ${it.s} (${it.sd})<br>الخامة: ${it.m} — ${clrT(it)}<br>الأسماء: ${it.nm}${it.names?' — '+it.names:''}${it.x.length?'<br>إضافات: '+it.x.join('، '):''}${it.note?'<br>ملاحظات: '+it.note:''}<br><b>${money(it.p)} ريال</b></div>`).join(''):'<div class="ci">السلة فارغة</div>')+
+ (CART.length?CART.map((it,k)=>`<div class="ci"><button class="rm" data-r="${k}">حذف</button><b>ألبوم ${k+1} — العروس: ${it.br}</b><br>الشكل: ${fnm(it)}${it.cu?`<br><img src="${it.fi}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:10px;margin:6px 0">`:''}<br>المقاس: ${it.s} (${it.sd})<br>الخامة: ${it.m} — ${clrT(it)}<br>الأسماء: ${it.nm}${it.names?' — '+it.names:''}${it.des?' 🎨 تصميم: '+dzL(it.des):''}${it.x.length?'<br>إضافات: '+it.x.join('، '):''}${it.note?'<br>ملاحظات: '+it.note:''}<br><b>${money(it.p)} ريال</b></div>`).join(''):'<div class="ci">السلة فارغة</div>')+
  `<div class="bs"><button class="chip" id="c-more">+ إضافة ألبوم آخر</button> <button class="chip" id="c-pdf">📄 إرسال الطلب كملف PDF</button> <button class="chip" id="c-new">🗑️ تفريغ السلة</button></div>
  <div class="bs fm"><h4>بيانات المصوّرة</h4><label>اسم المصوّرة<input id="c-n" list="phn" value="${CUS.n}" placeholder="اكتبي اسمك" autocomplete="off"></label><datalist id="phn">${(typeof PHNAMES!=='undefined'?PHNAMES:[]).map(n=>`<option value="${n}">`).join('')}</datalist><label>رقم جوال المصوّرة<input id="c-p" type="tel" inputmode="tel" value="${CUS.p}" placeholder="05xxxxxxxx"></label></div>
  <div class="err" id="c-err"></div><div style="font-size:12.5px;color:var(--mut);margin-top:8px">الأسعار تقديرية، ويؤكدها الاستديو معك بعد استلام الطلب.</div></div>
@@ -275,7 +275,7 @@ function pushSheet(no,ph){
  if(!SHEET_URL)return;
  const d=new Date().toLocaleString('en-GB');
  const rows=CART.map(it=>[no,d,CUS.n,ph,it.br,fnm(it),it.s+' ('+it.sd+')',it.m,it.c,it.nm,it.names,it.x.join('، '),it.note,it.p,'جديد']);
- try{fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:SHEET_KEY,rows:rows})}).catch(function(){})}catch(e){}
+ try{fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:SHEET_KEY,rows:rows,des:CART.map(it=>it.des||null)})}).catch(function(){})}catch(e){}
 }
 function chk(){
  $('c-err').style.color='';CUS.n=$('c-n').value.trim();CUS.p=$('c-p').value.trim();const ph=dig(CUS.p);try{localStorage.setItem('php',CUS.p);localStorage.setItem('phn',CUS.n)}catch(e){}
@@ -287,7 +287,7 @@ function chk(){
 function buildMsg(ph){
  const d=new Date(),no=CARTNO||(CARTNO='ON-'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+Math.floor(100+Math.random()*900));
  let m='*طلب جديد — ONTOP Studio*\nرقم الطلب: '+no+'\n\n*بيانات المصوّرة*\nالاسم: '+CUS.n+'\nالجوال: '+ph+'\nعدد الألبومات: '+CART.length+'\nعدد العرايس: '+new Set(CART.map(i=>i.br)).size+'\n';
- CART.forEach((it,k)=>{m+='\n━━━━━━━━━━\n*الألبوم '+(k+1)+' — العروس: '+it.br+'*\nالشكل: '+fnm(it)+(it.cu?'\nصورة الشكل: مرفقة مع الطلب (تُرسل في نفس المحادثة)':'\nصورة الشكل: '+SITE_URL+'img/'+imgF(it)+'.jpg\nفي الموقع: '+SITE_URL+'#f'+it.fx+(it.fj!=null?'-'+it.fj:''))+'\nالمقاس: '+it.s+' ('+it.sd+')\nالخامة: '+it.m+' — '+clrT(it)+'\nطريقة الأسماء: '+it.nm+'\nالأسماء والتاريخ: '+(it.names||'—')+'\nالإضافات: '+(it.x.length?it.x.join('، '):'—')+'\nملاحظات: '+(it.note||'—')+'\nالسعر التقديري: '+money(it.p)+' ريال\n'});
+ CART.forEach((it,k)=>{m+='\n━━━━━━━━━━\n*الألبوم '+(k+1)+' — العروس: '+it.br+'*\nالشكل: '+fnm(it)+(it.cu?'\nصورة الشكل: مرفقة مع الطلب (تُرسل في نفس المحادثة)':'\nصورة الشكل: '+SITE_URL+'img/'+imgF(it)+'.jpg\nفي الموقع: '+SITE_URL+'#f'+it.fx+(it.fj!=null?'-'+it.fj:''))+'\nالمقاس: '+it.s+' ('+it.sd+')\nالخامة: '+it.m+' — '+clrT(it)+'\nطريقة الأسماء: '+it.nm+'\nالأسماء والتاريخ: '+(it.names||'—')+(it.des?'\nتصميم الأسماء: '+dzL(it.des):'')+'\nالإضافات: '+(it.x.length?it.x.join('، '):'—')+'\nملاحظات: '+(it.note||'—')+'\nالسعر التقديري: '+money(it.p)+' ريال\n'});
  m+='\n━━━━━━━━━━\n*الإجمالي: '+money(total())+' ريال*\n(الأسعار تقديرية ويؤكدها الاستديو)';
  return {m:m,no:no}
 }
@@ -321,7 +321,7 @@ async function shareImg(mode){
  let c=document.createElement('canvas');c.width=W;c.height=100;let x=c.getContext('2d');
  x.direction='rtl';x.font='400 27px '+FF;
  const rows=CART.map(it=>{const L=[];L.push({t:'العروس: '+it.br,b:1,s:33,coral:1});L.push({t:'ألبوم — '+fnm(it),b:1,s:29});
-  [['المقاس: '+it.s+' ('+it.sd+')'],['الخامة: '+it.m+' — '+clrT(it)],['الأسماء: '+it.nm+(it.names?' — '+it.names:'')]].forEach(a=>wrapT(x,a[0],TW).forEach(t=>L.push({t:t,s:27})));
+  [['المقاس: '+it.s+' ('+it.sd+')'],['الخامة: '+it.m+' — '+clrT(it)],['الأسماء: '+it.nm+(it.names?' — '+it.names:'')+(it.des?' — تصميم: '+dzL(it.des):'')]].forEach(a=>wrapT(x,a[0],TW).forEach(t=>L.push({t:t,s:27})));
   if(it.x.length)wrapT(x,'إضافات: '+it.x.join('، '),TW).forEach(t=>L.push({t:t,s:27}));
   if(it.note)wrapT(x,'ملاحظات: '+it.note,TW).slice(0,3).forEach(t=>L.push({t:t,s:27}));
   L.push({t:money(it.p)+' ريال',b:1,s:31,coral:1});
@@ -390,10 +390,62 @@ $('fab').onclick=()=>CART.length?openC():openB();
 $('hb').onclick=()=>openB();
 rFab();
 const PH=(typeof PHLIST!=="undefined")?PHLIST:(location.hostname.indexOf("github.io")<0?[{n:"حساب تجريبي",h:"1d314f0812e71fc7b70337610f219323a98c86194b194c1c640bae0c0ccc2df3"}]:[]);
+/* ===== تصميم الأسماء + طلباتي (بوابة المصوّرات) ===== */
+const esc_=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ND=null,DZ=null,MYR=null;
+function loadND(){return ND||(ND=new Promise(res=>{const go=()=>NDesign.loadFonts().then(()=>res(true));if(window.NDesign)return go();const s=document.createElement('script');s.src='names-design.js';s.onload=go;s.onerror=()=>{ND=null;res(false)};document.head.appendChild(s)}))}
+function dzL(d){try{if(window.NDesign)return NDesign.FONTS[d.f|0][1]+' — '+NDesign.LAYS[d.l|0][1]}catch(e){}return 'مصمّم'}
+function dzTxt(d){return [d.a,d.b].filter(Boolean).join(' و ')+(d.d?' — '+d.d:'')}
+function rDz(){const bx=$('b-dz');if(!bx)return;
+ bx.innerHTML=B.des?`<div class="ci" style="margin-top:10px;border-color:var(--ac2)"><b>🎨 تصميم الأسماء ✅</b><div style="font-size:13px;color:var(--mut)">${esc_(dzTxt(B.des))} — ${esc_(dzL(B.des))}</div><div style="display:flex;gap:8px;margin-top:8px"><button class="chip" id="dz-open" type="button">تعديل التصميم</button><button class="chip" id="dz-rm" type="button">حذف التصميم</button></div></div>`:`<button class="chip" id="dz-open" type="button" style="margin-top:10px;width:100%;border-style:dashed">🎨 صمّمي الأسماء وشوفيها على البوكس</button>`}
+$('bm').addEventListener('click',e=>{if(e.target.id==='dz-open')openDz();if(e.target.id==='dz-rm'){B.des=null;rDz()}});
+async function openDz(){
+ const t=(($('b-names')||{}).value||'').trim();let a='',b='',d='';
+ if(B.des){a=B.des.a;b=B.des.b;d=B.des.d||''}else{const m=t.match(/^(.*?)[\s—–\-]*([0-9٠-٩]{1,4}[\/\-.][0-9٠-٩]{1,2}[\/\-.][0-9٠-٩]{1,4})\s*$/),nm=m?m[1].trim():t;d=m?m[2]:'';const p=nm.split(/\s+و\s+|\s*&\s*/);a=(p[0]||'').trim();b=(p.slice(1).join(' و ')||'').trim()}
+ DZ={a:a,b:b,d:d,f:B.des?B.des.f:1,l:B.des?B.des.l:0,bx:B.cu?-1:(B.f!=null?B.f:0)};
+ $('dzm').style.display='block';$('dzm').innerHTML='<div class="sh"><h3>تصميم الأسماء</h3><button id="dz-x" aria-label="إغلاق">×</button></div><div class="sb"><div class="bs" style="text-align:center;color:var(--mut)">جارٍ التحميل...</div></div>';
+ if(!await loadND()){$('dzm').style.display='none';alert('تعذّر تحميل المصمم، حاولي مرة أخرى');return}
+ dzView()}
+function dzView(){
+ const D=DZ,N=NDesign;
+ $('dzm').innerHTML=`<div class="sh"><h3>تصميم الأسماء</h3><button id="dz-x" aria-label="إغلاق">×</button></div><div class="sb">
+ <div class="bs fm"><div style="display:flex;gap:8px"><label style="flex:1">الاسم الأول<input id="dz-a" value="${esc_(D.a)}"></label><label style="flex:1">الاسم الثاني<input id="dz-b" value="${esc_(D.b)}"></label></div><label>التاريخ (اختياري)<input id="dz-d" value="${esc_(D.d)}" placeholder="1448/1/16"></label></div>
+ <div class="bs"><h4>الخط</h4><div class="ch">${N.FONTS.map((f,i)=>`<button type="button" class="chip${D.f===i?' on':''}" data-df="${i}">${f[1]}</button>`).join('')}</div></div>
+ <div class="bs"><h4>ترتيب الأسماء</h4><div class="ch">${N.LAYS.map((f,i)=>`<button type="button" class="chip${D.l===i?' on':''}" data-dl="${i}">${f[1]}</button>`).join('')}</div></div>
+ <div class="bs"><h4>شكل البوكس للمعاينة</h4><div class="ch" style="flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px">${FORMS.map((f,i)=>`<button type="button" class="chip${D.bx===i?' on':''}" data-db="${i}" style="flex:none;width:88px;padding:5px"><img src="${f.img}" alt="" style="width:76px;height:76px;object-fit:cover;border-radius:8px;margin:0 0 3px"><span style="font-size:11px;display:block;line-height:1.3">${f.n}</span></button>`).join('')}</div></div>
+ <div class="bs"><h4>معاينة على البوكس</h4><canvas id="dz-cv" width="720" height="900" style="width:100%;border-radius:14px;border:1px solid var(--ln);background:#eee"></canvas><div style="font-size:12.5px;color:var(--mut);margin-top:6px">المعاينة تقريبية لمكان الأسماء ولونها، والتنفيذ النهائي حسب المصنع.</div></div></div>
+
+ <div class="bar"><span class="tot"></span><button class="btn" id="dz-ok" style="border:0;font-family:inherit;cursor:pointer">اعتماد التصميم</button></div>`;
+ dzDraw()}
+async function dzDraw(){
+ const cv=$('dz-cv');if(!cv||!DZ)return;const src=DZ.bx===-1?(B.cu||null):FORMS[DZ.bx].img;
+ const im=await new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+ cv.width=720;cv.height=im?Math.round(720*im.height/im.width):900;
+ NDesign.onBox(cv,im,DZ.bx,{a:DZ.a,b:DZ.b,d:DZ.d,f:DZ.f,l:DZ.l})}
+$('dzm').addEventListener('input',e=>{const t=e.target;if(!DZ)return;if(t.id==='dz-a')DZ.a=t.value;else if(t.id==='dz-b')DZ.b=t.value;else if(t.id==='dz-d')DZ.d=t.value;else return;dzDraw()});
+$('dzm').addEventListener('click',e=>{const t=e.target.closest('[data-df],[data-dl],[data-db],#dz-x,#dz-ok');if(!t||!DZ)return;
+ if(t.id==='dz-x'){$('dzm').style.display='none';return}
+ if(t.id==='dz-ok'){if(!DZ.a.trim()&&!DZ.b.trim()){alert('اكتبي الاسمين أولًا');return}B.des={a:DZ.a.trim(),b:DZ.b.trim(),d:DZ.d.trim(),f:DZ.f,l:DZ.l};const ni=$('b-names');if(ni)ni.value=dzTxt(B.des);$('dzm').style.display='none';rDz();return}
+ if(t.dataset.df!=null)DZ.f=+t.dataset.df;else if(t.dataset.dl!=null)DZ.l=+t.dataset.dl;else if(t.dataset.db!=null)DZ.bx=+t.dataset.db;dzView()});
+/* ---- طلباتي: بمطابقة رقم الجوال فقط، بدون أسعار ---- */
+const MYL={review:['قيد المراجعة','#d89b00'],prep:['تحت التجهيز','#2f6db5'],ready:['جاهز للاستلام ✅','#2e9b4e'],done:['تم التسليم','#6f675e'],cancel:['مُلغى','#c0392b']};
+async function chkMy(){const ph=dig(CUS.p||'');if(!AUTH||ph.length<9)return;try{const r=await jp({action:'ph_orders',phone:ph});if(r&&r.ok){MYR=r;const b=$('mob');if(b)b.textContent=r.ready?'📋 طلباتي ('+r.ready+' جاهز ✅)':'📋 طلباتي'}}catch(e){}}
+async function openMy(){
+ $('mom').style.display='block';lock(1);
+ const head='<div class="sh"><h3>طلباتي</h3><button id="my-x" aria-label="إغلاق">×</button></div>',ph=dig(CUS.p||'');
+ if(ph.length<9){$('mom').innerHTML=head+'<div class="sb"><div class="bs fm"><div style="font-size:14px;color:var(--mut)">اكتبي رقم جوالك المسجّل لدى الاستديو لنعرض طلباتك.</div><label>رقم الجوال<input id="my-p" type="tel" inputmode="tel" placeholder="05xxxxxxxx" dir="ltr"></label><div class="err" id="my-e"></div></div><div class="bs"><button class="btn" id="my-go" style="border:0;font-family:inherit;cursor:pointer;width:100%">عرض طلباتي</button></div></div>';return}
+ $('mom').innerHTML=head+'<div class="sb"><div class="bs" style="text-align:center;color:var(--mut)">جارٍ التحميل...</div></div>';
+ let r=null;try{r=await jp({action:'ph_orders',phone:ph})}catch(e){}
+ if(!r||!r.ok){const m=!r?'تعذّر الاتصال، تأكدي من الإنترنت':(r.error==='auth'?'هذا الرقم غير مفعّل لدى الاستديو':'رقم الجوال غير صحيح');$('mom').innerHTML=head+'<div class="sb"><div class="bs"><div class="err" style="display:block">'+m+'</div></div><div class="bs"><button class="btn" id="my-chg" style="border:0;font-family:inherit;cursor:pointer;width:100%">تغيير الرقم / إعادة المحاولة</button></div></div>';return}
+ MYR=r;const b=$('mob');if(b)b.textContent=r.ready?'📋 طلباتي ('+r.ready+' جاهز ✅)':'📋 طلباتي';
+ const ord=['ready','prep','review','done','cancel'],L=r.albums.slice().sort((a,b)=>ord.indexOf(a.st)-ord.indexOf(b.st));
+ $('mom').innerHTML=head+'<div class="sb">'+(r.ready?`<div class="bs" style="background:rgba(46,155,78,.12);border:1.5px solid #2e9b4e;border-radius:14px;padding:12px 14px;font-weight:700;color:#2e7d3b">🎉 عندك ${r.ready} ألبوم جاهز للاستلام من الاستديو</div>`:'')+(L.length?L.map(a=>{const s=MYL[a.st]||MYL.review;return `<div class="ci"><span style="float:left;background:${s[1]};color:#fff;border-radius:10px;padding:1px 10px;font-size:12.5px;font-weight:700">${s[0]}</span><b>${esc_(a.bride)}</b><br><span style="font-size:13px;color:var(--mut)">${esc_(a.size)} · ${esc_(a.form)}<br>رقم الطلب <bdi dir="ltr">${esc_(a.no)}</bdi> · آخر تحديث: <bdi dir="ltr">${esc_(a.upd)}</bdi></span></div>`}).join(''):'<div class="bs" style="text-align:center;color:var(--mut)">لا توجد طلبات مسجّلة برقم جوالك بعد.</div>')+'<div class="bs" style="font-size:12.5px;color:var(--mut);text-align:center">تظهر هنا الطلبات المسجّلة برقم جوالك فقط.<br><button class="chip" id="my-rf" type="button" style="margin-top:8px">تحديث ↻</button></div></div>'}
+$('mom').onclick=e=>{const id=e.target.id;if(id==='my-x'){$('mom').style.display='none';lock(0)}else if(id==='my-rf')openMy();else if(id==='my-chg'){CUS.p='';openMy()}else if(id==='my-go'){const v=dig($('my-p').value);if(v.length<9){$('my-e').textContent='اكتبي رقم جوال صحيح';return}CUS.p=v;try{localStorage.setItem('php',v)}catch(x){}openMy()}};
+$('mob').onclick=openMy;
 let AUTH=null;
 async function sha(s){const b=new TextEncoder().encode(s.trim().toLowerCase());const d=await crypto.subtle.digest('SHA-256',b);return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-function applyAuth(){const on=!!AUTH;$('fab').style.display=on?'block':'none';$('hb').style.display=on?'inline-block':'none';$('lgb').style.display=on?'none':'inline-block';$('who').innerHTML=on?'تم تسجيل الدخول · <a href="#" id="lgo" style="color:var(--ac)">تسجيل الخروج</a>':'';if(on)rFab()}
-function loadAuth(){try{CUS.p=localStorage.getItem('php')||'';CUS.n=localStorage.getItem('phn')||''}catch(e){}try{const s=JSON.parse(localStorage.getItem('ph')||'null');if(s){if(s.h==='sheet'&&s.c){AUTH={n:'مصوّرة',h:'sheet'};jp({action:'ph_login',code:s.c}).then(r=>{if(r&&r.ph===true&&r.name){AUTH.n=r.name;CUS.n=r.name;CUS.p=r.phone||CUS.p}if(r&&r.ph===false){AUTH=null;try{localStorage.removeItem('ph')}catch(e){}applyAuth()}}).catch(()=>{})}else{const f=PH.find(q=>q.h===s.h);if(f)AUTH={n:f.n,h:f.h}}}}catch(e){}applyAuth()}
+function applyAuth(){const on=!!AUTH;$('fab').style.display=on?'block':'none';$('hb').style.display=on?'inline-block':'none';$('lgb').style.display=on?'none':'inline-block';$('who').innerHTML=on?'تم تسجيل الدخول · <a href="#" id="lgo" style="color:var(--ac)">تسجيل الخروج</a>':'';$('mob').style.display=on?'inline-block':'none';if(on){rFab();chkMy()}}
+function loadAuth(){try{CUS.p=localStorage.getItem('php')||'';CUS.n=localStorage.getItem('phn')||''}catch(e){}try{const s=JSON.parse(localStorage.getItem('ph')||'null');if(s){if(s.h==='sheet'&&s.c){AUTH={n:'مصوّرة',h:'sheet'};jp({action:'ph_login',code:s.c}).then(r=>{if(r&&r.ph===true&&r.name){AUTH.n=r.name;CUS.n=r.name;CUS.p=r.phone||CUS.p;chkMy()}if(r&&r.ph===false){AUTH=null;try{localStorage.removeItem('ph')}catch(e){}applyAuth()}}).catch(()=>{})}else{const f=PH.find(q=>q.h===s.h);if(f)AUTH={n:f.n,h:f.h}}}}catch(e){}applyAuth()}
 function openL(){
  $('lgm').innerHTML=`<div class="sh"><h3>بوابة المصوّرات</h3><button id="lg-x" aria-label="إغلاق">×</button></div><div class="sb"><div class="bs"><div style="font-size:14.5px;color:var(--mut);line-height:1.9">هذه البوابة مخصصة للمصوّرات المتعاونات مع الاستديو، لتسجيل طلبات ألبومات عرايسهن واختياراتهن.<br>أدخلي رقم جوالك المسجّل لدى الاستديو.</div></div><div class="bs fm"><label>رقم الجوال<input id="lg-c" type="text" inputmode="tel" autocomplete="off" placeholder="05xxxxxxxx" dir="ltr"></label><div class="err" id="lg-e"></div></div><div class="bs"><button class="btn" id="lg-go" style="border:0;font-family:inherit;cursor:pointer;width:100%">دخول</button></div><div class="bs" style="text-align:center"><button class="chip" id="lg-how" type="button">🎬 كيف أطلب الألبومات؟ شاهدي الشرح</button></div><div class="bs" style="text-align:center"><button class="chip" id="lg-req" type="button">📝 أول مرة؟ سجّلي رقمك لطلب الدخول</button></div><div class="bs fm" id="lg-rq" style="display:none"><label>الاسم<input id="lg-rn" autocomplete="off" placeholder="اسمك أو اسم الاستديو"></label><label>رقم الجوال<input id="lg-rp" inputmode="tel" autocomplete="off" placeholder="05xxxxxxxx" dir="ltr"></label><div class="err" id="lg-re"></div><button class="btn" id="lg-rs" type="button" style="border:0;font-family:inherit;cursor:pointer;width:100%;margin-top:8px">إرسال الطلب</button></div></div>`;
  $('lgm').style.display='block';lock(1)
@@ -423,7 +475,7 @@ async function reqCode(){
   else e.textContent=(r&&r.error==='phone')?'رقم الجوال غير صحيح':'تعذّر إرسال الطلب، حاولي لاحقًا'
  }catch(x){e.textContent='تعذّر الاتصال، تأكدي من الإنترنت'}
 }
-$('lgm').onclick=e=>{if(e.target.id==='lg-x')closeL();if(e.target.id==='lg-go')doLogin();if(e.target.id==='lg-req')$('lg-rq').style.display='block';if(e.target.id==='lg-rs')reqCode();if(e.target.id==='lg-how')showHow('كيف أطلب الألبومات؟','how-to-order.mp4','how-to-order.jpg','طريقة طلب الألبومات')};
+$('lgm').onclick=e=>{if(e.target.id==='lg-x')closeL();if(e.target.id==='lg-go')doLogin();if(e.target.id==='lg-req')$('lg-rq').style.display='block';if(e.target.id==='lg-rs')reqCode();if(e.target.id==='lg-how')showHow('كيف أطلب الألبومات؟','order-photographers.mp4','order-photographers-steps.jpg','طريقة طلب الألبومات')};
 $('lgm').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='lg-c')doLogin()};
 $('lgb').onclick=openL;
 (function(){const m=$('mnu'),b=$('bg');
@@ -581,7 +633,7 @@ $('hpm').onclick=e=>{const t=e.target;
 $('hp-open').onclick=hpOpen;
 if(SHEET_URL)jp({action:'config'}).then(applyCfg).catch(()=>{});
 function showHow(t,v,i,alt){$('hwm').innerHTML='<div class="sh"><h3>'+t+'</h3><button id="hw-x" aria-label="إغلاق">×</button></div><div class="sb"><div class="bs"><video src="'+v+'" controls playsinline autoplay muted loop preload="auto"></video><p style="text-align:center;color:var(--mut);font-size:13.5px;margin:12px 0">خطوات سهلة وسريعة من البداية حتى إرسال الطلب</p><img class="pst" src="'+i+'" alt="'+alt+'" loading="lazy"></div></div>';$('hwm').style.display='block';lock(1);$('hwm').scrollTop=0}
-$('hw-open').onclick=()=>showHow('كيف أحجز مع حنان؟','how-to-book.mp4','how-to-book.jpg','طريقة حجز العرائس');
+$('hw-open').onclick=()=>showHow('كيف أحجز مع حنان؟','order-brides.mp4','order-brides-steps.jpg','طريقة حجز العرائس');
 $('hwm').onclick=e=>{if(e.target.id==='hw-x'){const v=$('hwm').querySelector('video');if(v)v.pause();$('hwm').style.display='none';lock(0)}};
 
 const REV=["جمال التصوير والشكل المميز بكل تفاصيله يجنن، والألبوم حتى التغليف أنيق. تصوير نظيف ومرتب، وإبداع خيال صور كل وحدة أحلى من الثانية، فعلًا محظوظة باختياري.", "التصوير دقيق وواضح، وحرفيًا محظوظة فيك. ما ندمت على اختياري، والألبوم والصور ما راح أندم عليها بحياتي.", "اهلا قلبي\nوالله الألبوم وششششششش اقول وش اخلي\nاتكلم عن أخلاق المصوره حنان \" ولا اتكلم عن جمالل التصوير \" ولا اتكلم عن دقة التصوير \" ولا اتكلم عن جودة التصوير والصور 😢❤️❤️❤️❤️❤️❤️ . \" اتكلم عن ايشششش بظبط. كل شي تبارك الله يجننن وحللو وراضيه اتم الرضاء عن الصور وعن الألبوم \" فعلاً ياحظي اني اخترت مصورتي تكون حنان 😢❤️❤️❤️❤️❤️❤️ \"❤️❤️", "حناننن يا افضل مصوره بجيزان كلها والله اتكلم عن ايش ولا ايش دقه الطباعه ولا جودة الصور ولا جمال الصووووور وابداعك بتنسيق الالبومات مهتمه بأدق التفاصيلللل الالبوم كلمه ابداع وفن فيه قليله والله ابيبيبداً ما ندمت على اني اخترتك الصراحه ندمت اني ما اخدتك لملكتي وقتها مرررره مره شكراً يارهيييبه 😍😍😍😍\nمبسوطه مره في الالبوم كل شويه ارجع اتأمله 😢", "يجنن يجنن يجنن 😭😭😭😭😭\nما قدرت اتخطى\nدقة وجمال ووضوح في الصور بشكل\nالحمدلله وانا اخترتك 🥹🤎🤎🤎🤎🤎🤎🤎\nراضيه وسعيده 🥹🤎🤎🤎🤎", "تسلمين حنان على احلى البوم وانا والله اني حظيت بألطف مصوره خلوقه ومحترمه وفي التصوير كنتي تساعديني بالتفاصيل ✨🥹 خففتي عني حتى مو بس صورتيني 🤍🤍 حقيقي شكراً من قلللبي\nالصور نظيييفه وتجنن ✨✨✨✨ الألبوم يهبل من اول صوره إلى آخر صوره 🌸"];

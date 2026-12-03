@@ -13,7 +13,7 @@ header h1{font-size:17px}header button{background:rgba(255,255,255,.18);color:#f
 .card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:12px 14px;margin-top:10px}.card .t{display:flex;justify-content:space-between;gap:8px;font-weight:700;flex-wrap:wrap}.m{font-size:13.5px;color:var(--mut)}
 .alb{border-top:1px dashed var(--ln);margin-top:8px;padding-top:8px;font-size:13.5px}.alb b{color:var(--ac2)}
 .badge{display:inline-block;border-radius:10px;padding:0 10px;font-size:12px;font-weight:700;color:#fff;background:#6f675e}
-.s-جديد{background:#d89b00}.s-مؤكد{background:#8a5cb5}.s-معتمد{background:#0e8a8a}.s-معالجة,.s-طباعة,.s-تركيب{background:#2f6db5}.s-جاهز{background:#2e9b4e}.s-أُبلغت{background:#4f8a2e}.s-تم{background:#6f675e}
+.s-جديد{background:#d89b00}.s-مؤكد{background:#8a5cb5}.s-معتمد{background:#0e8a8a}.s-استلام{background:#1f7a8c}.s-معالجة,.s-طباعة,.s-تركيب{background:#2f6db5}.s-جاهز{background:#2e9b4e}.s-أُبلغت{background:#4f8a2e}.s-تم{background:#6f675e}
 .bx{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;font-weight:700;background:#efe6d8;color:#6f675e}.bx.ok{background:#dff1e1;color:#2e7d3b}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}.acts button,.acts a{border:1.5px solid var(--ln);background:var(--bg);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:14px;color:var(--tx);text-decoration:none}
 .acts .ok{background:#2e9b4e;color:#fff;border-color:#2e9b4e;font-weight:700}.acts .main{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}.acts button[disabled]{opacity:.45;cursor:not-allowed}
@@ -28,7 +28,7 @@ const URL_=(typeof SHEET_URL_EXT!=='undefined')?SHEET_URL_EXT:'';
 const $=id=>document.getElementById(id);
 const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const phoneIntl=p=>{p=String(p||'').replace(/\D/g,'');return p.startsWith('0')?'966'+p.slice(1):p};
-const stCls=s=>'s-'+String(s).split(' ')[0];
+const stCls=s=>s==='تم الاستلام'?'s-استلام':'s-'+String(s).split(' ')[0];
 const LSK='pcode';let CODE='',D=null;
 function jp(params){return new Promise((res,rej)=>{
  if(!URL_){rej(new Error('no-url'));return}
@@ -49,35 +49,35 @@ async function tryLogin(){
  CODE=$('c').value.trim();if(!CODE)return;$('e').textContent=T.checking;
  try{if(await load()){try{localStorage.setItem(LSK,CODE)}catch(e){}render()}else $('e').textContent=T.bad}catch(e){$('e').textContent=T.net}
 }
-async function setStage(no,stage){const r=await api('stage_set',{no:no,stage:stage});if(!r.ok){alert(r.error||T.fail);return false}return refresh()}
+async function setStage(rows,stage){const r=await api('stage_set',{items:rows.map(x=>x.row+':'+x.no).join(','),stage:stage});if(!r.ok){alert(r.error||T.fail);return false}return refresh()}
 function boot(){let c='';try{c=localStorage.getItem(LSK)||''}catch(e){}if(!c){login();return}CODE=c;load().then(ok=>ok?render():login()).catch(()=>login(T.net))}
 
 const ROLE='prod';let SHOWDONE=false,TAB='work';
 const T={title:'🛠 الإنتاج — Production',login:'دخول الإنتاج · Production login',code:'رمز الدخول · Code',enter:'دخول · Enter',checking:'جارٍ التحقق... Checking',bad:'رمز غير صحيح · Wrong code',net:'تعذّر الاتصال · Connection failed',fail:'تعذّر التنفيذ · Failed'};
-const AR={'معتمد':'Approved','معالجة الصور':'Photo editing','طباعة':'Printing','تركيب':'Installation','جاهز للتسليم':'Ready','أُبلغت المصورة':'Customer notified','تم التسليم':'Delivered'};
-const FLOW=['معتمد','معالجة الصور','طباعة','تركيب','جاهز للتسليم'];
-const GR={work:{l:'قيد العمل · In progress',st:['معتمد','معالجة الصور','طباعة','تركيب']},ready:{l:'جاهزة · Ready',st:['جاهز للتسليم']},done:{l:'السابقة · Past',st:['أُبلغت المصورة','تم التسليم']}};
+const AR={'تم الاستلام':'Box received','معالجة الصور':'Photo editing','طباعة':'Printing','تركيب':'Installation','جاهز للتسليم':'Ready','أُبلغت المصورة':'Customer notified','تم التسليم':'Delivered'};
+const FLOW=['تم الاستلام','معالجة الصور','طباعة','تركيب','جاهز للتسليم'];
+const GR={work:{l:'قيد العمل · In progress',st:['تم الاستلام','معالجة الصور','طباعة','تركيب']},ready:{l:'جاهزة · Ready',st:['جاهز للتسليم']},done:{l:'السابقة · Past',st:['أُبلغت المصورة','تم التسليم']}};
 function render(){
- const cnt=k=>D.orders.filter(o=>GR[k].st.indexOf(o.stage)>-1).length;
+ const cnt=k=>D.albums.filter(o=>GR[k].st.indexOf(o.stage)>-1).length;
  $('app').innerHTML=`<header><h1>${T.title}</h1><div><button id="rf">↻</button><button id="lo">Exit · خروج</button></div></header><div class="w"><div class="chips">${Object.keys(GR).map(k=>`<button data-k="${k}" class="${TAB===k?'on':''}">${GR[k].l}${k==='done'?'':' ('+cnt(k)+')'}</button>`).join('')}</div><div id="list"></div></div>`;
  $('rf').onclick=refresh;$('lo').onclick=()=>{try{localStorage.removeItem(LSK)}catch(e){}CODE='';login()};
  document.querySelectorAll('.chips button').forEach(b=>b.onclick=async()=>{TAB=b.dataset.k;const need=TAB==='done';if(need!==SHOWDONE){SHOWDONE=need;await refresh()}else render()});
- let L=D.orders.filter(o=>GR[TAB].st.indexOf(o.stage)>-1);
- L.sort((a,b)=>(readyInst(b)-readyInst(a)));
- $('list').innerHTML=L.length?L.map(card).join(''):'<div class="empty">لا توجد طلبات · No orders</div>';
- document.querySelectorAll('#list .card').forEach(c=>{const o=D.orders.find(x=>x.no===c.dataset.no);c.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>setStage(o.no,b.dataset.to))})
+ let L=D.albums.filter(o=>GR[TAB].st.indexOf(o.stage)>-1);
+ L.sort((a,b)=>String(a.log&&a.log[a.stage]||a.upd).localeCompare(String(b.log&&b.log[b.stage]||b.upd)));
+ $('list').innerHTML=L.length?L.map(card).join(''):'<div class="empty">لا توجد ألبومات · Nothing here</div>';
+ document.querySelectorAll('#list .card').forEach(c=>{const o=D.albums.find(x=>x.row===+c.dataset.row);c.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>setStage([o],b.dataset.to))})
 }
-const readyInst=o=>(o.stage==='طباعة'&&o.box)?1:0;
-function steps(o){const i=FLOW.indexOf(o.stage);return '<div class="steps">'+FLOW.slice(1).map((s,k)=>{const idx=k+1;return `<i class="${idx<i?'dn':idx===i?'on':''}">${s}<br>${AR[s]}</i>`}).join('')+'</div>'}
+function steps(o){const i=FLOW.indexOf(o.stage);return '<div class="steps">'+FLOW.map((s,k)=>`<i class="${k<i?'dn':k===i?'on':''}">${s}<br>${AR[s]}</i>`).join('')+'</div>'}
 function card(o){
  const i=FLOW.indexOf(o.stage),acts=[];
- const nxt={'معتمد':['معالجة الصور','▶ ابدئي معالجة الصور · Start photo editing'],'معالجة الصور':['طباعة','🖨 تمت المعالجة — للطباعة · Editing done → Printing'],'طباعة':['تركيب','🔧 تمت الطباعة — للتركيب · Printed → Installation'],'تركيب':['جاهز للتسليم','✅ جاهز للتسليم · Mark Ready']}[o.stage];
- if(nxt){const needBox=(nxt[0]==='تركيب'||nxt[0]==='جاهز للتسليم')&&!o.box;acts.push(`<button class="${needBox?'':'main'}" data-to="${nxt[0]}" ${needBox?'disabled':''}>${nxt[1]}</button>`);if(needBox)acts.push('<span class="m">📦 بانتظار وصول البوكس · Waiting for the box</span>')}
- if(i>1)acts.push(`<button data-to="${FLOW[i-1]}">↩ رجوع · Back</button>`);
- return `<div class="card" data-no="${esc(o.no)}"><div class="t"><span>${esc(o.no)} · ${esc(o.ph||'—')}</span><span><span class="badge ${stCls(o.stage)}">${esc(o.stage)} · ${esc(AR[o.stage]||'')}</span> <span class="bx ${o.box?'ok':''}">📦 ${o.box?'وصل · Arrived':'لم يصل · Not yet'}</span></span></div>
+ const nxt={'تم الاستلام':['معالجة الصور','▶ ابدئي معالجة الصور · Start photo editing'],'معالجة الصور':['طباعة','🖨 تمت المعالجة — للطباعة · Editing done → Printing'],'طباعة':['تركيب','🔧 تمت الطباعة — للتركيب · Printed → Installation'],'تركيب':['جاهز للتسليم','✅ جاهز للتسليم · Mark Ready']}[o.stage];
+ if(nxt)acts.push(`<button class="main" data-to="${nxt[0]}">${nxt[1]}</button>`);
+ if(i>0)acts.push(`<button data-to="${FLOW[i-1]}">↩ رجوع · Back</button>`);
+ if(o.stage==='جاهز للتسليم')acts.push('<span class="m">بانتظار فحص خدمة العملاء · Waiting for customer-service check</span>');
+ return `<div class="card" data-row="${o.row}"><div class="t"><span><b>${esc(o.bride)}</b> · ${esc(o.form)} · ${esc(o.size)}</span><span class="badge ${stCls(o.stage)}">${esc(o.stage)} · ${esc(AR[o.stage]||'')}</span></div>
  ${FLOW.indexOf(o.stage)>-1?steps(o):''}
- ${o.albums.map(r=>`<div class="alb"><b>${esc(r.bride)}</b> · ${esc(r.form)} · ${esc(r.size)}<br><span class="m">الخامة · Material: ${esc(r.mat)} — اللون · Color: ${esc(r.color)}<br>الأسماء · Names: ${esc(r.nm)}${r.names?' — '+esc(r.names):''}${r.ext?'<br>إضافات · Extras: '+esc(r.ext):''}${r.note?'<br>📝 '+esc(r.note):''}</span></div>`).join('')}
- <div class="m" style="margin-top:6px">${o.count} ألبوم · album(s)</div><div class="acts">${acts.join('')}</div></div>`
+ <div class="alb"><span class="m">الخامة · Material: ${esc(o.mat)} — اللون · Color: ${esc(o.color)}<br>الأسماء · Names: ${esc(o.nm)}${o.names?' — '+esc(o.names):''}${o.hasDes?' 🎨':''}${o.ext?'<br>إضافات · Extras: '+esc(o.ext):''}${o.note?'<br>📝 '+esc(o.note):''}</span></div>
+ <div class="acts">${acts.join('')}</div></div>`
 }
 
 boot();
