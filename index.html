@@ -221,6 +221,7 @@ function rImgs(){const box=$('b-fi');if(B.f==null){box.innerHTML='';return}const
  box.innerHTML='<div style="font-size:13px;color:var(--mut);margin:12px 0 6px">اختاري الصورة الأقرب لما تريده العروس (اختياري):</div><div class="ch" style="gap:6px">'+c.i.map((x,j)=>`<button class="chip${B.i===j?' on':''}" data-g="i" data-v="${j}" style="padding:3px"><img src="${IMG[x]}" alt="" style="width:72px;height:72px;margin:0 0 2px;object-fit:cover;border-radius:8px"><small>صورة ${j+1}</small></button>`).join('')+'</div>'}
 function rCu(){const b=$('b-cu');if(!b)return;b.innerHTML=B.cu?`<div class="ci" style="display:flex;gap:10px;align-items:center;border-color:var(--ac2)"><img src="${B.cu}" alt="" style="width:84px;height:84px;object-fit:cover;border-radius:12px"><div style="flex:1;font-size:13.5px"><b>شكل خاص حسب صورتك ✅</b><br><input id="b-cd" placeholder="وصف قصير للشكل (اختياري)" value="${B.cd.replace(/"/g,'&quot;')}" style="width:100%;margin-top:6px"></div><button class="rm" id="b-cu-rm" type="button">حذف</button></div>`:`<button class="chip" id="b-cu-add" type="button" style="margin-top:12px;border-style:dashed;width:100%">➕ شكل آخر غير موجود — أرفقي صورته</button>`}
 function readImg(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.82))};im.onerror=()=>cb(null);im.src=r.result};r.onerror=()=>cb(null);r.readAsDataURL(file)}
+function readImgN(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{let m=1000,q=.85,u='';for(let t=0;t<6;t++){const k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);u=c.toDataURL('image/jpeg',q);if(u.length<=200000)break;m=Math.round(m*.85);q=Math.max(.6,q-.05)}cb(u.length<=220000?u:null)};im.onerror=()=>cb(null);im.src=r.result};r.onerror=()=>cb(null);r.readAsDataURL(file)}
 function d2f(u,n){const a=u.split(','),bin=atob(a[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return new File([u8],n,{type:'image/jpeg'})}
 function clrT(it){return it.cc?'اللون: '+it.cc+' (يؤكد الاستديو توفره)':'اللون رقم '+it.c}
 function fnm(it){if(it.cu)return it.f;return it.f+(it.fj!=null?' — صورة رقم '+(it.fj+1):'')}
@@ -231,7 +232,7 @@ function rColors(){if(B.m==null){$('b-c').innerHTML='';return}const m=MATS[B.m];
 function rNames(){$('b-n').innerHTML=NMS.map((n,i)=>chip('n',i,B.n===i,n)).join('')}
 function rExt(){$('b-x').innerHTML=EXT.map((e,i)=>chip('x',i,B.x.indexOf(i)>-1,e.n+'<small>+'+e.p+' ريال</small>')).join('')}
 function openB(){
- B={f:null,i:null,s:null,m:null,c:null,n:null,x:[],cu:null,cd:'',cc:'',des:null};
+ B={f:null,i:null,s:null,m:null,c:null,n:null,x:[],cu:null,cd:'',cc:'',des:null,nimg:null};
  $('bm').innerHTML=`<div class="sh"><h3>صمّم ألبومك</h3><button id="b-close" aria-label="إغلاق">×</button></div><div class="sb">
  <div class="bs fm"><h4>اسم العروس</h4><input id="b-bride" value="${BR}" placeholder="اسم العروس صاحبة هذا الألبوم"></div>
  <div class="bs"><h4>1) شكل الألبوم</h4><div class="ch" id="b-f"></div><div id="b-fi"></div><div id="b-cu"></div><input type="file" id="b-file" accept="image/*" hidden></div>
@@ -252,13 +253,13 @@ function addItem(){
  const miss=[];const br=$('b-bride').value.trim();if(!br)miss.push('اسم العروس');if(B.f==null&&!B.cu)miss.push('شكل الألبوم');if(B.s==null)miss.push('المقاس');if(B.m==null)miss.push('الخامة');else if(B.c==null&&!B.cc.trim())miss.push('لون الخامة');if(B.n==null)miss.push('طريقة الأسماء');
  if(miss.length){$('b-err').textContent='فضلًا اختر: '+miss.join('، ');return}
  const cd=B.cu?($('b-cd')?$('b-cd').value.trim():B.cd):'';
- CART.push({br:br,cu:!!B.cu,fx:B.cu?null:B.f,fj:B.cu?null:B.i,fi:(B.cu?B.cu:(B.i!=null?IMG[SITE.collections[B.f].i[B.i]]:FORMS[B.f].img)),ct:(B.cc.trim()?'':MATS[B.m].s[B.c]),cc:B.cc.trim(),f:(B.cu?'شكل خاص حسب الصورة المرفقة'+(cd?' ('+cd+')':''):FORMS[B.f].n),s:SZ[B.s].n.replace('ألبوم ',''),sd:SZ[B.s].d,m:MATS[B.m].n,c:(B.cc.trim()?B.cc.trim():B.c+1),nm:NMS[B.n],names:$('b-names').value.trim(),x:B.x.map(i=>EXT[i].n),note:$('b-note').value.trim(),des:B.des,p:itemPrice()});
+ CART.push({br:br,cu:!!B.cu,fx:B.cu?null:B.f,fj:B.cu?null:B.i,fi:(B.cu?B.cu:(B.i!=null?IMG[SITE.collections[B.f].i[B.i]]:FORMS[B.f].img)),ct:(B.cc.trim()?'':MATS[B.m].s[B.c]),cc:B.cc.trim(),f:(B.cu?'شكل خاص حسب الصورة المرفقة'+(cd?' ('+cd+')':''):FORMS[B.f].n),s:SZ[B.s].n.replace('ألبوم ',''),sd:SZ[B.s].d,m:MATS[B.m].n,c:(B.cc.trim()?B.cc.trim():B.c+1),nm:NMS[B.n],names:$('b-names').value.trim(),x:B.x.map(i=>EXT[i].n),note:$('b-note').value.trim(),des:B.nimg?null:B.des,nimg:B.nimg||null,p:itemPrice()});
  BR=br;closeB();rFab();openC()
 }
 function total(){return CART.reduce((a,i)=>a+i.p,0)}
 function rCart(){
  $('cm').innerHTML=`<div class="sh"><h3>السلة</h3><button id="c-close" aria-label="إغلاق">×</button></div><div class="sb">`+
- (CART.length?CART.map((it,k)=>`<div class="ci"><button class="rm" data-r="${k}">حذف</button><b>ألبوم ${k+1} — العروس: ${it.br}</b><br>الشكل: ${fnm(it)}${it.cu?`<br><img src="${it.fi}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:10px;margin:6px 0">`:''}<br>المقاس: ${it.s} (${it.sd})<br>الخامة: ${it.m} — ${clrT(it)}<br>الأسماء: ${it.nm}${it.names?' — '+it.names:''}${it.des?' 🎨 تصميم: '+dzL(it.des):''}${it.x.length?'<br>إضافات: '+it.x.join('، '):''}${it.note?'<br>ملاحظات: '+it.note:''}<br><b>${money(it.p)} ريال</b></div>`).join(''):'<div class="ci">السلة فارغة</div>')+
+ (CART.length?CART.map((it,k)=>`<div class="ci"><button class="rm" data-r="${k}">حذف</button><b>ألبوم ${k+1} — العروس: ${it.br}</b><br>الشكل: ${fnm(it)}${it.cu?`<br><img src="${it.fi}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:10px;margin:6px 0">`:''}<br>المقاس: ${it.s} (${it.sd})<br>الخامة: ${it.m} — ${clrT(it)}<br>الأسماء: ${it.nm}${it.names?' — '+it.names:''}${it.des?' 🎨 تصميم: '+dzL(it.des):''}${it.nimg?`<br>📎 تصميم الأسماء: مرفق<br><img src="${it.nimg}" alt="" style="width:90px;height:60px;object-fit:cover;border-radius:8px;margin-top:4px">`:''}${it.x.length?'<br>إضافات: '+it.x.join('، '):''}${it.note?'<br>ملاحظات: '+it.note:''}<br><b>${money(it.p)} ريال</b></div>`).join(''):'<div class="ci">السلة فارغة</div>')+
  `<div class="bs"><button class="chip" id="c-more">+ إضافة ألبوم آخر</button> <button class="chip" id="c-pdf">📄 إرسال الطلب كملف PDF</button> <button class="chip" id="c-new">🗑️ تفريغ السلة</button></div>
  <div class="bs fm"><h4>بيانات المصوّرة</h4><label>اسم المصوّرة<input id="c-n" list="phn" value="${CUS.n}" placeholder="اكتبي اسمك" autocomplete="off"></label><datalist id="phn">${(typeof PHNAMES!=='undefined'?PHNAMES:[]).map(n=>`<option value="${n}">`).join('')}</datalist><label>رقم جوال المصوّرة<input id="c-p" type="tel" inputmode="tel" value="${CUS.p}" placeholder="05xxxxxxxx"></label></div>
  <div class="err" id="c-err"></div><div style="font-size:12.5px;color:var(--mut);margin-top:8px">الأسعار تقديرية، ويؤكدها الاستديو معك بعد استلام الطلب.</div></div>
@@ -275,7 +276,7 @@ function pushSheet(no,ph){
  if(!SHEET_URL)return;
  const d=new Date().toLocaleString('en-GB');
  const rows=CART.map(it=>[no,d,CUS.n,ph,it.br,fnm(it),it.s+' ('+it.sd+')',it.m,it.c,it.nm,it.names,it.x.join('، '),it.note,it.p,'جديد']);
- try{fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:SHEET_KEY,rows:rows,des:CART.map(it=>it.des||null)})}).catch(function(){})}catch(e){}
+ try{fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:SHEET_KEY,rows:rows,des:CART.map(it=>it.des||null),nimg:CART.map(it=>it.nimg||null)})}).catch(function(){})}catch(e){}
 }
 function chk(){
  $('c-err').style.color='';CUS.n=$('c-n').value.trim();CUS.p=$('c-p').value.trim();const ph=dig(CUS.p);try{localStorage.setItem('php',CUS.p);localStorage.setItem('phn',CUS.n)}catch(e){}
@@ -287,7 +288,7 @@ function chk(){
 function buildMsg(ph){
  const d=new Date(),no=CARTNO||(CARTNO='ON-'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+Math.floor(100+Math.random()*900));
  let m='*طلب جديد — ONTOP Studio*\nرقم الطلب: '+no+'\n\n*بيانات المصوّرة*\nالاسم: '+CUS.n+'\nالجوال: '+ph+'\nعدد الألبومات: '+CART.length+'\nعدد العرايس: '+new Set(CART.map(i=>i.br)).size+'\n';
- CART.forEach((it,k)=>{m+='\n━━━━━━━━━━\n*الألبوم '+(k+1)+' — العروس: '+it.br+'*\nالشكل: '+fnm(it)+(it.cu?'\nصورة الشكل: مرفقة مع الطلب (تُرسل في نفس المحادثة)':'\nصورة الشكل: '+SITE_URL+'img/'+imgF(it)+'.jpg\nفي الموقع: '+SITE_URL+'#f'+it.fx+(it.fj!=null?'-'+it.fj:''))+'\nالمقاس: '+it.s+' ('+it.sd+')\nالخامة: '+it.m+' — '+clrT(it)+'\nطريقة الأسماء: '+it.nm+'\nالأسماء والتاريخ: '+(it.names||'—')+(it.des?'\nتصميم الأسماء: '+dzL(it.des):'')+'\nالإضافات: '+(it.x.length?it.x.join('، '):'—')+'\nملاحظات: '+(it.note||'—')+'\nالسعر التقديري: '+money(it.p)+' ريال\n'});
+ CART.forEach((it,k)=>{m+='\n━━━━━━━━━━\n*الألبوم '+(k+1)+' — العروس: '+it.br+'*\nالشكل: '+fnm(it)+(it.cu?'\nصورة الشكل: مرفقة مع الطلب (تُرسل في نفس المحادثة)':'\nصورة الشكل: '+SITE_URL+'img/'+imgF(it)+'.jpg\nفي الموقع: '+SITE_URL+'#f'+it.fx+(it.fj!=null?'-'+it.fj:''))+'\nالمقاس: '+it.s+' ('+it.sd+')\nالخامة: '+it.m+' — '+clrT(it)+'\nطريقة الأسماء: '+it.nm+'\nالأسماء والتاريخ: '+(it.names||'—')+(it.des?'\nتصميم الأسماء: '+dzL(it.des):'')+(it.nimg?'\nتصميم الأسماء: صورة جاهزة مرفقة (محفوظة في طلبك بالنظام)':'')+'\nالإضافات: '+(it.x.length?it.x.join('، '):'—')+'\nملاحظات: '+(it.note||'—')+'\nالسعر التقديري: '+money(it.p)+' ريال\n'});
  m+='\n━━━━━━━━━━\n*الإجمالي: '+money(total())+' ريال*\n(الأسعار تقديرية ويؤكدها الاستديو)';
  return {m:m,no:no}
 }
@@ -325,7 +326,7 @@ async function shareImg(mode){
  let c=document.createElement('canvas');c.width=W;c.height=100;let x=c.getContext('2d');
  x.direction='rtl';x.font='400 27px '+FF;
  const rows=CART.map(it=>{const L=[];L.push({t:'العروس: '+it.br,b:1,s:33,coral:1});L.push({t:'ألبوم — '+fnm(it),b:1,s:29});
-  [['المقاس: '+it.s+' ('+it.sd+')'],['الخامة: '+it.m+' — '+clrT(it)],['الأسماء: '+it.nm+(it.names?' — '+it.names:'')+(it.des?' — تصميم: '+dzL(it.des):'')]].forEach(a=>wrapT(x,a[0],TW).forEach(t=>L.push({t:t,s:27})));
+  [['المقاس: '+it.s+' ('+it.sd+')'],['الخامة: '+it.m+' — '+clrT(it)],['الأسماء: '+it.nm+(it.names?' — '+it.names:'')+(it.des?' — تصميم: '+dzL(it.des):'')+(it.nimg?' — تصميم جاهز مرفق':'')]].forEach(a=>wrapT(x,a[0],TW).forEach(t=>L.push({t:t,s:27})));
   if(it.x.length)wrapT(x,'إضافات: '+it.x.join('، '),TW).forEach(t=>L.push({t:t,s:27}));
   if(it.note)wrapT(x,'ملاحظات: '+it.note,TW).slice(0,3).forEach(t=>L.push({t:t,s:27}));
   L.push({t:money(it.p)+' ريال',b:1,s:31,coral:1});
@@ -402,8 +403,11 @@ function loadND(){return ND||(ND=new Promise(res=>{const go=()=>NDesign.loadFont
 function dzL(d){try{if(window.NDesign)return NDesign.FONTS[d.f|0][1]+' — '+NDesign.LAYS[d.l|0][1]}catch(e){}return 'مصمّم'}
 function dzTxt(d){return [d.a,d.b].filter(Boolean).join(' و ')+(d.d?' — '+d.d:'')}
 function rDz(){const bx=$('b-dz');if(!bx)return;
- bx.innerHTML=B.des?`<div class="ci" style="margin-top:10px;border-color:var(--ac2)"><b>🎨 تصميم الأسماء ✅</b><div style="font-size:13px;color:var(--mut)">${esc_(dzTxt(B.des))} — ${esc_(dzL(B.des))}</div><div style="display:flex;gap:8px;margin-top:8px"><button class="chip" id="dz-open" type="button">تعديل التصميم</button><button class="chip" id="dz-rm" type="button">حذف التصميم</button></div></div>`:`<button class="chip" id="dz-open" type="button" style="margin-top:10px;width:100%;border-style:dashed">🎨 صمّمي الأسماء وشوفيها على البوكس</button>`}
-$('bm').addEventListener('click',e=>{if(e.target.id==='dz-open')openDz();if(e.target.id==='dz-rm'){B.des=null;rDz()}});
+ const d=B.des?`<div class="ci" style="margin-top:10px;border-color:var(--ac2)"><b>🎨 تصميم الأسماء ✅</b><div style="font-size:13px;color:var(--mut)">${esc_(dzTxt(B.des))} — ${esc_(dzL(B.des))}</div><div style="display:flex;gap:8px;margin-top:8px"><button class="chip" id="dz-open" type="button">تعديل التصميم</button><button class="chip" id="dz-rm" type="button">حذف التصميم</button></div></div>`:`<button class="chip" id="dz-open" type="button" style="margin-top:10px;width:100%;border-style:dashed">🎨 صمّمي الأسماء وشوفيها على البوكس</button>`;
+ const n=B.nimg?`<div class="ci" style="margin-top:8px;border-color:var(--ac2);display:flex;gap:10px;align-items:center"><img src="${B.nimg}" alt="" style="width:84px;height:84px;object-fit:cover;border-radius:10px"><div style="flex:1"><b>📎 تصميم جاهز مرفق ✅</b><div style="display:flex;gap:8px;margin-top:8px"><button class="chip" id="ni-open" type="button">تغيير</button><button class="chip" id="ni-rm" type="button">حذف</button></div></div></div>`:`<button class="chip" id="ni-open" type="button" style="margin-top:8px;width:100%;border-style:dashed">📎 أرفقي تصميم جاهز للأسماء</button>`;
+ bx.innerHTML=d+n+'<input type="file" id="ni-file" accept="image/*" hidden><div id="ni-err" style="font-size:13px;color:#c0392b"></div>'}
+$('bm').addEventListener('click',e=>{if(e.target.id==='dz-open')openDz();if(e.target.id==='dz-rm'){B.des=null;rDz()}if(e.target.id==='ni-open')$('ni-file').click();if(e.target.id==='ni-rm'){B.nimg=null;rDz()}});
+$('bm').addEventListener('change',e=>{if(e.target.id!=='ni-file'||!e.target.files[0])return;const f=e.target.files[0];e.target.value='';readImgN(f,u=>{if(!u){const x=$('ni-err');if(x)x.textContent='تعذّر قراءة الصورة، جرّبي صورة أخرى';return}B.nimg=u;B.des=null;rDz()})});
 async function openDz(){
  const t=(($('b-names')||{}).value||'').trim();let a='',b='',d='';
  if(B.des){a=B.des.a;b=B.des.b;d=B.des.d||''}else{const m=t.match(/^(.*?)[\s—–\-]*([0-9٠-٩]{1,4}[\/\-.][0-9٠-٩]{1,2}[\/\-.][0-9٠-٩]{1,4})\s*$/),nm=m?m[1].trim():t;d=m?m[2]:'';const p=nm.split(/\s+و\s+|\s*&\s*/);a=(p[0]||'').trim();b=(p.slice(1).join(' و ')||'').trim()}
@@ -430,7 +434,7 @@ async function dzDraw(){
 $('dzm').addEventListener('input',e=>{const t=e.target;if(!DZ)return;if(t.id==='dz-a')DZ.a=t.value;else if(t.id==='dz-b')DZ.b=t.value;else if(t.id==='dz-d')DZ.d=t.value;else return;dzDraw()});
 $('dzm').addEventListener('click',e=>{const t=e.target.closest('[data-df],[data-dl],[data-db],#dz-x,#dz-ok');if(!t||!DZ)return;
  if(t.id==='dz-x'){$('dzm').style.display='none';return}
- if(t.id==='dz-ok'){if(!DZ.a.trim()&&!DZ.b.trim()){alert('اكتبي الاسمين أولًا');return}B.des={a:DZ.a.trim(),b:DZ.b.trim(),d:DZ.d.trim(),f:DZ.f,l:DZ.l};const ni=$('b-names');if(ni)ni.value=dzTxt(B.des);$('dzm').style.display='none';rDz();return}
+ if(t.id==='dz-ok'){if(!DZ.a.trim()&&!DZ.b.trim()){alert('اكتبي الاسمين أولًا');return}B.des={a:DZ.a.trim(),b:DZ.b.trim(),d:DZ.d.trim(),f:DZ.f,l:DZ.l};B.nimg=null;const ni=$('b-names');if(ni)ni.value=dzTxt(B.des);$('dzm').style.display='none';rDz();return}
  if(t.dataset.df!=null)DZ.f=+t.dataset.df;else if(t.dataset.dl!=null)DZ.l=+t.dataset.dl;else if(t.dataset.db!=null)DZ.bx=+t.dataset.db;dzView()});
 /* ---- طلباتي: بمطابقة رقم الجوال فقط، بدون أسعار ---- */
 const MYL={review:['بانتظار التأكيد','#d89b00'],prep:['جاري التجهيز','#2f6db5'],ready:['جاهز للاستلام ✅','#2e9b4e'],done:['تم التسليم','#6f675e'],cancel:['مُلغى','#c0392b']};
