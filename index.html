@@ -208,7 +208,7 @@ $('mcols').innerHTML=MATS.map((m,k)=>`<div class="col"><div class="hd"><div><h3>
 document.querySelectorAll('.tg button.tl').forEach(t=>t.onclick=()=>{const g=t.parentNode,k=+g.dataset.k,j=+t.dataset.j+1;g.querySelectorAll('.tl.on').forEach(x=>x.classList.remove('on'));t.classList.add('on');$('sel'+k).innerHTML='اللون المختار: <b style="color:var(--ac)">رقم '+j+'</b>';const w=$('mwa'+k);w.textContent='اطلب هذا اللون ←';w.href='https://wa.me/'+SITE.whatsapp+'?text='+encodeURIComponent('أرغب بطلب ألبوم من خامة '+MATS[k].n+' باللون رقم '+j)});
 const FORMS=SITE.collections.map(c=>({n:c.n,img:IMG[c.i[0]]}));
 const SZ=PRICES.withA6;
-const NMS=["بصمة ذهبي","بصمة فضي","بصمة أسود","أسماء خشبية","قطعة معدنية ذهبي","قطعة معدنية فضي","قطعة خشبية"];
+const NMS=["بصمة ذهبي","بصمة فضي","بصمة أسود","أسماء خشبية","حروف خشبية","قطعة معدنية ذهبي","قطعة معدنية فضي","قطعة خشبية"];
 const EXT=[{n:"ألبوم A6 إضافي بنفس التصميم",p:100},{n:"يوسبي خشبي محفور بأسماء العرسان",p:35}];
 let CART=[],B={},CUS={n:'',p:''},BR='',CARTNO=null;
 const money=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
