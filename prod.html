@@ -26,6 +26,9 @@ header h1{font-size:17px}header button{background:rgba(255,255,255,.18);color:#f
 .sheet h3{color:var(--ac2);font-size:17px;margin-bottom:6px}.sheet label{display:block;font-size:13.5px;color:var(--mut);margin-top:10px}.sheet select,.sheet input{width:100%;padding:10px;border:1.5px solid var(--ln);border-radius:12px;background:var(--bg);margin-top:3px}
 .sheet .row{display:flex;gap:8px;margin-top:14px}.sheet .row button{flex:1;padding:11px;border-radius:12px;border:1.5px solid var(--ln);background:var(--bg);cursor:pointer;font-weight:700}.sheet .row .go{background:var(--ac);color:#fff;border-color:var(--ac)}
 .tag{display:inline-block;background:#efe6d8;color:#6f675e;border-radius:10px;padding:0 8px;font-size:11.5px}
+.gh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 0 6px;padding:8px 12px;background:#e9eef6;border-radius:12px;font-weight:700;color:var(--ac2)}.gh b{background:var(--ac2);color:#fff;border-radius:9px;padding:0 8px;font-size:13px;margin-inline-start:4px}.gh button{border:1.5px solid var(--ac2);background:#fff;color:var(--ac2);border-radius:10px;padding:5px 10px;cursor:pointer;font-weight:700;font-size:13px}.gh.sg{background:#f3eee6;color:#6f675e;font-size:14px}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--ln);border-radius:16px;padding:12px 14px;margin-bottom:8px;cursor:pointer}.prow b{display:block;font-size:17px}.pc{display:flex;gap:6px}.pc i{font-style:normal;text-align:center;font-size:11.5px;background:#f3eee6;border-radius:10px;padding:4px 8px;color:#6f675e}.pc i.rd{background:#2e9b4e;color:#fff}
+.ph-h{display:flex;align-items:center;gap:10px;margin:4px 0 10px}.ph-h h2{font-size:19px;color:var(--ac2)}.ph-h button{border:1.5px solid var(--ln);background:#fff;border-radius:12px;padding:7px 12px;cursor:pointer;font-weight:700}
 </style></head><body>
 <div id="app"></div>
 <script>
@@ -62,43 +65,74 @@ const T={title:'🛠 الإنتاج — Production',login:'دخول الإنتا
 const AR={'في المصنع':'Waiting for box','تم الاستلام':'Box received','معالجة الصور':'Photo editing','طباعة':'Printing','تركيب':'Installation','جاهز للتسليم':'Ready','أُبلغت المصورة':'Customer notified','تم التسليم':'Delivered'};
 const FLOW=['تم الاستلام','معالجة الصور','طباعة','تركيب','جاهز للتسليم'];
 const GR={work:{l:'قيد العمل · In progress',st:['في المصنع','تم الاستلام','معالجة الصور','طباعة','تركيب']},ready:{l:'جاهزة · Ready',st:['جاهز للتسليم']},done:{l:'السابقة · Past',st:['أُبلغت المصورة','تم التسليم']}};
+const TABS=[['work',GR.work.l],['ready',GR.ready.l],['ph','المصوّرات · Photographers'],['done',GR.done.l]];
+let VPH=null,PQ='';
+const phKey=o=>o.phPhone||o.ph||'—';
+const SORD=GR.work.st.concat(GR.ready.st);
+function groupPh(L){
+ const g={};L.forEach(o=>{const k=phKey(o);(g[k]=g[k]||{key:k,name:o.ph||'—',phone:o.phPhone||'',items:[]}).items.push(o)});
+ const arr=Object.keys(g).map(k=>g[k]);
+ arr.forEach(x=>x.items.sort((a,b)=>SORD.indexOf(a.stage)-SORD.indexOf(b.stage)||String(a.log&&a.log[a.stage]||a.upd).localeCompare(String(b.log&&b.log[b.stage]||b.upd))));
+ arr.sort((a,b)=>a.name.localeCompare(b.name,'ar'));return arr}
+function cnt2(k){return D.albums.filter(o=>GR[k].st.indexOf(o.stage)>-1).length}
 function render(){
- const cnt=k=>D.albums.filter(o=>GR[k].st.indexOf(o.stage)>-1).length;
- $('app').innerHTML=`<header><h1>${T.title}</h1><div><button id="rf">↻</button><button id="lo">Exit · خروج</button></div></header><div class="w"><div class="chips">${Object.keys(GR).map(k=>`<button data-k="${k}" class="${TAB===k?'on':''}">${GR[k].l}${k==='done'?'':' ('+cnt(k)+')'}</button>`).join('')}</div><button class="fab" id="addb">➕ إضافة ألبوم موجود · Add existing album</button><div id="list"></div></div>`;
- $('addb').onclick=()=>albumForm();$('rf').onclick=refresh;$('lo').onclick=()=>{try{localStorage.removeItem(LSK)}catch(e){}CODE='';login()};
- document.querySelectorAll('.chips button').forEach(b=>b.onclick=async()=>{TAB=b.dataset.k;const need=TAB==='done';if(need!==SHOWDONE){SHOWDONE=need;await refresh()}else render()});
- let L=D.albums.filter(o=>GR[TAB].st.indexOf(o.stage)>-1);
- L.sort((a,b)=>String(a.log&&a.log[a.stage]||a.upd).localeCompare(String(b.log&&b.log[b.stage]||b.upd)));
- $('list').innerHTML=L.length?L.map(card).join(''):'<div class="empty">لا توجد ألبومات · Nothing here</div>';
- document.querySelectorAll('#list .card').forEach(c=>{const o=D.albums.find(x=>x.row===+c.dataset.row);const eb=c.querySelector('[data-ed]');if(eb)eb.onclick=()=>albumForm(o);c.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>setStage([o],b.dataset.to))})
+ const act=D.albums.filter(o=>GR.done.st.indexOf(o.stage)<0);
+ const nph=groupPh(act).length;
+ $('app').innerHTML=`<header><h1>${T.title}</h1><div><button id="rf">↻</button><button id="lo">Exit · خروج</button></div></header><div class="w"><div class="chips">${TABS.map(t=>`<button data-k="${t[0]}" class="${TAB===t[0]?'on':''}">${t[1]}${t[0]==='done'?'':' ('+(t[0]==='ph'?nph:cnt2(t[0]))+')'}</button>`).join('')}</div>${TAB==='ph'&&VPH?'':'<button class="fab" id="addb">➕ إضافة ألبوم موجود · Add existing album</button>'}<div id="list"></div></div>`;
+ if($('addb'))$('addb').onclick=()=>albumForm();$('rf').onclick=refresh;$('lo').onclick=()=>{try{localStorage.removeItem(LSK)}catch(e){}CODE='';login()};
+ document.querySelectorAll('.chips button').forEach(b=>b.onclick=async()=>{TAB=b.dataset.k;VPH=null;const need=TAB==='done';if(need!==SHOWDONE){SHOWDONE=need;await refresh()}else render()});
+ const L=$('list');
+ if(TAB==='ph'){VPH?phPage(L,act):phList(L,act)}
+ else if(TAB==='done'){const A=D.albums.filter(o=>GR.done.st.indexOf(o.stage)>-1).sort((a,b)=>String(b.upd).localeCompare(String(a.upd)));L.innerHTML=A.length?A.map(card).join(''):empty();bindCards(L)}
+ else{
+  const A=D.albums.filter(o=>GR[TAB].st.indexOf(o.stage)>-1),G=groupPh(A);
+  L.innerHTML=G.length?G.map(g=>`<div class="gh"><span>👩‍🎨 ${esc(g.name)} <b>${g.items.length}</b></span>${g.phone?`<button data-addph="${esc(g.phone)}">➕ ألبوم · Add</button>`:''}</div>`+g.items.map(card).join('')).join(''):empty();
+  bindCards(L);L.querySelectorAll('[data-addph]').forEach(b=>b.onclick=()=>albumForm(null,{phone:b.dataset.addph}))}
 }
+const empty=()=>'<div class="empty">لا توجد ألبومات · Nothing here</div>';
+function bindCards(root){root.querySelectorAll('.card').forEach(c=>{const o=D.albums.find(x=>x.row===+c.dataset.row);if(!o)return;const eb=c.querySelector('[data-ed]');if(eb)eb.onclick=()=>albumForm(o);c.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>setStage([o],b.dataset.to))})}
+function phList(L,act){
+ const G=groupPh(act).filter(g=>!PQ||g.name.includes(PQ)||g.phone.includes(PQ));
+ L.innerHTML=`<input id="phq" placeholder="بحث عن مصوّرة · Search" value="${esc(PQ)}" style="width:100%;padding:10px;border:1.5px solid var(--ln);border-radius:12px;margin:2px 0 10px;background:#fff">`+(G.length?G.map(g=>{const w=g.items.filter(o=>GR.work.st.indexOf(o.stage)>-1).length,r=g.items.filter(o=>o.stage==='جاهز للتسليم').length;return `<div class="prow" data-k="${esc(g.key)}"><div><b>${esc(g.name)}</b><span class="m">${g.items.length} ألبوم · albums</span></div><div class="pc"><i>قيد العمل ${w}<br>In progress</i><i class="${r?'rd':''}">جاهزة ${r}<br>Ready</i></div></div>`}).join(''):empty());
+ $('phq').oninput=e=>{PQ=e.target.value;const p=e.target.selectionStart;phList(L,act);const i=$('phq');i.focus();i.setSelectionRange(p,p)};
+ L.querySelectorAll('.prow').forEach(r=>r.onclick=()=>{VPH=r.dataset.k;render()})}
+function phPage(L,act){
+ const g=groupPh(act).filter(x=>x.key===VPH)[0];
+ if(!g){VPH=null;render();return}
+ let h=`<div class="ph-h"><button id="pb">← رجوع · Back</button><h2>👩‍🎨 ${esc(g.name)}</h2></div>`;
+ if(g.phone)h+=`<button class="fab" id="pa">➕ إضافة ألبوم لـ ${esc(g.name)} · Add album</button>`;
+ SORD.forEach(st=>{const A=g.items.filter(o=>o.stage===st);if(A.length)h+=`<div class="gh sg"><span>${esc(SN[st]||st)} · ${esc(AR[st]||'')} <b>${A.length}</b></span></div>`+A.map(card).join('')});
+ L.innerHTML=h;$('pb').onclick=()=>{VPH=null;render()};if($('pa'))$('pa').onclick=()=>albumForm(null,{phone:g.phone});bindCards(L)}
 const SN={'في المصنع':'بانتظار البوكس'};
 let PHS=null;
-async function albumForm(o){
+async function albumForm(o,pre){pre=pre||{};
  if(!PHS){try{const r=await api('prod_phs');PHS=r.ok?r.list:[]}catch(e){PHS=[]}}
  const ed=!!o,ST=[['في المصنع','بانتظار البوكس · Waiting for box'],['تم الاستلام','تم الاستلام · Box received'],['معالجة الصور','معالجة الصور · Photo editing'],['طباعة','طباعة · Printing'],['تركيب','تركيب · Installation'],['جاهز للتسليم','جاهز للتسليم · Ready']];
  const m=document.createElement('div');m.className='mask';
  m.innerHTML=`<div class="sheet"><h3>${ed?'✏️ تعديل ألبوم · Edit album':'➕ إضافة ألبوم موجود · Add existing album'}</h3>
- <label>المصوّرة · Photographer</label><select id="fp"><option value="">— اختاري · Choose —</option>${PHS.map(x=>`<option value="${esc(x.phone)}" ${ed&&o.phPhone===x.phone?'selected':''}>${esc(x.name)}${x.pending?' (بانتظار الموافقة)':''}</option>`).join('')}${ed?'':'<option value="__new__">➕ مصوّرة غير موجودة · New photographer</option>'}</select>
+ <label>المصوّرة · Photographer</label><select id="fp"><option value="">— اختاري · Choose —</option>${PHS.map(x=>`<option value="${esc(x.phone)}" ${(ed&&o.phPhone===x.phone)||(!ed&&pre.phone===x.phone)?'selected':''}>${esc(x.name)}${x.pending?' (بانتظار الموافقة)':''}</option>`).join('')}${ed?'':'<option value="__new__">➕ مصوّرة غير موجودة · New photographer</option>'}</select>
  <div id="fnw" style="display:none"><label>اسم المصوّرة · Photographer name</label><input id="fnn"><label>جوالها · Her mobile (05xxxxxxxx)</label><input id="fnp" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx"></div>
  <label>اسم العروس · Bride's name</label><input id="fb" value="${ed?esc(o.bride):''}">
  <label>المقاس · Album size</label><input id="fs" placeholder="A4 + A6" value="${ed?esc(o.size):''}">
- ${ed?'':`<label>المرحلة الحالية · Current stage</label><select id="fg">${ST.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select>`}
- <div class="err" id="fe"></div>
- <div class="row"><button id="fc">إلغاء · Cancel</button><button class="go" id="fk">${ed?'حفظ · Save':'حفظ · Save'}</button></div></div>`;
+ ${ed?'':`<label>المرحلة الحالية · Current stage</label><select id="fg">${ST.map(x=>`<option value="${x[0]}" ${pre.stage===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select>`}
+ <div class="err" id="fe" style="${pre.msg?'color:#2e7d3b':''}">${pre.msg?esc(pre.msg):''}</div>
+ <div class="row"><button id="fc">إلغاء · Cancel</button>${ed?'':'<button id="fk2">حفظ وإضافة آخر · Save &amp; add another</button>'}<button class="go" id="fk">حفظ · Save</button></div></div>`;
  document.body.appendChild(m);
  const q=i=>m.querySelector('#'+i);q('fc').onclick=()=>m.remove();q('fp').onchange=()=>{q('fnw').style.display=q('fp').value==='__new__'?'block':'none'};
- q('fk').onclick=async()=>{
+ const more=!ed&&q('fk2');
+ const go=async(again)=>{
   const ph=q('fp').value,br=q('fb').value.trim(),sz=q('fs').value.trim();
   const nw=ph==='__new__',nn=nw?q('fnn').value.trim():'',np=nw?q('fnp').value.replace(/\D/g,''):'';
   if(!ph&&!ed){q('fe').textContent='اختاري المصوّرة · Choose the photographer';return}
   if(nw&&(!nn||!/^05\d{8}$/.test(np))){q('fe').textContent='اكتبي اسم المصوّرة وجوالها (05xxxxxxxx) · Enter name and mobile';return}
   if(!br||!sz){q('fe').textContent='اكتبي اسم العروس والمقاس · Enter bride name and size';return}
-  q('fk').disabled=true;q('fe').textContent='...';
+  q('fk').disabled=true;if(more)q('fk2').disabled=true;q('fe').textContent='...';
   try{const r=ed?await api('prod_edit',{items:o.row+':'+o.no,bride:br,size:sz,phone:ph}):await api('prod_add',nw?{phone:np,newName:nn,bride:br,size:sz,stage:q('fg').value}:{phone:ph,bride:br,size:sz,stage:q('fg').value});
    if(!r.ok){q('fe').textContent=r.error||T.fail;q('fk').disabled=false;return}
-   m.remove();if(nw)PHS=null;if(r.existed)alert('هذا الرقم مسجّل باسم «'+r.existed+'» وتم ربط الألبوم بها · Number already registered as: '+r.existed);await refresh()}catch(e){q('fe').textContent=T.net;q('fk').disabled=false}
- }
+   m.remove();if(nw)PHS=null;if(r.existed)alert('هذا الرقم مسجّل باسم «'+r.existed+'» وتم ربط الألبوم بها · Number already registered as: '+r.existed);
+   await refresh();if(again)albumForm(null,{phone:nw?np:ph,stage:q('fg')?q('fg').value:undefined,msg:'✅ تمت إضافة ألبوم '+br+' · Added'})}catch(e){q('fe').textContent=T.net;q('fk').disabled=false;if(more)q('fk2').disabled=false}
+ };
+ q('fk').onclick=()=>go(false);if(more)q('fk2').onclick=()=>go(true)
 }
 function steps(o){const i=FLOW.indexOf(o.stage);return '<div class="steps">'+FLOW.map((s,k)=>`<i class="${k<i?'dn':k===i?'on':''}">${s}<br>${AR[s]}</i>`).join('')+'</div>'}
 function card(o){
