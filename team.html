@@ -23,6 +23,9 @@ header h1{font-size:17px}header button{background:rgba(255,255,255,.18);color:#f
 .steps{display:flex;gap:4px;margin-top:8px;font-size:11.5px}.steps i{flex:1;text-align:center;font-style:normal;padding:3px 2px;border-radius:8px;background:#eee7dc;color:var(--mut)}.steps i.on{background:var(--ac2);color:#fff;font-weight:700}.steps i.dn{background:#cfe8d3;color:#2e7d3b}
 .sumb{display:flex;gap:6px;overflow-x:auto;margin:2px 0 10px;padding-bottom:4px}.sumb button{flex:0 0 auto;border:1.5px solid var(--ln);background:var(--card);border-radius:14px;padding:5px 11px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:6px;color:var(--tx)}.sumb button b{background:var(--ac2);color:#fff;border-radius:9px;min-width:22px;text-align:center;font-size:13px}.sumb button.z b{background:#bdb5a8}.sumb button.on{border-color:var(--ac2);background:#e9eef6}.sumb i{font-style:normal;color:#c26a00;font-weight:700;font-size:12px}
 .stay{font-size:12px;color:var(--mut);margin-inline-start:4px}.stay.late{color:#c26a00;font-weight:700}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--ln);border-radius:16px;padding:12px 14px;margin-bottom:8px;cursor:pointer;flex-wrap:wrap}.prow b{display:block;font-size:17px}.pc{display:flex;gap:5px;flex-wrap:wrap}.pc i{font-style:normal;font-size:12px;background:#f3eee6;border-radius:10px;padding:3px 9px;color:#6f675e}.pc i.rd{background:#2e9b4e;color:#fff}.pc i.lt{background:#fbe9d0;color:#c26a00;font-weight:700}
+.ph-h{display:flex;align-items:center;gap:10px;margin:4px 0 10px}.ph-h h2{font-size:19px;color:var(--ac2)}.ph-h button{border:1.5px solid var(--ln);background:#fff;border-radius:12px;padding:7px 12px;cursor:pointer;font-weight:700}
+.gh{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px;padding:8px 12px;background:#f3eee6;border-radius:12px;font-weight:700;color:#6f675e;font-size:14px}.gh b{background:var(--ac2);color:#fff;border-radius:9px;padding:0 8px;font-size:13px;margin-inline-start:4px}
 </style></head><body>
 <div id="app"></div>
 <script>
@@ -54,7 +57,7 @@ async function tryLogin(){
 async function setStage(rows,stage){const r=await api('stage_set',{items:rows.map(x=>x.row+':'+x.no).join(','),stage:stage});if(!r.ok){alert(r.error||T.fail);return false}return refresh()}
 function boot(){let c='';try{c=localStorage.getItem(LSK)||''}catch(e){}if(!c){login();return}CODE=c;load().then(ok=>ok?render():login()).catch(()=>login(T.net))}
 
-const ROLE='cs';let SHOWDONE=false,TAB='new',SEL={},STG='';
+const ROLE='cs';let SHOWDONE=false,TAB='new',SEL={},STG='',VPH=null,PQ='';
 const SUMST=['في المصنع','تم الاستلام','معالجة الصور','طباعة','تركيب','جاهز للتسليم'],SUML={'في المصنع':'بانتظار البوكس'},LATE=3;
 const inSt=o=>{const d=days(o.log&&o.log[o.stage]||o.upd);return d===''?0:d};
 const T={title:'🎧 خدمة العملاء — ONTOP',login:'دخول خدمة العملاء',code:'رمز الدخول',enter:'دخول',checking:'جارٍ التحقق...',bad:'رمز غير صحيح',net:'تعذّر الاتصال، حاول مرة أخرى',fail:'تعذّر تنفيذ العملية'};
@@ -67,10 +70,11 @@ function sumBar(){
 }
 function render(){
  const cnt=k=>D.albums.filter(o=>GROUPS[k].st.indexOf(o.stage)>-1).length;
- $('app').innerHTML=`<header><h1>${T.title}</h1><div><button id="rf">تحديث ↻</button><button id="lo">خروج</button></div></header><div class="w"><div class="chips">${Object.keys(GROUPS).map(k=>`<button data-k="${k}" class="${TAB===k?'on':''}">${GROUPS[k].l}${k==='done'?'':' ('+cnt(k)+')'}</button>`).join('')}</div>${sumBar()}<div id="list"></div></div>`;
- document.querySelectorAll('.sumb button').forEach(b=>b.onclick=()=>{STG=STG===b.dataset.st?'':b.dataset.st;TAB=STG==='جاهز للتسليم'?'ready':(STG?'work':TAB);render()});if($('stx'))$('stx').onclick=e=>{e.preventDefault();STG='';render()};
+ $('app').innerHTML=`<header><h1>${T.title}</h1><div><button id="rf">تحديث ↻</button><button id="lo">خروج</button></div></header><div class="w"><div class="chips">${TABL().map(k=>`<button data-k="${k}" class="${TAB===k?'on':''}">${k==='ph'?'👩‍🎨 المصوّرات ('+groupPh(D.albums).length+')':GROUPS[k].l+(k==='done'?'':' ('+cnt(k)+')')}</button>`).join('')}</div>${sumBar()}<div id="list"></div></div>`;
+ document.querySelectorAll('.sumb button').forEach(b=>b.onclick=()=>{VPH=null;STG=STG===b.dataset.st?'':b.dataset.st;TAB=STG==='جاهز للتسليم'?'ready':(STG?'work':TAB);render()});if($('stx'))$('stx').onclick=e=>{e.preventDefault();STG='';render()};
  $('rf').onclick=refresh;$('lo').onclick=()=>{try{localStorage.removeItem(LSK)}catch(e){}CODE='';login()};
- document.querySelectorAll('.chips button').forEach(b=>b.onclick=async()=>{TAB=b.dataset.k;const need=TAB==='done';if(need!==SHOWDONE){SHOWDONE=need;await refresh()}else render()});
+ document.querySelectorAll('.chips button').forEach(b=>b.onclick=async()=>{TAB=b.dataset.k;VPH=null;const need=TAB==='done';if(need!==SHOWDONE){SHOWDONE=need;await refresh()}else render()});
+ if(TAB==='ph'){VPH?phPage($('list')):phList($('list'));return}
  const L=D.albums.filter(o=>GROUPS[TAB].st.indexOf(o.stage)>-1&&(!STG||o.stage===STG)),g={},ord=[];
  L.forEach(o=>{if(!g[o.no]){g[o.no]={no:o.no,date:o.date,ph:o.ph,phPhone:o.phPhone,rows:[]};ord.push(o.no)}g[o.no].rows.push(o)});
  $('list').innerHTML=ord.length?ord.map(n=>card(g[n])).join(''):'<div class="empty">لا توجد ألبومات هنا</div>';
@@ -107,6 +111,48 @@ async function act(g,a,rows){
  if(a==='notify'){waTo(g.phPhone,'أهلًا '+g.ph+'، ألبومات طلبك رقم '+g.no+' ('+names(rows)+') جاهزة للاستلام ✅ تقدرين تستلمينها من الاستديو. ONTOP Studio');return setStage(rows,'أُبلغت المصورة')}
  if(a==='told')return setStage(rows,'أُبلغت المصورة');
  if(a==='wa2'){waTo(g.phPhone,'أهلًا '+g.ph+'، تذكير: ألبومات طلبك رقم '+g.no+' ('+names(rows)+') جاهزة للاستلام من الاستديو. ONTOP Studio');return}
+ if(a==='deliver'){if(!confirm('تأكيد تسليم '+rows.length+' ألبوم للمصوّرة؟'))return;return setStage(rows,'تم التسليم')}
+}
+
+const TABL=()=>['new','work','ready','wait','ph','done'];
+const phKey=o=>o.phPhone||o.ph||'—';
+const PORD=['جاهز للتسليم','أُبلغت المصورة','تركيب','طباعة','معالجة الصور','تم الاستلام','في المصنع','معتمد','مؤكد','جديد'];
+const PLBL={'جاهز للتسليم':'جاهزة للفحص — افحصي وأبلغي','أُبلغت المصورة':'بانتظار التسليم للمصوّرة','تركيب':'تركيب','طباعة':'طباعة','معالجة الصور':'معالجة الصور','تم الاستلام':'تم استلام البوكس','في المصنع':'بانتظار البوكس','معتمد':'تحت الطلب','مؤكد':'مؤكد','جديد':'جديدة'};
+function groupPh(L){
+ const g={};L.forEach(o=>{const k=phKey(o);(g[k]=g[k]||{key:k,name:o.ph||'—',phone:o.phPhone||'',items:[]}).items.push(o)});
+ return Object.keys(g).map(k=>g[k])}
+function phStat(g){
+ const it=g.items,late=it.filter(o=>['جاهز للتسليم','تركيب','طباعة','معالجة الصور','تم الاستلام','في المصنع'].indexOf(o.stage)>-1&&inSt(o)>=LATE).length;
+ return {ready:it.filter(o=>o.stage==='جاهز للتسليم').length,wait:it.filter(o=>o.stage==='أُبلغت المصورة').length,nw:it.filter(o=>o.stage==='جديد').length,work:it.filter(o=>GROUPS.work.st.indexOf(o.stage)>-1).length,late:late}}
+function phList(L){
+ const G=groupPh(D.albums).filter(g=>!PQ||g.name.includes(PQ)||g.phone.includes(PQ));
+ G.forEach(g=>g.s=phStat(g));
+ G.sort((a,b)=>b.s.ready-a.s.ready||b.s.late-a.s.late||a.name.localeCompare(b.name,'ar'));
+ L.innerHTML=`<input id="phq" placeholder="بحث باسم المصوّرة أو جوالها" value="${esc(PQ)}" style="width:100%;padding:10px;border:1.5px solid var(--ln);border-radius:12px;margin:2px 0 10px;background:#fff">`+(G.length?G.map(g=>`<div class="prow" data-k="${esc(g.key)}"><div><b>${esc(g.name)}</b><span class="m">${g.items.length} ألبوم</span></div><div class="pc">${g.s.nw?`<i>جديدة ${g.s.nw}</i>`:''}<i>قيد العمل ${g.s.work}</i><i class="${g.s.ready?'rd':''}">جاهزة ${g.s.ready}</i>${g.s.wait?`<i>بانتظار التسليم ${g.s.wait}</i>`:''}${g.s.late?`<i class="lt">⚠ متأخرة ${g.s.late}</i>`:''}</div></div>`).join(''):'<div class="empty">لا توجد مصوّرات</div>');
+ $('phq').oninput=e=>{PQ=e.target.value;const p=e.target.selectionStart;phList(L);const i=$('phq');i.focus();i.setSelectionRange(p,p)};
+ L.querySelectorAll('.prow').forEach(r=>r.onclick=()=>{VPH=r.dataset.k;render()})}
+function phPage(L){
+ const g=groupPh(D.albums).filter(x=>x.key===VPH)[0];
+ if(!g){VPH=null;render();return}
+ let h=`<div class="ph-h"><button id="pb">← رجوع</button><h2>👩‍🎨 ${esc(g.name)}</h2></div>`;
+ if(g.phone)h+=`<div class="acts" style="margin-bottom:6px"><a href="tel:${esc(g.phone)}">📞 اتصال</a><a href="https://wa.me/${phoneIntl(g.phone)}" target="_blank" rel="noopener">💬 واتساب</a></div>`;
+ PORD.forEach(st=>{const A=g.items.filter(o=>o.stage===st);if(!A.length)return;
+  const ac=[];
+  if(st==='جديد')ac.push('<button class="ok" data-pa="confirm" data-needs="1">✅ تم تأكيد الطلب مع المصوّرة (<span data-n></span>)</button>');
+  if(st==='جاهز للتسليم')ac.push('<button class="main" data-pa="notify" data-needs="1">✔ فحصتها — أبلغي المصوّرة (<span data-n></span>)</button>','<button data-pa="told" data-needs="1">تم الإبلاغ بدون رسالة</button>');
+  if(st==='أُبلغت المصورة')ac.push('<button class="ok" data-pa="deliver" data-needs="1">📦 تم التسليم للمصوّرة (<span data-n></span>)</button>','<button data-pa="wa2" data-needs="1">💬 تذكير</button>');
+  h+=`<div class="gh sg"><span>${esc(PLBL[st]||st)} <b>${A.length}</b></span></div><div class="card pgrp">${A.map(r=>`<div class="alb"><label>${ac.length?`<input type="checkbox" data-sel="${r.row}" ${isSel(r)?'checked':''}>`:''}<b>${esc(r.bride)}</b> · ${esc(r.form)} · ${esc(r.size)}<span class="m"> · ${esc(r.no)}</span>${stay(r)}</label></div>`).join('')}${ac.length?`<div class="acts">${ac.join('')}</div>`:''}</div>`});
+ L.innerHTML=h;$('pb').onclick=()=>{VPH=null;render()};
+ L.querySelectorAll('.pgrp').forEach(c=>{
+  const rows=()=>[...c.querySelectorAll('[data-sel]')].filter(x=>x.checked).map(x=>g.items.find(o=>o.row===+x.dataset.sel));
+  c.querySelectorAll('[data-sel]').forEach(x=>x.onchange=()=>{SEL[x.dataset.sel]=x.checked;sync(c)});
+  c.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>actPh(g,b.dataset.pa,rows()));sync(c)})}
+async function actPh(g,a,rows){
+ if(!rows.length)return;
+ if(a==='confirm')return setStage(rows,'مؤكد');
+ if(a==='notify'){waTo(g.phone,'أهلًا '+g.name+'، الألبومات التالية جاهزة للاستلام ✅:\n'+rows.map(r=>'• '+r.bride+' · '+r.size).join('\n')+'\nتقدرين تستلمينها من الاستديو. ONTOP Studio');return setStage(rows,'أُبلغت المصورة')}
+ if(a==='told')return setStage(rows,'أُبلغت المصورة');
+ if(a==='wa2'){waTo(g.phone,'أهلًا '+g.name+'، تذكير: ألبومات ('+names(rows)+') جاهزة للاستلام من الاستديو. ONTOP Studio');return}
  if(a==='deliver'){if(!confirm('تأكيد تسليم '+rows.length+' ألبوم للمصوّرة؟'))return;return setStage(rows,'تم التسليم')}
 }
 
