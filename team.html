@@ -35,6 +35,9 @@ header h1{font-size:17px}header button{background:rgba(255,255,255,.18);color:#f
 .sumb button.z{opacity:.5}.sumb button.z b{background:var(--c)!important}
 .sumb button.on{background:var(--c)!important;color:#fff!important;box-shadow:0 2px 8px rgba(0,0,0,.18)}.sumb button.on b{background:#fff!important;color:var(--c)!important}
 .sumb{grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%;box-sizing:border-box}.sumb button{min-width:0;box-sizing:border-box}
+.chips button{border:2px solid var(--c)!important;background:#fff!important;color:var(--c)!important;font-weight:700;font-size:13px!important;padding:9px 1px!important;border-radius:16px!important}.chips{gap:4px!important}
+.chips button em{background:var(--c)!important;color:#fff!important;font-size:12px;min-width:17px;padding:0 3px!important;margin-inline-start:1px!important;display:inline-block;text-align:center}
+.chips button.on{background:var(--c)!important;color:#fff!important;box-shadow:0 2px 8px rgba(0,0,0,.18)}.chips button.on em{background:#fff!important;color:var(--c)!important}
 </style></head><body>
 <div id="app"></div>
 <script>
@@ -80,7 +83,7 @@ function sumBar(){
 }
 function render(){
  const cnt=k=>D.albums.filter(o=>GROUPS[k].st.indexOf(o.stage)>-1).length;
- $('app').innerHTML=`<header><h1>${T.title}</h1><div><button id="rf">تحديث ↻</button><button id="lo">خروج</button></div></header><div class="w"><div class="chips">${TABL().map(k=>`<button data-k="${k}" class="${TAB===k?'on':''}">${k==='ph'?'المصوّرات <em>'+groupPh(D.albums).length+'</em>':SHORT[k]+' <em>'+cnt(k)+'</em>'}</button>`).join('')}</div><div class="hist"><a href="#" id="hs" class="${TAB==='done'?'on':''}">السابقة (المسلّمة)</a></div>${TAB==='work'?sumBar():''}<div id="list"></div></div>`;
+ $('app').innerHTML=`<header><h1>${T.title}</h1><div><button id="rf">تحديث ↻</button><button id="lo">خروج</button></div></header><div class="w"><div class="chips">${TABL().map(k=>`<button data-k="${k}" style="--c:${TC[k]}" class="${TAB===k?'on':''}">${k==='ph'?'المصوّرات <em>'+groupPh(D.albums).length+'</em>':SHORT[k]+' <em>'+cnt(k)+'</em>'}</button>`).join('')}</div><div class="hist"><a href="#" id="hs" class="${TAB==='done'?'on':''}">السابقة (المسلّمة)</a></div>${TAB==='work'?sumBar():''}<div id="list"></div></div>`;
  document.querySelectorAll('.sumb button').forEach(b=>b.onclick=()=>{STG=STG===b.dataset.st?'':b.dataset.st;render()});if($('stx'))$('stx').onclick=e=>{e.preventDefault();STG='';render()};
  $('hs').onclick=async e=>{e.preventDefault();TAB='done';VPH=null;if(!SHOWDONE){SHOWDONE=true;await refresh()}else render()};
  $('rf').onclick=refresh;$('lo').onclick=()=>{try{localStorage.removeItem(LSK)}catch(e){}CODE='';login()};
@@ -126,6 +129,7 @@ async function act(g,a,rows){
 }
 
 const TABL=()=>['ph','new','work','ready','wait'];
+const TC={ph:'#2f4160',new:'#d89b00',work:'#8a5cb5',ready:'#2e9b4e',wait:'#4f8a2e'};
 const SHORT={new:'جديدة',work:'قيد العمل',ready:'جاهزة',wait:'للتسليم'};
 const phKey=o=>o.phPhone||o.ph||'—';
 const PORD=['جاهز للتسليم','أُبلغت المصورة','تركيب','طباعة','معالجة الصور','تم الاستلام','في المصنع','معتمد','مؤكد','جديد'];
