@@ -13,7 +13,7 @@ header h1{font-size:17px}header button{background:rgba(255,255,255,.18);color:#f
 .card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:12px 14px;margin-top:10px}.card .t{display:flex;justify-content:space-between;gap:8px;font-weight:700;flex-wrap:wrap}.m{font-size:13.5px;color:var(--mut)}
 .alb{border-top:1px dashed var(--ln);margin-top:8px;padding-top:8px;font-size:13.5px}.alb b{color:var(--ac2)}
 .badge{display:inline-block;border-radius:10px;padding:0 10px;font-size:12px;font-weight:700;color:#fff;background:#6f675e}
-.s-جديد{background:#d89b00}.s-مؤكد{background:#8a5cb5}.s-معتمد{background:#0e8a8a}.s-في{background:#b5651d}.s-استلام{background:#1f7a8c}.s-معالجة,.s-طباعة,.s-تركيب{background:#2f6db5}.s-جاهز{background:#2e9b4e}.s-أُبلغت{background:#4f8a2e}.s-تم{background:#6f675e}
+.s-جديد{background:#d89b00}.s-مؤكد{background:#8a5cb5}.s-معتمد{background:#0e8a8a}.s-في{background:#8a7f72}.s-استلام{background:#1f7a8c}.s-معالجة{background:#2f6db5}.s-طباعة{background:#c0568a}.s-تركيب{background:#d17a22}.s-جاهز{background:#2e9b4e}.s-أُبلغت{background:#4f8a2e}.s-تم{background:#6f675e}
 .alb label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.alb input[type=checkbox]{width:18px;height:18px}.bx{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;font-weight:700;background:#efe6d8;color:#6f675e}.bx.ok{background:#dff1e1;color:#2e7d3b}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}.acts button,.acts a{border:1.5px solid var(--ln);background:var(--bg);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:14px;color:var(--tx);text-decoration:none}
 .acts .ok{background:#2e9b4e;color:#fff;border-color:#2e9b4e;font-weight:700}.acts .main{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}.acts button[disabled]{opacity:.45;cursor:not-allowed}
@@ -30,6 +30,11 @@ header h1{font-size:17px}header button{background:rgba(255,255,255,.18);color:#f
 .hist{text-align:left;margin:6px 2px 8px;font-size:13px}.hist a{color:var(--mut);text-decoration:none;border-bottom:1px dashed var(--mut)}.hist a.on{color:var(--ac2);font-weight:700}
 .sumb{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px;overflow:visible!important}.sumb button{justify-content:space-between;padding:7px 9px;white-space:nowrap;font-size:12.5px}.sumb button b{flex:none}
 .stay,.stay.late{color:#8a8176;font-weight:400;font-size:12px}
+.sumb{gap:8px!important}.sumb button{border:2px solid var(--c)!important;background:#fff!important;color:var(--c)!important;border-radius:16px!important;padding:10px 12px!important;font-size:15.5px!important;font-weight:700}
+.sumb button b{background:var(--c)!important;color:#fff!important;min-width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:14px!important;font-size:15px!important}
+.sumb button.z{opacity:.5}.sumb button.z b{background:var(--c)!important}
+.sumb button.on{background:var(--c)!important;color:#fff!important;box-shadow:0 2px 8px rgba(0,0,0,.18)}.sumb button.on b{background:#fff!important;color:var(--c)!important}
+.sumb{grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%;box-sizing:border-box}.sumb button{min-width:0;box-sizing:border-box}
 </style></head><body>
 <div id="app"></div>
 <script>
@@ -61,7 +66,8 @@ async function tryLogin(){
 async function setStage(rows,stage){const r=await api('stage_set',{items:rows.map(x=>x.row+':'+x.no).join(','),stage:stage});if(!r.ok){alert(r.error||T.fail);return false}return refresh()}
 function boot(){let c='';try{c=localStorage.getItem(LSK)||''}catch(e){}if(!c){login();return}CODE=c;load().then(ok=>ok?render():login()).catch(()=>login(T.net))}
 
-const ROLE='cs';let SHOWDONE=false,TAB='new',SEL={},STG='',VPH=null,PQ='';
+const ROLE='cs';let SHOWDONE=false,TAB='ph',SEL={},STG='',VPH=null,PQ='';
+const SC={'في المصنع':'#8a7f72','تم الاستلام':'#1f7a8c','معالجة الصور':'#2f6db5','طباعة':'#c0568a','تركيب':'#d17a22'};
 const SUMST=['في المصنع','تم الاستلام','معالجة الصور','طباعة','تركيب'],SUML={'في المصنع':'بانتظار البوكس'},LATE=3;
 const inSt=o=>{const d=days(o.log&&o.log[o.stage]||o.upd);return d===''?0:d};
 const T={title:'🎧 خدمة العملاء — ONTOP',login:'دخول خدمة العملاء',code:'رمز الدخول',enter:'دخول',checking:'جارٍ التحقق...',bad:'رمز غير صحيح',net:'تعذّر الاتصال، حاول مرة أخرى',fail:'تعذّر تنفيذ العملية'};
@@ -70,7 +76,7 @@ const GROUPS={new:{l:'جديدة',st:['جديد']},work:{l:'قيد العمل',s
 const days=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return'';return Math.floor((Date.now()-new Date(+m[1],+m[2]-1,+m[3]).getTime())/86400000)};
 function sumBar(){
  const n=st=>D.albums.filter(o=>o.stage===st).length;
- return '<div class="sumb">'+SUMST.map(st=>{const c=n(st);return `<button data-st="${st}" class="${STG===st?'on':''}${c?'':' z'}">${SUML[st]||st}<b>${c}</b></button>`}).join('')+'</div>'+(STG?`<div class="m" style="margin:2px 0 6px">يعرض: <b>${SUML[STG]||STG}</b> · <a href="#" id="stx">عرض الكل</a></div>`:'')
+ return '<div class="sumb">'+SUMST.map(st=>{const c=n(st);return `<button data-st="${st}" style="--c:${SC[st]}" class="${STG===st?'on':''}${c?'':' z'}">${SUML[st]||st}<b>${c}</b></button>`}).join('')+'</div>'+(STG?`<div class="m" style="margin:2px 0 6px">يعرض: <b>${SUML[STG]||STG}</b> · <a href="#" id="stx">عرض الكل</a></div>`:'')
 }
 function render(){
  const cnt=k=>D.albums.filter(o=>GROUPS[k].st.indexOf(o.stage)>-1).length;
@@ -119,7 +125,7 @@ async function act(g,a,rows){
  if(a==='deliver'){if(!confirm('تأكيد تسليم '+rows.length+' ألبوم للمصوّرة؟'))return;return setStage(rows,'تم التسليم')}
 }
 
-const TABL=()=>['new','work','ready','wait','ph'];
+const TABL=()=>['ph','new','work','ready','wait'];
 const SHORT={new:'جديدة',work:'قيد العمل',ready:'جاهزة',wait:'للتسليم'};
 const phKey=o=>o.phPhone||o.ph||'—';
 const PORD=['جاهز للتسليم','أُبلغت المصورة','تركيب','طباعة','معالجة الصور','تم الاستلام','في المصنع','معتمد','مؤكد','جديد'];
