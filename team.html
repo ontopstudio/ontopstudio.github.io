@@ -26,6 +26,10 @@ header h1{font-size:17px}header button{background:rgba(255,255,255,.18);color:#f
 .prow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--ln);border-radius:16px;padding:12px 14px;margin-bottom:8px;cursor:pointer;flex-wrap:wrap}.prow b{display:block;font-size:17px}.pc{display:flex;gap:5px;flex-wrap:wrap}.pc i{font-style:normal;font-size:12px;background:#f3eee6;border-radius:10px;padding:3px 9px;color:#6f675e}.pc i.rd{background:#2e9b4e;color:#fff}.pc i.lt{background:#fbe9d0;color:#c26a00;font-weight:700}
 .ph-h{display:flex;align-items:center;gap:10px;margin:4px 0 10px}.ph-h h2{font-size:19px;color:var(--ac2)}.ph-h button{border:1.5px solid var(--ln);background:#fff;border-radius:12px;padding:7px 12px;cursor:pointer;font-weight:700}
 .gh{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px;padding:8px 12px;background:#f3eee6;border-radius:12px;font-weight:700;color:#6f675e;font-size:14px}.gh b{background:var(--ac2);color:#fff;border-radius:9px;padding:0 8px;font-size:13px;margin-inline-start:4px}
+.chips{display:flex;gap:6px;flex-wrap:nowrap;overflow:hidden}.chips button{flex:1 1 auto;min-width:0;padding:9px 3px;font-size:12.5px;white-space:nowrap;text-align:center}.chips button em{font-style:normal;background:rgba(0,0,0,.09);border-radius:9px;padding:0 6px;font-size:12px;margin-inline-start:2px}.chips button.on em{background:rgba(255,255,255,.25)}
+.hist{text-align:left;margin:6px 2px 8px;font-size:13px}.hist a{color:var(--mut);text-decoration:none;border-bottom:1px dashed var(--mut)}.hist a.on{color:var(--ac2);font-weight:700}
+.sumb{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px;overflow:visible!important}.sumb button{justify-content:space-between;padding:7px 9px;white-space:nowrap;font-size:12.5px}.sumb button b{flex:none}
+.stay,.stay.late{color:#8a8176;font-weight:400;font-size:12px}
 </style></head><body>
 <div id="app"></div>
 <script>
@@ -58,22 +62,23 @@ async function setStage(rows,stage){const r=await api('stage_set',{items:rows.ma
 function boot(){let c='';try{c=localStorage.getItem(LSK)||''}catch(e){}if(!c){login();return}CODE=c;load().then(ok=>ok?render():login()).catch(()=>login(T.net))}
 
 const ROLE='cs';let SHOWDONE=false,TAB='new',SEL={},STG='',VPH=null,PQ='';
-const SUMST=['في المصنع','تم الاستلام','معالجة الصور','طباعة','تركيب','جاهز للتسليم'],SUML={'في المصنع':'بانتظار البوكس'},LATE=3;
+const SUMST=['في المصنع','تم الاستلام','معالجة الصور','طباعة','تركيب'],SUML={'في المصنع':'بانتظار البوكس'},LATE=3;
 const inSt=o=>{const d=days(o.log&&o.log[o.stage]||o.upd);return d===''?0:d};
 const T={title:'🎧 خدمة العملاء — ONTOP',login:'دخول خدمة العملاء',code:'رمز الدخول',enter:'دخول',checking:'جارٍ التحقق...',bad:'رمز غير صحيح',net:'تعذّر الاتصال، حاول مرة أخرى',fail:'تعذّر تنفيذ العملية'};
 const LBL=s=>s==='معتمد'?'تحت الطلب':s;
 const GROUPS={new:{l:'جديدة',st:['جديد']},work:{l:'قيد العمل',st:['مؤكد','معتمد','في المصنع','تم الاستلام','معالجة الصور','طباعة','تركيب']},ready:{l:'جاهزة — افحصي وأبلغي',st:['جاهز للتسليم']},wait:{l:'بانتظار التسليم',st:['أُبلغت المصورة']},done:{l:'المسلّمة',st:['تم التسليم']}};
 const days=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return'';return Math.floor((Date.now()-new Date(+m[1],+m[2]-1,+m[3]).getTime())/86400000)};
 function sumBar(){
- const n=st=>D.albums.filter(o=>o.stage===st).length,late=st=>D.albums.filter(o=>o.stage===st&&inSt(o)>=LATE).length;
- return '<div class="sumb">'+SUMST.map(st=>{const c=n(st),l=late(st);return `<button data-st="${st}" class="${STG===st?'on':''}${c?'':' z'}">${SUML[st]||st}<b>${c}</b>${l?'<i title="متأخرة">⚠'+l+'</i>':''}</button>`}).join('')+'</div>'+(STG?`<div class="m" style="margin:2px 0 6px">يعرض: <b>${SUML[STG]||STG}</b> <a href="#" id="stx">إلغاء التصفية</a></div>`:'')
+ const n=st=>D.albums.filter(o=>o.stage===st).length;
+ return '<div class="sumb">'+SUMST.map(st=>{const c=n(st);return `<button data-st="${st}" class="${STG===st?'on':''}${c?'':' z'}">${SUML[st]||st}<b>${c}</b></button>`}).join('')+'</div>'+(STG?`<div class="m" style="margin:2px 0 6px">يعرض: <b>${SUML[STG]||STG}</b> · <a href="#" id="stx">عرض الكل</a></div>`:'')
 }
 function render(){
  const cnt=k=>D.albums.filter(o=>GROUPS[k].st.indexOf(o.stage)>-1).length;
- $('app').innerHTML=`<header><h1>${T.title}</h1><div><button id="rf">تحديث ↻</button><button id="lo">خروج</button></div></header><div class="w"><div class="chips">${TABL().map(k=>`<button data-k="${k}" class="${TAB===k?'on':''}">${k==='ph'?'👩‍🎨 المصوّرات ('+groupPh(D.albums).length+')':GROUPS[k].l+(k==='done'?'':' ('+cnt(k)+')')}</button>`).join('')}</div>${sumBar()}<div id="list"></div></div>`;
- document.querySelectorAll('.sumb button').forEach(b=>b.onclick=()=>{VPH=null;STG=STG===b.dataset.st?'':b.dataset.st;TAB=STG==='جاهز للتسليم'?'ready':(STG?'work':TAB);render()});if($('stx'))$('stx').onclick=e=>{e.preventDefault();STG='';render()};
+ $('app').innerHTML=`<header><h1>${T.title}</h1><div><button id="rf">تحديث ↻</button><button id="lo">خروج</button></div></header><div class="w"><div class="chips">${TABL().map(k=>`<button data-k="${k}" class="${TAB===k?'on':''}">${k==='ph'?'المصوّرات <em>'+groupPh(D.albums).length+'</em>':SHORT[k]+' <em>'+cnt(k)+'</em>'}</button>`).join('')}</div><div class="hist"><a href="#" id="hs" class="${TAB==='done'?'on':''}">السابقة (المسلّمة)</a></div>${TAB==='work'?sumBar():''}<div id="list"></div></div>`;
+ document.querySelectorAll('.sumb button').forEach(b=>b.onclick=()=>{STG=STG===b.dataset.st?'':b.dataset.st;render()});if($('stx'))$('stx').onclick=e=>{e.preventDefault();STG='';render()};
+ $('hs').onclick=async e=>{e.preventDefault();TAB='done';VPH=null;if(!SHOWDONE){SHOWDONE=true;await refresh()}else render()};
  $('rf').onclick=refresh;$('lo').onclick=()=>{try{localStorage.removeItem(LSK)}catch(e){}CODE='';login()};
- document.querySelectorAll('.chips button').forEach(b=>b.onclick=async()=>{TAB=b.dataset.k;VPH=null;const need=TAB==='done';if(need!==SHOWDONE){SHOWDONE=need;await refresh()}else render()});
+ document.querySelectorAll('.chips button').forEach(b=>b.onclick=async()=>{TAB=b.dataset.k;VPH=null;STG='';const need=false;if(need!==SHOWDONE){SHOWDONE=need;await refresh()}else render()});
  if(TAB==='ph'){VPH?phPage($('list')):phList($('list'));return}
  const L=D.albums.filter(o=>GROUPS[TAB].st.indexOf(o.stage)>-1&&(!STG||o.stage===STG)),g={},ord=[];
  L.forEach(o=>{if(!g[o.no]){g[o.no]={no:o.no,date:o.date,ph:o.ph,phPhone:o.phPhone,rows:[]};ord.push(o.no)}g[o.no].rows.push(o)});
@@ -88,7 +93,7 @@ function sync(c){const n=c.querySelectorAll('[data-sel]:checked').length;c.query
 function stay(r){
  if(['أُبلغت المصورة','تم التسليم','جديد'].indexOf(r.stage)>-1)return '';
  const d=inSt(r),late=d>=LATE;
- return ` <span class="stay${late?' late':''}">${d>0?'منذ '+(d===1?'يوم':d===2?'يومين':d<=10?d+' أيام':d+' يوم'):'اليوم'}${late?' ⚠ متأخر':''}</span>`
+ return ` <span class="stay">${d>0?'منذ '+(d===1?'يوم':d===2?'يومين':d<=10?d+' أيام':d+' يوم'):'اليوم'}</span>`
 }
 function card(g){
  const a=days(g.date),acts=[],multi=g.rows.length>1,st=g.rows[0].stage;
@@ -114,7 +119,8 @@ async function act(g,a,rows){
  if(a==='deliver'){if(!confirm('تأكيد تسليم '+rows.length+' ألبوم للمصوّرة؟'))return;return setStage(rows,'تم التسليم')}
 }
 
-const TABL=()=>['new','work','ready','wait','ph','done'];
+const TABL=()=>['new','work','ready','wait','ph'];
+const SHORT={new:'جديدة',work:'قيد العمل',ready:'جاهزة',wait:'للتسليم'};
 const phKey=o=>o.phPhone||o.ph||'—';
 const PORD=['جاهز للتسليم','أُبلغت المصورة','تركيب','طباعة','معالجة الصور','تم الاستلام','في المصنع','معتمد','مؤكد','جديد'];
 const PLBL={'جاهز للتسليم':'جاهزة للفحص — افحصي وأبلغي','أُبلغت المصورة':'بانتظار التسليم للمصوّرة','تركيب':'تركيب','طباعة':'طباعة','معالجة الصور':'معالجة الصور','تم الاستلام':'تم استلام البوكس','في المصنع':'بانتظار البوكس','معتمد':'تحت الطلب','مؤكد':'مؤكد','جديد':'جديدة'};
@@ -127,8 +133,8 @@ function phStat(g){
 function phList(L){
  const G=groupPh(D.albums).filter(g=>!PQ||g.name.includes(PQ)||g.phone.includes(PQ));
  G.forEach(g=>g.s=phStat(g));
- G.sort((a,b)=>b.s.ready-a.s.ready||b.s.late-a.s.late||a.name.localeCompare(b.name,'ar'));
- L.innerHTML=`<input id="phq" placeholder="بحث باسم المصوّرة أو جوالها" value="${esc(PQ)}" style="width:100%;padding:10px;border:1.5px solid var(--ln);border-radius:12px;margin:2px 0 10px;background:#fff">`+(G.length?G.map(g=>`<div class="prow" data-k="${esc(g.key)}"><div><b>${esc(g.name)}</b><span class="m">${g.items.length} ألبوم</span></div><div class="pc">${g.s.nw?`<i>جديدة ${g.s.nw}</i>`:''}<i>قيد العمل ${g.s.work}</i><i class="${g.s.ready?'rd':''}">جاهزة ${g.s.ready}</i>${g.s.wait?`<i>بانتظار التسليم ${g.s.wait}</i>`:''}${g.s.late?`<i class="lt">⚠ متأخرة ${g.s.late}</i>`:''}</div></div>`).join(''):'<div class="empty">لا توجد مصوّرات</div>');
+ G.sort((a,b)=>b.s.ready-a.s.ready||a.name.localeCompare(b.name,'ar'));
+ L.innerHTML=`<input id="phq" placeholder="بحث باسم المصوّرة أو جوالها" value="${esc(PQ)}" style="width:100%;padding:10px;border:1.5px solid var(--ln);border-radius:12px;margin:2px 0 10px;background:#fff">`+(G.length?G.map(g=>`<div class="prow" data-k="${esc(g.key)}"><div><b>${esc(g.name)}</b><span class="m">${g.items.length} ألبوم</span></div><div class="pc">${g.s.nw?`<i>جديدة ${g.s.nw}</i>`:''}<i>قيد العمل ${g.s.work}</i><i class="${g.s.ready?'rd':''}">جاهزة ${g.s.ready}</i>${g.s.wait?`<i>بانتظار التسليم ${g.s.wait}</i>`:''}</div></div>`).join(''):'<div class="empty">لا توجد مصوّرات</div>');
  $('phq').oninput=e=>{PQ=e.target.value;const p=e.target.selectionStart;phList(L);const i=$('phq');i.focus();i.setSelectionRange(p,p)};
  L.querySelectorAll('.prow').forEach(r=>r.onclick=()=>{VPH=r.dataset.k;render()})}
 function phPage(L){
