@@ -272,8 +272,24 @@ const SITE_URL='https://ontopstudio.github.io/';
 /* رابط جدول قوقل (Apps Script) ورمزه — اتركهما فارغين إن لم تفعّل الربط */
 const SHEET_URL=(typeof SHEET_URL_EXT!=='undefined')?SHEET_URL_EXT:'';
 const SHEET_KEY=(typeof SHEET_KEY_EXT!=='undefined')?SHEET_KEY_EXT:'';
+
+/* ---- إحصاءات الزوار (خفيفة، مجهولة، في الخلفية) ---- */
+const TQ=[];let TT=0,TLC=null,TWO=0;
+const TOFF=!SHEET_URL||(navigator.webdriver&&location.search.indexOf('trk=1')<0);
+const TVID=(()=>{let v='';try{v=localStorage.getItem('ovid')||''}catch(e){}if(!/^[a-z0-9]{6,20}$/.test(v)){v=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-5);try{localStorage.setItem('ovid',v)}catch(e){}}return v})();
+const TSRC=(()=>{let s='';try{s=sessionStorage.getItem('osrc')||''}catch(e){}if(s)return s;const q=new URLSearchParams(location.search),m={tiktok:'تيك توك',instagram:'انستقرام',snapchat:'سناب',twitter:'X','t.co':'X','x.com':'X',google:'قوقل',whatsapp:'واتساب','wa.me':'واتساب',facebook:'فيسبوك',youtube:'يوتيوب'};let r=(q.get('s')||q.get('utm_source')||q.get('ref')||'').toLowerCase();if(!r){try{r=document.referrer?new URL(document.referrer).hostname.replace(/^www\./,'').toLowerCase():''}catch(e){}if(r&&location.hostname&&r===location.hostname)r=''}
+ let o='مباشر';if(r){o=r.slice(0,25);for(const k in m)if(r.indexOf(k)>-1){o=m[k];break}}try{sessionStorage.setItem('osrc',o)}catch(e){}return o})();
+function tFlush(){clearTimeout(TT);TT=0;if(!TQ.length)return;const evs=TQ.splice(0,12);try{fetch(SHEET_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'ev',vid:TVID,src:TSRC,evs:evs})}).catch(function(){})}catch(e){}if(TQ.length)TT=setTimeout(tFlush,1500)}
+function T(ev,d){if(TOFF)return;TQ.push([ev,String(d||'').slice(0,60)]);if(!TT)TT=setTimeout(tFlush,3000)}
+window.addEventListener('pagehide',tFlush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')tFlush()});
+const TCTX={albums:'الألبومات',mats:'الخامات',prices:'الأسعار',works:'أعمال حنان','pkgs-top':'باقات التصوير',studio:'خدمات الاستديو',reviews:'الآراء',print:'الطباعة',contact:'تواصل',bkm:'حجز حنان'};
+function tCtx(el){for(let n=el;n&&n.nodeType===1;n=n.parentNode)if(n.id&&TCTX[n.id])return TCTX[n.id];return 'أخرى'}
+document.addEventListener('click',e=>{TLC=e.target;const a=e.target.closest&&e.target.closest('a[href*="wa.me"]');if(a)T('wa',tCtx(a));const im=e.target.closest&&e.target.closest('.col img');if(im){const h=im.closest('.col').querySelector('h3'),ht=h?h.textContent.trim():'',k=ht+(im.alt&&im.alt!==ht?' — '+im.alt:'');if(k&&!(window.__ts=window.__ts||{})[k]){window.__ts[k]=1;T('alb',k)}}},true);
+const tOpen=window.open;window.open=function(u){try{if(typeof u==='string'&&u.indexOf('wa.me')>-1)T('wa',TWO?'طلب ألبوم':tCtx(TLC));TWO=0}catch(e){}return tOpen.apply(window,arguments)};
+try{if(!sessionStorage.getItem('ovs')){sessionStorage.setItem('ovs','1');T('v','')}}catch(e){T('v','')}
+if('IntersectionObserver' in window){const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){so.unobserve(e.target);T('sec',e.target.id)}}),{threshold:.3});Object.keys(TCTX).forEach(i=>{const el=document.getElementById(i);if(el&&i!=='bkm')so.observe(el)})}
 function pushSheet(no,ph){
- if(!SHEET_URL)return;
+ if(!SHEET_URL)return;T('ord',CART.length+' ألبوم');
  const d=new Date().toLocaleString('en-GB');
  const rows=CART.map(it=>[no,d,CUS.n,ph,it.br,fnm(it),it.s+' ('+it.sd+')',it.m,it.c,it.nm,it.names,it.x.join('، '),it.note,it.p,'جديد']);
  try{fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:SHEET_KEY,rows:rows,des:CART.map(it=>it.des||null),nimg:CART.map(it=>it.nimg||null)})}).catch(function(){})}catch(e){}
@@ -294,7 +310,7 @@ function buildMsg(ph){
 }
 function send(){
  const ph=chk();if(!ph)return;
- const r=buildMsg(ph);pushSheet(r.no,ph);
+ const r=buildMsg(ph);pushSheet(r.no,ph);TWO=1;
  window.open('https://wa.me/'+SITE.whatsapp+'?text='+encodeURIComponent(r.m),'_blank');
  afterSent(r.no,CART.some(i=>i.cu)?'الطلب فيه شكل خاص: أرسلي صورة الشكل في نفس محادثة الواتساب.':'');
 }
@@ -622,7 +638,7 @@ async function bkSubmit(){
  try{
   const r=await jp({action:'book',d:JSON.stringify({pkg:pk.name,date:BKS.date,time:BKS.time,extra:BKS.extra,name:f.n,phone:f.p,place:f.l,map:f.m,agree:true,note:(bkCalc(pk).tz?'🎬 العرض التشويقي (+'+mny(TEASER)+' ريال) — ':'')+f.t})});
   BKS.busy=false;
-  if(r&&r.ok){bkDone(r.id,false)}
+  if(r&&r.ok){T('bk','');bkDone(r.id,false)}
   else{$('bk-go').textContent='إرسال طلب الحجز';err((r&&r.error)||'تعذّر إرسال الطلب');try{BKS.cfg=await jp({action:'config'});bkC()}catch(e){}}
  }catch(e){BKS.busy=false;bkDone('',true)}
 }
@@ -678,8 +694,8 @@ function showHow(t,v,i,alt){$('hwm').innerHTML='<div class="sh"><h3>'+t+'</h3><b
 $('hw-open').onclick=()=>showHow('كيف أحجز مع حنان؟','order-brides.mp4','order-brides-steps.jpg','طريقة حجز العرائس');
 $('hwm').onclick=e=>{if(e.target.id==='hw-x'){const v=$('hwm').querySelector('video');if(v)v.pause();$('hwm').style.display='none';lock(0)}};
 
-const REV=["جمال التصوير والشكل المميز بكل تفاصيله يجنن، والألبوم حتى التغليف أنيق. تصوير نظيف ومرتب، وإبداع خيال صور كل وحدة أحلى من الثانية، فعلًا محظوظة باختياري.", "التصوير دقيق وواضح، وحرفيًا محظوظة فيك. ما ندمت على اختياري، والألبوم والصور ما راح أندم عليها بحياتي.", "اهلا قلبي\nوالله الألبوم وششششششش اقول وش اخلي\nاتكلم عن أخلاق المصوره حنان \" ولا اتكلم عن جمالل التصوير \" ولا اتكلم عن دقة التصوير \" ولا اتكلم عن جودة التصوير والصور 😢❤️❤️❤️❤️❤️❤️ . \" اتكلم عن ايشششش بظبط. كل شي تبارك الله يجننن وحللو وراضيه اتم الرضاء عن الصور وعن الألبوم \" فعلاً ياحظي اني اخترت مصورتي تكون حنان 😢❤️❤️❤️❤️❤️❤️ \"❤️❤️", "حناننن يا افضل مصوره بجيزان كلها والله اتكلم عن ايش ولا ايش دقه الطباعه ولا جودة الصور ولا جمال الصووووور وابداعك بتنسيق الالبومات مهتمه بأدق التفاصيلللل الالبوم كلمه ابداع وفن فيه قليله والله ابيبيبداً ما ندمت على اني اخترتك الصراحه ندمت اني ما اخدتك لملكتي وقتها مرررره مره شكراً يارهيييبه 😍😍😍😍\nمبسوطه مره في الالبوم كل شويه ارجع اتأمله 😢", "يجنن يجنن يجنن 😭😭😭😭😭\nما قدرت اتخطى\nدقة وجمال ووضوح في الصور بشكل\nالحمدلله وانا اخترتك 🥹🤎🤎🤎🤎🤎🤎🤎\nراضيه وسعيده 🥹🤎🤎🤎🤎", "تسلمين حنان على احلى البوم وانا والله اني حظيت بألطف مصوره خلوقه ومحترمه وفي التصوير كنتي تساعديني بالتفاصيل ✨🥹 خففتي عني حتى مو بس صورتيني 🤍🤍 حقيقي شكراً من قلللبي\nالصور نظيييفه وتجنن ✨✨✨✨ الألبوم يهبل من اول صوره إلى آخر صوره 🌸"];
-$('rv').innerHTML=REV.map(t=>`<div class="rc"><div class="st">★★★★★</div><p>${t}</p><span>— عروس من عميلات حنان</span></div>`).join('');
+const REV=[{"t":"كل صورة منك تحكي جمال اللحظة وتخلدها لي أولادي في المستقبل بطريقة أجمل مما تخيلت شكرًا من القلب على تعبك واهتمامك وحرصك على أدق التفاصيل، وشكرًا لأنك ما تعطيني مجرد صور، تعطيني ذكريات أرجع لها وأبتسم كل مرة أشوفها ممتنة لك ولذوقك ولمستك الحلوة، الله يسعد قلبك مثل ما أسعدتيني بإبداعك. اللي يستحق الشكر أكثر من الصور هو أسلوبك الراقي معي، وذوقك، وصبرك وتحملك لي من يوم زواجي إلى اليوم. شكرًا على سعة صدرك، وعلى روحك الحلوة، وعلى كل مرة احتويتِ فيها ملاحظاتي وطلباتي بكل حب وابتسامة. مو كل مصورة تترك أثرًا جميلًا بصورها، لكن أنتِ تركتِ أثرًا بأسلوبك وتعاملك قبل عدستك. ممتنة لك من قلبي، والله إنك كسبتِ محبتي قبل إعجابي بشغلك. الله يسعدك ويبارك لك في موهبتك يا مبدعة","n":"جنى"}, "جمال التصوير والشكل المميز بكل تفاصيله يجنن، والألبوم حتى التغليف أنيق. تصوير نظيف ومرتب، وإبداع خيال صور كل وحدة أحلى من الثانية، فعلًا محظوظة باختياري.", "التصوير دقيق وواضح، وحرفيًا محظوظة فيك. ما ندمت على اختياري، والألبوم والصور ما راح أندم عليها بحياتي.", "اهلا قلبي\nوالله الألبوم وششششششش اقول وش اخلي\nاتكلم عن أخلاق المصوره حنان \" ولا اتكلم عن جمالل التصوير \" ولا اتكلم عن دقة التصوير \" ولا اتكلم عن جودة التصوير والصور 😢❤️❤️❤️❤️❤️❤️ . \" اتكلم عن ايشششش بظبط. كل شي تبارك الله يجننن وحللو وراضيه اتم الرضاء عن الصور وعن الألبوم \" فعلاً ياحظي اني اخترت مصورتي تكون حنان 😢❤️❤️❤️❤️❤️❤️ \"❤️❤️", "حناننن يا افضل مصوره بجيزان كلها والله اتكلم عن ايش ولا ايش دقه الطباعه ولا جودة الصور ولا جمال الصووووور وابداعك بتنسيق الالبومات مهتمه بأدق التفاصيلللل الالبوم كلمه ابداع وفن فيه قليله والله ابيبيبداً ما ندمت على اني اخترتك الصراحه ندمت اني ما اخدتك لملكتي وقتها مرررره مره شكراً يارهيييبه 😍😍😍😍\nمبسوطه مره في الالبوم كل شويه ارجع اتأمله 😢", "يجنن يجنن يجنن 😭😭😭😭😭\nما قدرت اتخطى\nدقة وجمال ووضوح في الصور بشكل\nالحمدلله وانا اخترتك 🥹🤎🤎🤎🤎🤎🤎🤎\nراضيه وسعيده 🥹🤎🤎🤎🤎", "تسلمين حنان على احلى البوم وانا والله اني حظيت بألطف مصوره خلوقه ومحترمه وفي التصوير كنتي تساعديني بالتفاصيل ✨🥹 خففتي عني حتى مو بس صورتيني 🤍🤍 حقيقي شكراً من قلللبي\nالصور نظيييفه وتجنن ✨✨✨✨ الألبوم يهبل من اول صوره إلى آخر صوره 🌸"];
+$('rv').innerHTML=REV.map(t=>{const o=typeof t==='string'?{t:t}:t;return `<div class="rc"><div class="st">★★★★★</div><p>${esc_(o.t)}</p><span>— ${o.n?esc_(o.n)+'، ':''}عروس من عميلات حنان</span></div>`}).join('');
 if(!REV.length)$('reviews').style.display='none';
 const OFF=SITE.offers||[];$('offers').innerHTML=OFF.length?'<div class="ofs">'+OFF.map(o=>`<div class="of"><b>${o.t}</b><span>${o.d}</span>${o.e?`<small>${o.e}</small>`:''}</div>`).join('')+'</div>':'';
 
