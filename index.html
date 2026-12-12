@@ -346,7 +346,7 @@ async function pushSheet(no,ph){
  const d=new Date().toLocaleString('en-GB');
  const rows=CART.map(it=>[no,d,CUS.n,ph,it.br,fnm(it),it.s+' ('+it.sd+')',it.m,it.col,it.nm,it.names,it.x.join('، '),it.note,it.p,'جديد']);
  let simg=[];try{simg=await Promise.all(CART.map(it=>it.cu?shrinkImg(it.fi,200000):null))}catch(e){simg=CART.map(()=>null)}
- try{fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:SHEET_KEY,rows:rows,des:CART.map(it=>it.des||null),nimg:CART.map(it=>it.nimg||null),simg:simg})}).catch(function(){})}catch(e){}
+ try{fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:SHEET_KEY,rows:rows,des:CART.map(it=>it.des||null),nimg:CART.map(it=>it.nimg||null),simg:simg,spic:CART.map(it=>(!it.cu&&it.fj!=null)?'@'+IMG[SITE.collections[it.fx].i[it.fj]]:null)})}).catch(function(){})}catch(e){}
 }
 function chk(){
  $('c-err').style.color='';CUS.n=$('c-n').value.trim();CUS.p=$('c-p').value.trim();const ph=dig(CUS.p);try{localStorage.setItem('php',CUS.p);localStorage.setItem('phn',CUS.n)}catch(e){}

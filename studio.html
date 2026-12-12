@@ -118,19 +118,25 @@ function rowSizeLbl(r){let l=sizeLabel(r.size);if(isUSB(r)&&l==='A5')l='A5 + USB
 function rowSizeTxt(r){const l=sizeLabel(r.size);let t=FSZD[l]||r.size||'—';if(isUSB(r)&&!/USB/i.test(t))t+=' + USB';return t}
 function rowFormIdx(r){for(let i=0;i<FORMS.length;i++)if(String(r.form||'').indexOf(FORMS[i])===0)return i;return -1}
 const noShape=r=>!r.simg&&rowFormIdx(r)===-1;
+const CPICS=[["pics/p36.jpg", "pics/p0.jpg", "pics/p1.jpg", "pics/p2.jpg", "pics/p3.jpg", "pics/p4.jpg", "pics/p49.jpg"], ["pics/p41.jpg", "pics/p44.jpg", "pics/p5.jpg", "pics/p6.jpg", "pics/p7.jpg", "pics/p8.jpg", "pics/p9.jpg", "pics/p10.jpg", "pics/p47.jpg", "pics/p52.jpg"], ["pics/p38.jpg", "pics/p39.jpg", "pics/p40.jpg", "pics/p42.jpg", "pics/p43.jpg", "pics/p11.jpg", "pics/p12.jpg", "pics/p13.jpg", "pics/p14.jpg", "pics/p46.jpg", "pics/p51.jpg"], ["pics/p32.jpg", "pics/p34.jpg", "pics/p37.jpg", "pics/p15.jpg", "pics/p16.jpg", "pics/p17.jpg", "pics/p18.jpg"], ["pics/p19.jpg", "pics/p20.jpg", "pics/p21.jpg"], ["pics/p22.jpg", "pics/p23.jpg", "pics/p24.jpg", "pics/p53.jpg"], ["pics/p33.jpg", "pics/p25.jpg", "pics/p26.jpg", "pics/p27.jpg", "pics/p28.jpg", "pics/p45.jpg", "pics/p48.jpg", "pics/p54.jpg"], ["pics/p35.jpg", "pics/p29.jpg", "pics/p30.jpg", "pics/p31.jpg", "pics/p50.jpg"]];
+const isPic=k=>!!k&&k[0]==='@',picU=k=>String(k).slice(1);
 const SHC={};
-function prevShapes(){const seen={},out=[];O.orders.slice().reverse().forEach(o=>{if(o.simg&&!seen[o.simg]){seen[o.simg]=1;out.push({k:o.simg,l:o.ph||o.bride||''})}});return out.slice(0,12)}
+function prevShapes(){const seen={},out=[];O.orders.slice().reverse().forEach(o=>{if(o.simg&&!isPic(o.simg)&&!seen[o.simg]){seen[o.simg]=1;out.push({k:o.simg,l:o.ph||o.bride||''})}});return out.slice(0,12)}
 function psFill(box,sel,onPick){
  const list=prevShapes();if(!box)return;if(!list.length){box.innerHTML='';return}
  const draw=()=>{if(!document.body.contains(box))return;box.innerHTML='<div class="h2" style="margin:12px 0 4px">أشكال مرفوعة سابقًا</div><div class="fgrid">'+list.map(x=>SHC[x.k]?`<div class="ft ${sel===x.k?'on':''}" data-ps="${esc(x.k)}"><img src="${SHC[x.k]}"><span>${esc(x.l)}</span></div>`:`<div class="ft"><div style="aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;color:var(--mut,#999)">…</div><span>${esc(x.l)}</span></div>`).join('')+'</div>';box.querySelectorAll('[data-ps]').forEach(t=>t.onclick=()=>onPick(t.dataset.ps,SHC[t.dataset.ps]))};
  draw();const miss=list.filter(x=>!SHC[x.k]).map(x=>x.k);
  (async()=>{for(let i=0;i<miss.length;i+=3){try{const r=await api('img_get',{keys:miss.slice(i,i+3).join(',')});if(r.ok)Object.assign(SHC,r.imgs)}catch(e){}draw()}})()}
 function shapeFix(row,done){
- sheetOpen(`<h3 style="color:var(--ac2)">🖼 شكل ألبوم «${esc(row.bride)}»</h3><div class="m">اختر شكلاً من القائمة، أو ارفع الصورة التي أرسلتها المصوّرة.</div><div class="fgrid" style="margin-top:8px">${FA.forms.map((u,k)=>`<div class="ft" data-sf="${k}"><img src="${u}"><span>${esc(FORMS[k]||'')}</span></div>`).join('')}</div><div id="sf-ps"></div><div class="acts"><button class="btn g" id="sf-up">📷 رفع صورة الشكل</button><input type="file" id="sf-f" accept="image/*" hidden><button id="sf-x">إلغاء</button></div><div class="m" id="sf-e" style="color:var(--ac)"></div>`);
+ sheetOpen(`<h3 style="color:var(--ac2)">🖼 شكل ألبوم «${esc(row.bride)}»</h3><div class="m">اختر شكلاً من القائمة، أو ارفع الصورة التي أرسلتها المصوّرة.</div><div class="fgrid" style="margin-top:8px">${FA.forms.map((u,k)=>`<div class="ft" data-sf="${k}"><img src="${u}"><span>${esc(FORMS[k]||'')}</span></div>`).join('')}</div><div id="sf-pc"></div><div id="sf-ps"></div><div class="acts"><button class="btn g" id="sf-up">📷 رفع صورة الشكل</button><input type="file" id="sf-f" accept="image/*" hidden><button id="sf-x">إلغاء</button></div><div class="m" id="sf-e" style="color:var(--ac)"></div>`);
  const fin=async()=>{sheetClose();await refresh();if(done)done()},err=m=>{$('sf-e').textContent=m};
  $('sf-x').onclick=sheetClose;
  psFill($('sf-ps'),'',async key=>{err('جارٍ الحفظ...');const ok=await api('order_update',{items:rItems([row]),patch:JSON.stringify({simg:key,form:'شكل من الاستديو'})});if(!ok.ok)return err(ok.error||'تعذّر الحفظ');fin()});
- document.querySelectorAll('#sh [data-sf]').forEach(x=>x.onclick=async()=>{err('جارٍ الحفظ...');const ok=await api('order_update',{items:rItems([row]),patch:JSON.stringify({form:FORMS[+x.dataset.sf],simg:''})});if(!ok.ok)return err(ok.error||'تعذّر الحفظ');fin()});
+ const save=async patch=>{err('جارٍ الحفظ...');const ok=await api('order_update',{items:rItems([row]),patch:JSON.stringify(patch)});if(!ok.ok)return err(ok.error||'تعذّر الحفظ');fin()};
+ document.querySelectorAll('#sh [data-sf]').forEach(x=>x.onclick=()=>{const k=+x.dataset.sf,list=CPICS[k]||[];
+  $('sf-pc').innerHTML=`<div class="h2" style="margin:12px 0 4px">اختر صورة من «${esc(FORMS[k])}»</div><div class="fgrid">${list.map((u,j)=>`<div class="ft" data-sj="${j}"><img src="${u}"><span>${j===0?'الافتراضية':'صورة '+(j+1)}</span></div>`).join('')}</div>`;
+  $('sf-pc').scrollIntoView({behavior:'smooth',block:'nearest'});
+  $('sf-pc').querySelectorAll('[data-sj]').forEach(t=>t.onclick=()=>{const j=+t.dataset.sj;save({form:FORMS[k],simg:j===0?'':'@'+list[j]})})});
  $('sf-up').onclick=()=>$('sf-f').click();
  $('sf-f').onchange=async()=>{const f=$('sf-f').files[0];if(!f)return;try{err('جارٍ رفع الصورة...');const data=await fFile(f,1000,.85),key=rkey('s');if(!await putImg(key,data))return err('تعذّر حفظ الصورة، حاول مرة أخرى');const ok=await api('order_update',{items:rItems([row]),patch:JSON.stringify({simg:key,form:'شكل من الاستديو'})});if(!ok.ok)return err(ok.error||'تعذّر الحفظ');fin()}catch(e){err('تعذّر قراءة الصورة')}}
 }
@@ -147,7 +153,7 @@ async function putImg(key,data){
  for(let i=0;i<6;i++){await new Promise(r=>setTimeout(r,i?1200:600));try{const r=await api('img_get',{keys:key});if(r.ok&&r.imgs&&r.imgs[key]&&r.imgs[key].length>=data.length)return true}catch(e){}}
  return false}
 async function getImgs(rows){
- const keys=[...new Set(rows.reduce((a,r)=>a.concat([r.simg,r.nimg]),[]).filter(Boolean))],out={};
+ const all=[...new Set(rows.reduce((a,r)=>a.concat([r.simg,r.nimg]),[]).filter(Boolean))],keys=all.filter(k=>!isPic(k)),out={};all.filter(isPic).forEach(k=>out[k]=picU(k));
  for(let i=0;i<keys.length;i+=3){try{const r=await api('img_get',{keys:keys.slice(i,i+3).join(',')});if(r.ok)Object.assign(out,r.imgs)}catch(e){}}
  return out}
 const setStage=async(rows,stage)=>{const r=await api('stage_set',{items:rows.map(x=>x.row+':'+x.no).join(','),stage:stage});if(!r.ok){alert(r.error||'تعذّر الحفظ');return false}return refresh()};
@@ -156,7 +162,7 @@ const albTotal=rows=>rows.reduce((a,r)=>a+(Number(r.price)||0),0);
 function namesLine(r){const d=rowDes(r);if(d)return [d.a,d.b].filter(Boolean).join(' و ')+(d.d?' — '+d.d:'');return r.names||''}
 function namesKind(r){return r.nimg?'📷 صورة مصممة':rowDes(r)?'🎨 تصميم':'✍️ نص'}
 function albCard(r,opt){
- const fi=rowFormIdx(r),thumb=r.simg?'<div class="th up">📷</div>':(fi>-1?`<img class="th" src="${FA.forms[fi]}">`:'<div class="th up">؟</div>');
+ const fi=rowFormIdx(r),thumb=isPic(r.simg)?`<img class="th" src="${picU(r.simg)}">`:r.simg?'<div class="th up">📷</div>':(fi>-1?`<img class="th" src="${FA.forms[fi]}">`:'<div class="th up">؟</div>');
  return `<div class="card alb2" data-r="${r.row}" data-no="${esc(r.no)}"><div style="display:flex;gap:10px">${thumb}<div style="flex:1;min-width:0">
  <div class="t"><span>${opt.sel?`<input type="checkbox" data-sel ${FSEL[r.row]?'checked':''}> `:''}<b>${esc(r.bride)}</b> <span class="m">${esc(r.ph||'')}</span></span><span class="badge ${stCls(r.status)}">${esc(stLbl(r.status))}</span></div>
  ${noShape(r)?'<div class="m"><span class="tg" style="background:#fdf3d8;color:#8a6a00">بدون شكل</span></div>':''}<div class="m">${esc(namesLine(r))} · ${namesKind(r)}</div><div class="m">${[rowSizeTxt(r),rowMat(r),r.nm].filter(x=>x&&x!=='—').map(esc).join(' · ')}${fromProd(r)?' <span class="tg">من الإنتاج</span>':''}</div>${r.snote&&r.snote!==PT?'<div class="m" style="color:var(--ac2)">🗒 '+esc(r.snote)+'</div>':''}</div></div>
@@ -317,7 +323,7 @@ function aeFrom(r){
  let n1='',n2='';if(d){n1=d.a||'';n2=d.b||''}else{const m=sp.name.split(/\s+و\s+|\s*&\s*/);n1=(m[0]||'').trim();n2=(m.slice(1).join(' و ')||'').trim()}
  const lab=r?rowSizeLbl(r):'A5',known=FSIZES.indexOf(lab)>-1,fi=r?rowFormIdx(r):0;
  const ns=r?(r.nm||''):'',nsKnown=FNMS.indexOf(ns)>-1,mc=r&&/^\d+$/.test(String(r.color))?+r.color:0;
- return {row:r,bride:r?r.bride:'',ph:r?r.ph:'',pp:r?r.phPhone:'',fi:r?((r.simg||fi<0)?-1:fi):0,simg:r?r.simg:'',simgData:'',
+ return {row:r,bride:r?r.bride:'',ph:r?r.ph:'',pp:r?r.phPhone:'',fi:r?(((r.simg&&!isPic(r.simg))||fi<0)?-1:fi):0,simg:r&&!isPic(r.simg)?r.simg:'',pic:r&&isPic(r.simg)?r.simg:'',simgData:'',
   mode:r?(r.nimg?'image':d?'design':'text'):'text',n1:n1,n2:n2,dt:d?d.d||'':sp.dt,f:d?d.f|0:1,l:d?d.l|0:0,nimg:r?r.nimg:'',nimgData:'',touched:false,
   sz:known?lab:(r?'__x':'A5'),szx:known?'':(r?r.size:''),mat:r?r.mat:'',mc:mc,mct:r&&!/^\d*$/.test(String(r.color))?String(r.color):'',
   ns:r?(nsKnown?ns:(ns?'__x':'')):'',nsx:r&&ns&&!nsKnown?ns:'',snote:r?r.snote:'',price:r?r.price||'':'',status:r?r.status:'معتمد',ext:r?r.ext:''}
@@ -334,6 +340,7 @@ function aeView(){
  <datalist id="dl-ph">${[...new Set(O.orders.map(o=>o.ph).filter(Boolean))].sort().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
  <div class="h2" style="margin:12px 0 4px">شكل الألبوم</div>
  <div class="fgrid">${FA.forms.map((u,k)=>`<div class="ft ${a.fi===k?'on':''}" data-fi="${k}"><img src="${u}"><span>${esc(FORMS[k]||'')}</span></div>`).join('')}<label class="ft up ${a.fi===-1?'on':''}">${a.fi===-1?(shapeThumb?`<img src="${shapeThumb}"><span>شكل من الاستديو ✓</span>`:'<b>📷</b><span>شكل من الاستديو ✓ (محفوظ)</span>'):'<b>📷</b><span>رفع شكل من الاستديو</span>'}<input type="file" accept="image/*" hidden id="a-sf"></label></div>
+ <div id="a-pc">${a.fi>-1&&CPICS[a.fi]?`<div class="h2" style="margin:12px 0 4px">اختر صورة من هذا القسم</div><div class="fgrid">${CPICS[a.fi].map((u,j)=>`<div class="ft ${(a.pic?a.pic===('@'+u):j===0)?'on':''}" data-pc="${j}"><img src="${u}"><span>${j===0?'الافتراضية':'صورة '+(j+1)}</span></div>`).join('')}</div>`:''}</div>
  <div id="a-ps"></div>
  <div class="h2" style="margin:12px 0 4px">الأسماء</div>
  <div class="row2"><input placeholder="الاسم الأول" id="a-n1" value="${esc(a.n1)}"><input placeholder="الاسم الثاني" id="a-n2" value="${esc(a.n2)}"></div>
@@ -353,9 +360,10 @@ function aeView(){
  g('a-br').oninput=e=>AE.bride=e.target.value;g('a-ph').oninput=e=>AE.ph=e.target.value;g('a-pp').oninput=e=>AE.pp=e.target.value;
  const nm=()=>{AE.touched=true;if(AE.mode==='design')aeDraw()};
  g('a-n1').oninput=e=>{AE.n1=e.target.value;nm()};g('a-n2').oninput=e=>{AE.n2=e.target.value;nm()};g('a-dt').oninput=e=>{AE.dt=e.target.value;nm()};
- document.querySelectorAll('#sh [data-fi]').forEach(x=>x.onclick=()=>{AE.fi=+x.dataset.fi;AE.simgData='';AE.reuseImg='';aeView()});
- psFill($('a-ps'),AE.fi===-1&&!AE.simgData?AE.simg:'',(k,img)=>{AE.fi=-1;AE.simg=k;AE.simgData='';AE.reuseImg=img||'';AE.reuse=true;aeView()});
- g('a-sf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{AE.simgData=await fFile(f,700,.78);AE.fi=-1;AE.simgNew=true;AE.simg='';AE.reuseImg='';aeView()}catch(x){alert('تعذّر قراءة الصورة')}};
+ document.querySelectorAll('#sh [data-fi]').forEach(x=>x.onclick=()=>{AE.fi=+x.dataset.fi;AE.simgData='';AE.reuseImg='';AE.pic='';AE.simg='';aeView()});
+ document.querySelectorAll('#sh [data-pc]').forEach(x=>x.onclick=()=>{const j=+x.dataset.pc;AE.pic=j===0?'':'@'+CPICS[AE.fi][j];aeView()});
+ psFill($('a-ps'),AE.fi===-1&&!AE.simgData?AE.simg:'',(k,img)=>{AE.fi=-1;AE.simg=k;AE.pic='';AE.simgData='';AE.reuseImg=img||'';AE.reuse=true;aeView()});
+ g('a-sf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{AE.simgData=await fFile(f,700,.78);AE.fi=-1;AE.simgNew=true;AE.simg='';AE.pic='';AE.reuseImg='';aeView()}catch(x){alert('تعذّر قراءة الصورة')}};
  document.querySelectorAll('#sh [data-md]').forEach(x=>x.onclick=async()=>{AE.mode=x.dataset.md;AE.touched=true;if(AE.mode==='design')await NDesign.loadFonts();aeView()});
  document.querySelectorAll('#sh [data-df]').forEach(x=>x.onclick=()=>{AE.f=+x.dataset.df;AE.touched=true;aeView()});
  document.querySelectorAll('#sh [data-dl]').forEach(x=>x.onclick=()=>{AE.l=+x.dataset.dl;AE.touched=true;aeView()});
@@ -387,7 +395,7 @@ async function aeSave(){
  const des=a.mode==='design'?JSON.stringify({a:n1,b:n2,d:dt,f:a.f,l:a.l}):'';
  $('a-s').textContent='جارٍ الحفظ...';$('a-s').disabled=true;
  try{
-  let simg=a.fi===-1?a.simg:'',nimg=a.mode==='image'?a.nimg:'';
+  let simg=a.fi===-1?a.simg:(a.pic||''),nimg=a.mode==='image'?a.nimg:'';
   if(a.fi===-1&&a.simgData){simg=rkey('s');if(!await putImg(simg,a.simgData))throw new Error('تعذّر حفظ صورة الشكل')}
   if(a.mode==='image'&&a.nimgData){nimg=rkey('n');if(!await putImg(nimg,a.nimgData))throw new Error('تعذّر حفظ صورة الأسماء')}
   const form=(a.row&&a.fi>-1&&rowFormIdx(a.row)===a.fi)?a.row.form:(a.fi>-1?FORMS[a.fi]:((a.row&&!a.simgData&&!a.reuse)?a.row.form:'شكل من الاستديو'));
