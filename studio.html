@@ -117,6 +117,15 @@ const sizeLabel=size=>String(size||'').replace(/\s*\(.*\)\s*$/,'').trim();
 function rowSizeLbl(r){let l=sizeLabel(r.size);if(isUSB(r)&&l==='A5')l='A5 + USB';return l}
 function rowSizeTxt(r){const l=sizeLabel(r.size);let t=FSZD[l]||r.size||'—';if(isUSB(r)&&!/USB/i.test(t))t+=' + USB';return t}
 function rowFormIdx(r){for(let i=0;i<FORMS.length;i++)if(String(r.form||'').indexOf(FORMS[i])===0)return i;return -1}
+const noShape=r=>!r.simg&&rowFormIdx(r)===-1;
+function shapeFix(row,done){
+ sheetOpen(`<h3 style="color:var(--ac2)">🖼 شكل ألبوم «${esc(row.bride)}»</h3><div class="m">اختر شكلاً من القائمة، أو ارفع الصورة التي أرسلتها المصوّرة.</div><div class="fgrid" style="margin-top:8px">${FA.forms.map((u,k)=>`<div class="ft" data-sf="${k}"><img src="${u}"><span>${esc(FORMS[k]||'')}</span></div>`).join('')}</div><div class="acts"><button class="btn g" id="sf-up">📷 رفع صورة الشكل</button><input type="file" id="sf-f" accept="image/*" hidden><button id="sf-x">إلغاء</button></div><div class="m" id="sf-e" style="color:var(--ac)"></div>`);
+ const fin=async()=>{sheetClose();await refresh();if(done)done()},err=m=>{$('sf-e').textContent=m};
+ $('sf-x').onclick=sheetClose;
+ document.querySelectorAll('#sh [data-sf]').forEach(x=>x.onclick=async()=>{err('جارٍ الحفظ...');const ok=await api('order_update',{items:rItems([row]),patch:JSON.stringify({form:FORMS[+x.dataset.sf],simg:''})});if(!ok.ok)return err(ok.error||'تعذّر الحفظ');fin()});
+ $('sf-up').onclick=()=>$('sf-f').click();
+ $('sf-f').onchange=async()=>{const f=$('sf-f').files[0];if(!f)return;try{err('جارٍ رفع الصورة...');const data=await fFile(f,1000,.85),key=rkey('s');if(!await putImg(key,data))return err('تعذّر حفظ الصورة، حاول مرة أخرى');const ok=await api('order_update',{items:rItems([row]),patch:JSON.stringify({simg:key,form:'شكل من الاستديو'})});if(!ok.ok)return err(ok.error||'تعذّر الحفظ');fin()}catch(e){err('تعذّر قراءة الصورة')}}
+}
 function rowDes(r){try{const d=JSON.parse(r.des||'');return d&&typeof d==='object'&&(d.a||d.b)?d:null}catch(e){return null}}
 function rowMat(r){const p=[];if(r.mat)p.push(r.mat);const c=String(r.color==null?'':r.color).trim();if(c){if(/^\d+$/.test(c)){if(FMATS.indexOf(r.mat)>-1)p.push('لون رقم '+c)}else p.push(c)}return p.length?p.join(' · '):'—'}
 function splitNames(t){t=String(t||'').trim();const m=t.match(/^(.*?)[\s—–\-]*([0-9٠-٩]{1,4}[\/\-.][0-9٠-٩]{1,2}[\/\-.][0-9٠-٩]{1,4})\s*$/);return m?{name:m[1].trim(),dt:m[2]}:{name:t,dt:''}}
@@ -142,8 +151,8 @@ function albCard(r,opt){
  const fi=rowFormIdx(r),thumb=r.simg?'<div class="th up">📷</div>':(fi>-1?`<img class="th" src="${FA.forms[fi]}">`:'<div class="th up">؟</div>');
  return `<div class="card alb2" data-r="${r.row}" data-no="${esc(r.no)}"><div style="display:flex;gap:10px">${thumb}<div style="flex:1;min-width:0">
  <div class="t"><span>${opt.sel?`<input type="checkbox" data-sel ${FSEL[r.row]?'checked':''}> `:''}<b>${esc(r.bride)}</b> <span class="m">${esc(r.ph||'')}</span></span><span class="badge ${stCls(r.status)}">${esc(stLbl(r.status))}</span></div>
- <div class="m">${esc(namesLine(r))} · ${namesKind(r)}</div><div class="m">${[rowSizeTxt(r),rowMat(r),r.nm].filter(x=>x&&x!=='—').map(esc).join(' · ')}${fromProd(r)?' <span class="tg">من الإنتاج</span>':''}</div>${r.snote&&r.snote!==PT?'<div class="m" style="color:var(--ac2)">🗒 '+esc(r.snote)+'</div>':''}</div></div>
- <div class="acts"><input class="pi" type="number" min="0" placeholder="السعر" value="${esc(r.price||'')}" data-pr><span class="m">ريال</span>${opt.recv?'<button class="ok" data-a="recv">📦 وصل</button>':''}<button data-a="aed">✏️ تعديل</button><button class="no" data-a="adel">🗑</button></div></div>`
+ ${noShape(r)?'<div class="m"><span class="tg" style="background:#fdf3d8;color:#8a6a00">بدون شكل</span></div>':''}<div class="m">${esc(namesLine(r))} · ${namesKind(r)}</div><div class="m">${[rowSizeTxt(r),rowMat(r),r.nm].filter(x=>x&&x!=='—').map(esc).join(' · ')}${fromProd(r)?' <span class="tg">من الإنتاج</span>':''}</div>${r.snote&&r.snote!==PT?'<div class="m" style="color:var(--ac2)">🗒 '+esc(r.snote)+'</div>':''}</div></div>
+ <div class="acts"><input class="pi" type="number" min="0" placeholder="السعر" value="${esc(r.price||'')}" data-pr><span class="m">ريال</span>${opt.recv?'<button class="ok" data-a="recv">📦 وصل</button>':''}${noShape(r)?'<button data-a="shp">🖼 اختر الشكل</button>':''}<button data-a="aed">✏️ تعديل</button><button class="no" data-a="adel">🗑</button></div></div>`
 }
 function wireAlb(root){
  root.querySelectorAll('.alb2').forEach(c=>{
@@ -153,6 +162,7 @@ function wireAlb(root){
   c.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{
    const a=b.dataset.a;
    if(a==='aed')return albumModal(row);
+   if(a==='shp')return shapeFix(row);
    if(a==='adel'){if(!confirm('حذف ألبوم «'+row.bride+'» نهائيًا؟'))return;const r=await api('order_delete',{items:rItems([row])});if(r.ok)refresh();else alert(r.error||'تعذّر الحذف');return}
    if(a==='recv')return facReceive([row])})
  })
@@ -283,9 +293,10 @@ async function facRun(rows,no,canSend){
  try{
   const items=await rowsToItems(rows),pages=await facPages(items,no,todayS()),blob=await facBuildPdf(pages),name='album-order-'+no+'.pdf';
   FPDF=new File([blob],name,{type:'application/pdf'});window.__facPdf=FPDF;
-  sheetOpen(`<h3 style="color:var(--ac2)">معاينة دفعة ${esc(no)} (${rows.length} ألبوم · ${pages.length} صفحة)</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px">${pages.map(cv=>{const t=document.createElement('canvas');t.width=420;t.height=594;t.getContext('2d').drawImage(cv,0,0,420,594);return `<img style="width:100%;border:1px solid var(--ln);border-radius:8px" src="${t.toDataURL('image/jpeg',.8)}">`}).join('')}</div>
+  sheetOpen(`<h3 style="color:var(--ac2)">معاينة دفعة ${esc(no)} (${rows.length} ألبوم · ${pages.length} صفحة)</h3>${(()=>{const ms=rows.filter(noShape);return ms.length?`<div class="m" style="background:#fdf3d8;color:#6e5500;padding:8px 10px;border-radius:10px;margin-top:8px">${ms.length} ألبوم بدون شكل — اختر له شكلاً قبل الإرسال: ${ms.map(r=>`<button class="btn2" data-shp="${r.row}">🖼 ${esc(r.bride)}</button>`).join(' ')}</div>`:''})()}<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px">${pages.map(cv=>{const t=document.createElement('canvas');t.width=420;t.height=594;t.getContext('2d').drawImage(cv,0,0,420,594);return `<img style="width:100%;border:1px solid var(--ln);border-radius:8px" src="${t.toDataURL('image/jpeg',.8)}">`}).join('')}</div>
   <div class="acts"><button class="btn g" id="f-sh">📤 مشاركة للمصنع</button><button id="f-dl">⬇ تنزيل PDF</button>${canSend?'<button class="ok" id="f-ok">✅ تم الإرسال للمصنع</button>':''}<button id="f-x">إغلاق</button></div>${canSend?'<div class="m">بعد المشاركة اضغط «تم الإرسال للمصنع» لتصير الألبومات «في المصنع» وتُسجَّل برقم الدفعة. لو أغلقت قبلها تبقى «تحت الطلب».</div>':''}`);
   $('f-x').onclick=sheetClose;
+  document.querySelectorAll('#sh [data-shp]').forEach(b=>b.onclick=()=>shapeFix(rows.find(r=>r.row===+b.dataset.shp),()=>facRun(rows.map(r=>O.orders.find(x=>x.row===r.row&&x.no===r.no)||r),no,canSend)));
   $('f-dl').onclick=()=>{const u=URL.createObjectURL(FPDF),l=document.createElement('a');l.href=u;l.download=FPDF.name;l.click();setTimeout(()=>URL.revokeObjectURL(u),4000)};
   $('f-sh').onclick=async()=>{try{if(navigator.canShare&&navigator.canShare({files:[FPDF]}))await navigator.share({files:[FPDF],title:'طلبات الألبومات'});else $('f-dl').click()}catch(e){}};
   if($('f-ok'))$('f-ok').onclick=async()=>{$('f-ok').textContent='جارٍ الحفظ...';const r=await api('batch_send',{items:rItems(rows),batch:no});if(!r.ok){alert(r.error||'تعذّر الحفظ');$('f-ok').textContent='✅ تم الإرسال للمصنع';return}FSEL={};sheetClose();FSUB='fac';refresh()}
@@ -416,7 +427,7 @@ function oCard(g){
  const prim=nc?`<button class="ok" data-a="apprall">✅ اعتماد المؤكدة (${nc})</button>`:`<button class="ok" data-a="wa">💬 أبلغي المصوّرة</button>`;
  return `<div class="card" data-no="${esc(g.no)}"><div class="t"><span>${esc(g.no)} · ${esc(String(g.date).slice(0,10))}</span><span class="m">${esc(g.phPhone||'')}</span></div>
  ${g.rows.map(r=>{const det=[r.mat,(String(r.color==null?'':r.color).trim()&&String(r.color).trim()!=='—')?'لون '+String(r.color).trim():'',r.nm,r.names,r.ext?'إضافات: '+r.ext:'',namesKind(r)].filter(x=>x&&String(x).trim()&&String(x).trim()!=='—');
-  return `<div class="alb"><b>${esc(r.bride)}</b> <span class="m">· ${[r.form,r.size].filter(Boolean).map(esc).join(' · ')}</span> <span class="badge ${stCls(r.status)}">${esc(stLbl(r.status))}</span>${fromProd(r)?' <span class="tg">من الإنتاج</span>':(r.batch?' <span class="bx">دفعة '+esc(r.batch)+'</span>':'')}${det.length?'<br><span class="m">'+det.map(esc).join(' · ')+'</span>':''}${r.note?'<br><span class="m">📝 '+esc(r.note)+'</span>':''}${r.snote&&r.snote!==PT?'<br><span class="m" style="color:var(--ac2)">🗒 '+esc(r.snote)+'</span>':''}${byWho(r)?'<br><span class="np">حدّثته: '+byWho(r)+'</span>':''}<br>${Number(r.price)>0?'<span class="m">'+mny(r.price)+' ريال</span>':'<span class="np">السعر: لم يحدد</span>'} ${['جديد','مؤكد'].indexOf(r.status)>-1?`<button class="chip-e ok" data-ap="${r.row}" style="border:1px solid #2e9b4e;background:#2e9b4e;color:#fff;border-radius:8px;cursor:pointer;margin-inline-start:6px">✅ اعتماد</button>`:''}<button class="chip-e" data-es="${r.row}" style="border:1px solid var(--ln);background:var(--bg);border-radius:8px;cursor:pointer;margin-inline-start:6px">الحالة</button><button class="chip-e" data-e="${r.row}" style="border:1px solid var(--ln);background:var(--bg);border-radius:8px;cursor:pointer;margin-inline-start:6px">✏️ تعديل</button></div>`}).join('')}
+  return `<div class="alb"><b>${esc(r.bride)}</b> <span class="m">· ${[r.form,r.size].filter(Boolean).map(esc).join(' · ')}</span> <span class="badge ${stCls(r.status)}">${esc(stLbl(r.status))}</span>${fromProd(r)?' <span class="tg">من الإنتاج</span>':(r.batch?' <span class="bx">دفعة '+esc(r.batch)+'</span>':'')}${det.length?'<br><span class="m">'+det.map(esc).join(' · ')+'</span>':''}${r.note?'<br><span class="m">📝 '+esc(r.note)+'</span>':''}${r.snote&&r.snote!==PT?'<br><span class="m" style="color:var(--ac2)">🗒 '+esc(r.snote)+'</span>':''}${byWho(r)?'<br><span class="np">حدّثته: '+byWho(r)+'</span>':''}<br>${Number(r.price)>0?'<span class="m">'+mny(r.price)+' ريال</span>':'<span class="np">السعر: لم يحدد</span>'} ${['جديد','مؤكد'].indexOf(r.status)>-1?`<button class="chip-e ok" data-ap="${r.row}" style="border:1px solid #2e9b4e;background:#2e9b4e;color:#fff;border-radius:8px;cursor:pointer;margin-inline-start:6px">✅ اعتماد</button>`:''}${noShape(r)?`<button class="chip-e" data-shp="${r.row}" style="border:1px solid #d9b34a;background:#fdf3d8;color:#8a6a00;border-radius:8px;cursor:pointer;margin-inline-start:6px">🖼 بدون شكل — اختر</button>`:''}<button class="chip-e" data-es="${r.row}" style="border:1px solid var(--ln);background:var(--bg);border-radius:8px;cursor:pointer;margin-inline-start:6px">الحالة</button><button class="chip-e" data-e="${r.row}" style="border:1px solid var(--ln);background:var(--bg);border-radius:8px;cursor:pointer;margin-inline-start:6px">✏️ تعديل</button></div>`}).join('')}
  <div class="m" style="margin-top:6px">${rows.length} ألبوم${tot?' · الإجمالي: <b>'+mny(tot)+' ريال</b>':''}</div>
  <div class="acts">${prim}<button data-a="more">⋯ المزيد</button></div></div>`
 }
@@ -425,6 +436,7 @@ function wireOrders(){
   const no=c.dataset.no,g=groups().find(x=>x.no===no);
   c.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>oAct(g,b.dataset.a));
   c.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>albumModal(g.rows.find(r=>r.row===+b.dataset.e)));
+  c.querySelectorAll('[data-shp]').forEach(b=>b.onclick=()=>shapeFix(g.rows.find(r=>r.row===+b.dataset.shp)));
   c.querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>setStage([g.rows.find(r=>r.row===+b.dataset.ap)],'معتمد'));
   c.querySelectorAll('[data-es]').forEach(b=>b.onclick=()=>{const r=g.rows.find(x=>x.row===+b.dataset.es);sheetOpen(`<h3 style="color:var(--ac2)">حالة ألبوم «${esc(r.bride)}»</h3><label>الحالة<select id="s-v">${OST.map(s=>`<option value="${esc(s)}" ${s===r.status?'selected':''}>${esc(stLbl(s))}</option>`).join('')}</select></label><div class="acts"><button class="ok" id="s-s">حفظ</button><button id="s-x">إلغاء</button></div>`);$('s-x').onclick=sheetClose;$('s-s').onclick=()=>{const v=$('s-v').value;sheetClose();if(v!==r.status)setStage([r],v)}})
  })
