@@ -465,9 +465,58 @@ function waNotify(g){
  const sn=[...new Set(g.rows.map(r=>r.snote).filter(Boolean))].join('. ');
  return 'أهلًا '+g.ph+'، تحديث على طلبك رقم '+g.no+':\n'+body+(sn?'\n'+sn+'.':'')+'\nONTOP Studio'
 }
+
+async function orderImgCanvas(g){
+ const imgs=await getImgs(g.rows),logo=await fLoad(FA.logo),F='Tahoma,Arial,sans-serif';
+ const W=1080,P=40,TXR=766,TW=706,mon=n=>Number(n||0).toLocaleString('en-US');
+ let c=document.createElement('canvas');c.width=W;c.height=100;let x=c.getContext('2d');x.direction='rtl';x.font='400 27px '+F;
+ const items=[];
+ for(const r of g.rows){
+  const fi=rowFormIdx(r);let im=null;
+  if(r.simg&&imgs[r.simg])im=await fLoad(imgs[r.simg]);else if(fi>-1)im=await fLoad(FA.forms[fi]);
+  const L=[];L.push({t:'العروس: '+r.bride,b:1,s:33,coral:1});L.push({t:'ألبوم — '+(r.form||'—'),b:1,s:29});
+  const T=[['المقاس: '+rowSizeTxt(r)],['الخامة: '+rowMat(r)],['الأسماء: '+(namesLine(r)||'—')+(r.nimg?' — تصميم جاهز مرفق':'')]];
+  if(r.nm)T.push(['الطباعة: '+r.nm]);
+  T.forEach(a=>fWrap(x,a[0],TW).forEach(t=>L.push({t:t,s:27})));
+  if(r.ext)fWrap(x,'إضافات: '+r.ext,TW).forEach(t=>L.push({t:t,s:27}));
+  if(r.note)fWrap(x,'ملاحظات: '+r.note,TW).slice(0,3).forEach(t=>L.push({t:t,s:27}));
+  if(Number(r.price))L.push({t:mon(r.price)+' ريال',b:1,s:31,coral:1});
+  items.push({L:L,im:im,h:Math.max(290,L.length*42+50)});
+ }
+ const H=330+items.reduce((a,r)=>a+r.h+22,0)+150;
+ c=document.createElement('canvas');c.width=W;c.height=H;x=c.getContext('2d');x.direction='rtl';
+ x.fillStyle='#faf7f2';x.fillRect(0,0,W,H);x.fillStyle='#fff';x.fillRect(0,0,W,190);
+ if(logo){const lh=100,lw=logo.width*lh/logo.height;x.drawImage(logo,W-P-lw,45,lw,lh)}
+ x.textAlign='left';x.fillStyle='#2f4160';x.font='700 30px '+F;x.fillText(g.no,P,85);x.font='400 24px '+F;x.fillStyle='#6f675e';x.fillText(String(g.date||'').split(' ')[0].replace(/[,،]/g,''),P,125);
+ x.textAlign='right';x.fillStyle='#c0605f';x.font='800 44px '+F;x.fillText('طلب جديد',W-P,250);
+ x.fillStyle='#1d1a17';x.font='700 30px '+F;x.fillText('المصوّرة: '+(g.ph||'—'),W-P,300);x.fillStyle='#6f675e';x.font='400 27px '+F;if(g.phPhone)x.fillText('الجوال: '+g.phPhone,P+400,300);
+ let y=330,tot=0;
+ items.forEach((rw,k)=>{
+  x.fillStyle='#fff';rrect(x,P,y,W-2*P,rw.h,22);x.fill();x.strokeStyle='#e8e0d3';x.lineWidth=2;x.stroke();
+  const ix=W-P-20-230,iy=y+20;
+  if(rw.im){x.save();rrect(x,ix,iy,230,230,16);x.clip();const s=Math.max(230/rw.im.width,230/rw.im.height),w=rw.im.width*s,hh=rw.im.height*s;x.drawImage(rw.im,ix+(230-w)/2,iy+(230-hh)/2,w,hh);x.restore()}
+  else{x.fillStyle='#f1ece3';rrect(x,ix,iy,230,230,16);x.fill();x.fillStyle='#8a8176';x.textAlign='center';x.font='400 24px '+F;x.fillText('بدون صورة شكل',ix+115,iy+120)}
+  x.textAlign='right';let ty=y+55;
+  rw.L.forEach(l=>{x.font=(l.b?'800 ':'400 ')+l.s+'px '+F;x.fillStyle=l.coral?'#c0605f':(l.b?'#2f4160':'#1d1a17');x.fillText(l.t,TXR,ty);ty+=42});
+  tot+=Number(g.rows[k].price)||0;y+=rw.h+22
+ });
+ x.fillStyle='#2f4160';rrect(x,P,y,W-2*P,100,22);x.fill();
+ x.textAlign='right';x.fillStyle='#fff';x.font='800 38px '+F;x.fillText('الإجمالي: '+mon(tot)+' ريال',W-P-30,y+64);
+ x.textAlign='center';x.fillStyle='#6f675e';x.font='400 22px '+F;x.fillText('الأسعار تقديرية ويؤكدها الاستديو',W/2,y+140);
+ return c}
+function rrect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+async function orderImgView(g){
+ sheetOpen(`<h3 style="color:var(--ac2)">🖼 صورة الطلب ${esc(g.no)}</h3><div class="m" id="oi-m">جارٍ تجهيز الصورة...</div><div id="oi-b"></div>`);
+ let c;try{c=await orderImgCanvas(g)}catch(e){$('oi-m').textContent='تعذّر تجهيز الصورة';return}
+ const blob=await new Promise(res=>c.toBlob(res,'image/png')),url=URL.createObjectURL(blob),f=new File([blob],g.no+'.png',{type:'image/png'});
+ $('oi-m').textContent='';
+ $('oi-b').innerHTML=`<img src="${url}" style="width:100%;border:1px solid var(--ln);border-radius:10px"><div class="acts" style="margin-top:8px"><button class="btn g" id="oi-s">📤 مشاركة (واتساب)</button><a class="btn o" id="oi-d" href="${url}" download="${esc(g.no)}.png" style="text-align:center">💾 حفظ</a><button id="oi-x">إغلاق</button></div>`;
+ $('oi-x').onclick=sheetClose;
+ $('oi-s').onclick=async()=>{if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:'طلب '+g.no+' — '+(g.ph||'')})}catch(e){}}else $('oi-d').click()}
+}
 function moreMenu(g){
  const nc=g.rows.filter(r=>r.status==='مؤكد').length;
- sheetOpen(`<h3 style="color:var(--ac2)">طلب ${esc(g.no)} — ${esc(g.ph||'')}</h3><div class="acts" style="flex-direction:column;align-items:stretch">${nc?'<button data-m="wa">💬 أبلغي المصوّرة</button>':''}<a href="invoice.html?ph=${encodeURIComponent(g.ph)}&no=${encodeURIComponent(g.no)}" target="_blank" style="text-align:center">🧾 فاتورة</a><button data-m="oed">✏️ بيانات الطلب</button><button class="no" data-m="del">🗑 حذف الطلب</button><button data-m="x">إغلاق</button></div>`);
+ sheetOpen(`<h3 style="color:var(--ac2)">طلب ${esc(g.no)} — ${esc(g.ph||'')}</h3><div class="acts" style="flex-direction:column;align-items:stretch">${nc?'<button data-m="wa">💬 أبلغي المصوّرة</button>':''}<a href="invoice.html?ph=${encodeURIComponent(g.ph)}&no=${encodeURIComponent(g.no)}" target="_blank" style="text-align:center">🧾 فاتورة</a><button data-m="oed">✏️ بيانات الطلب</button><button data-m="img">🖼 صورة الطلب</button><button class="no" data-m="del">🗑 حذف الطلب</button><button data-m="x">إغلاق</button></div>`);
  $('sh').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{sheetClose();if(b.dataset.m!=='x')oAct(g,b.dataset.m)})
 }
 async function oAct(g,a){
@@ -475,6 +524,7 @@ async function oAct(g,a){
  if(a==='apprall')return setStage(g.rows.filter(r=>r.status==='مؤكد'),'معتمد');
  if(a==='wa'){window.open('https://wa.me/'+phoneIntl(g.phPhone)+'?text='+encodeURIComponent(waNotify(g)),'_blank');return}
  if(a==='oed')return orderHeadForm(g);
+ if(a==='img')return orderImgView(g);
  if(a==='del'){if(!confirm('حذف الطلب '+g.no+' بكل ألبوماته نهائيًا؟ يفضّل تغيير الحالة إلى «ملغي».'))return;const r=await api('order_delete',{items:rItems(g.rows)});if(r.ok)refresh();else alert(r.error||'تعذّر الحذف')}
 }
 function sheetOpen(h){$('sh').innerHTML=h;$('ov').style.display='block';$('ov').scrollTop=0}
