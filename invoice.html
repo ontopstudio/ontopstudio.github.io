@@ -88,7 +88,7 @@ function render(){
  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;render()});
  TAB==='new'?formView():listView()
 }
-function paramDraft(){const q=new URLSearchParams(location.search),ph=q.get('ph'),no=q.get('no');if(!ph||!no)return;const rows=D.orders.filter(o=>o.no===no);if(!rows.length)return;DR.ph=ph;DR.phone=rows[0].phPhone||'';DR.sel[no]=true;DR.orders=[no];DR.lines=buildLines([no])}
+function paramDraft(){const q=new URLSearchParams(location.search),ph=q.get('ph'),nos=(q.get('nos')||q.get('no')||'').split(',').map(x=>x.trim()).filter(Boolean);if(!ph||!nos.length)return;const ok=nos.filter(n=>D.orders.some(o=>o.no===n));if(!ok.length)return;const rows=D.orders.filter(o=>o.no===ok[0]);DR.ph=ph;DR.phone=rows[0].phPhone||'';ok.forEach(n=>DR.sel[n]=true);DR.orders=ok;DR.lines=buildLines(ok)}
 function phNames(){return [...new Set(D.orders.map(o=>o.ph.trim()).filter(Boolean))].sort()}
 function formView(){
  const names=phNames();
