@@ -251,7 +251,7 @@ function szList(){const w=!B.cu&&B.f!=null&&FORMS[B.f].n.indexOf('خشب')>-1;re
 const chip=(g,v,on,h)=>`<button class="chip${on?' on':''}" data-g="${g}" data-v="${v}">${h}</button>`;
 function rForms(){$('b-f').innerHTML=FORMS.map((f,i)=>chip('f',i,B.f===i,`<img src="${f.img}" alt=""><span>${f.n}</span>`)).join('')}
 function rImgs(){const box=$('b-fi');if(B.f==null){box.innerHTML='';return}const c=SITE.collections[B.f];
- box.innerHTML='<div style="font-size:13px;color:var(--mut);margin:12px 0 6px">اختاري الصورة الأقرب لما تريده العروس (اختياري):</div><div class="ch" style="gap:6px">'+c.i.map((x,j)=>`<button class="chip${B.i===j?' on':''}" data-g="i" data-v="${j}" style="padding:3px"><img src="${IMG[x]}" alt="" style="width:72px;height:72px;margin:0 0 2px;object-fit:cover;border-radius:8px"><small>صورة ${j+1}</small></button>`).join('')+'</div>'}
+ box.innerHTML='<div style="font-size:13px;color:var(--mut);margin:12px 0 6px">اختاري الصورة الأقرب لما تريده العروس <b style="color:#c0605f">*</b>:</div><div class="ch" style="gap:6px">'+c.i.map((x,j)=>`<button class="chip${B.i===j?' on':''}" data-g="i" data-v="${j}" style="padding:3px"><img src="${IMG[x]}" alt="" style="width:72px;height:72px;margin:0 0 2px;object-fit:cover;border-radius:8px"><small>صورة ${j+1}</small></button>`).join('')+'</div>'}
 function rCu(){const b=$('b-cu');if(!b)return;b.innerHTML=B.cu?`<div class="ci" style="display:flex;gap:10px;align-items:center;border-color:var(--ac2)"><img src="${B.cu}" alt="" style="width:84px;height:84px;object-fit:cover;border-radius:12px"><div style="flex:1;font-size:13.5px"><b>شكل خاص حسب صورتك ✅</b><br><input id="b-cd" placeholder="وصف قصير للشكل (اختياري)" value="${B.cd.replace(/"/g,'&quot;')}" style="width:100%;margin-top:6px"></div><button class="rm" id="b-cu-rm" type="button">حذف</button></div>`:`<button class="chip" id="b-cu-add" type="button" style="margin-top:12px;border-style:dashed;width:100%">➕ شكل آخر غير موجود — أرفقي صورته</button>`}
 function readImg(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.82))};im.onerror=()=>cb(null);im.src=r.result};r.onerror=()=>cb(null);r.readAsDataURL(file)}
 function readImgN(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{let m=1000,q=.85,u='';for(let t=0;t<6;t++){const k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);u=c.toDataURL('image/jpeg',q);if(u.length<=200000)break;m=Math.round(m*.85);q=Math.max(.6,q-.05)}cb(u.length<=220000?u:null)};im.onerror=()=>cb(null);im.src=r.result};r.onerror=()=>cb(null);r.readAsDataURL(file)}
@@ -295,7 +295,7 @@ function goStep(n){
 }
 function stepOk(n){
  const m=[];
- if(n===0){if(!$('b-bride').value.trim())m.push('اسم العروس');if(B.f==null&&!B.cu)m.push('شكل الألبوم')}
+ if(n===0){if(!$('b-bride').value.trim())m.push('اسم العروس');if(B.f==null&&!B.cu)m.push('شكل الألبوم');else if(!B.cu&&B.i==null)m.push('صورة الشكل (اضغطي على الصورة الأقرب)')}
  if(n===1&&B.s==null)m.push('المقاس');
  if(n===2){if(B.m==null)m.push('الخامة');else if(!B.cn.trim())m.push('اسم اللون (اكتبيه بالكلمات)')}
  if(n===3&&B.n==null)m.push('طريقة الأسماء');
@@ -304,7 +304,7 @@ function stepOk(n){
 function itemPrice(){return SZ[B.s].p+B.x.reduce((a,i)=>a+EXT[i].p,0)}
 function closeB(){$('bm').style.display='none';lock(0)}
 function addItem(){
- const miss=[];const br=$('b-bride').value.trim();if(!br)miss.push('اسم العروس');if(B.f==null&&!B.cu)miss.push('شكل الألبوم');if(B.s==null)miss.push('المقاس');if(B.m==null)miss.push('الخامة');else if(!B.cn.trim())miss.push('لون الخامة');if(B.n==null)miss.push('طريقة الأسماء');
+ const miss=[];const br=$('b-bride').value.trim();if(!br)miss.push('اسم العروس');if(B.f==null&&!B.cu)miss.push('شكل الألبوم');else if(!B.cu&&B.i==null)miss.push('صورة الشكل');if(B.s==null)miss.push('المقاس');if(B.m==null)miss.push('الخامة');else if(!B.cn.trim())miss.push('لون الخامة');if(B.n==null)miss.push('طريقة الأسماء');
  if(miss.length){for(let k=0;k<4;k++)if(!stepOk(k)){goStep(k);break}$('b-err').textContent='فضلًا اختر: '+miss.join('، ');return}
  const cd=B.cu?($('b-cd')?$('b-cd').value.trim():B.cd):'';
  const it={bs:(()=>{const q=Object.assign({},B);delete q.edit;delete q.st;q.x=B.x.slice();return q})(),br:br,cu:!!B.cu,fx:B.cu?null:B.f,fj:B.cu?null:B.i,fi:(B.cu?B.cu:(B.i!=null?IMG[SITE.collections[B.f].i[B.i]]:FORMS[B.f].img)),ct:(B.c!=null?MATS[B.m].s[B.c]:''),cc:(B.c==null?B.cn.trim():''),cn:B.cn.trim(),f:(B.cu?'شكل خاص حسب الصورة المرفقة'+(cd?' ('+cd+')':''):FORMS[B.f].n),s:SZ[B.s].n.replace('ألبوم ',''),sd:SZ[B.s].d,m:MATS[B.m].n,c:(B.c!=null?B.c+1:''),col:(B.c!=null?B.cn.trim()+' (رقم '+(B.c+1)+')':B.cn.trim()),nm:NMS[B.n],names:$('b-names').value.trim(),x:B.x.map(i=>EXT[i].n),note:$('b-note').value.trim(),des:B.nimg?null:B.des,nimg:B.nimg||null,p:itemPrice()};
@@ -443,8 +443,8 @@ $('bm').addEventListener('input',e=>{if(e.target.id==='b-cd')B.cd=e.target.value
 $('bm').onclick=e=>{
  const t=e.target.closest('[data-g]');
  if(t){const g=t.dataset.g,v=+t.dataset.v;$('b-err').textContent='';setTimeout(updTot,0);
-  if(g==='f'){B.f=v;B.i=null;B.cu=null;B.cd='';rCu();if(B.s!=null&&!szList().some(o=>o.i===B.s))B.s=null;rForms();rImgs();rSizes()}
-  else if(g==='i'){B.i=(B.i===v?null:v);rImgs()}
+  if(g==='f'){B.f=v;B.i=(SITE.collections[v].i.length===1?0:null);B.cu=null;B.cd='';rCu();if(B.s!=null&&!szList().some(o=>o.i===B.s))B.s=null;rForms();rImgs();rSizes()}
+  else if(g==='i'){B.i=v;rImgs()}
   else if(g==='s'){B.s=v;rSizes()}
   else if(g==='m'){B.m=v;B.c=null;B.cc='';B.fam='';rMats();rColors()}
   else if(g==='fam'){B.fam=v<0?'':v;rColors()}
