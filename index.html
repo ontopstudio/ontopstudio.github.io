@@ -264,11 +264,12 @@ function rMats(){$('b-m').innerHTML=MATS.map((m,i)=>chip('m',i,B.m===i,m.n)).joi
 function rColors(){if(B.m==null){$('b-c').innerHTML='';return}const m=MATS[B.m],L=matList(B.m,B.fam);$('b-c').innerHTML='<div class="cnw"><label for="b-cn">اسم اللون <b>*</b> <small>(إجباري — يظهر للمصنع)</small></label><input id="b-cn" autocomplete="off" placeholder="اكتبي اسم اللون، مثل: بيج، أبيض، أخضر زيتي" value="'+B.cn.replace(/"/g,'&quot;')+'"><div class="m">مثال: «'+m.n+' بيج». واختيار الرقم من الألوان بالأسفل اختياري ويساعد المصنع على الدقة.</div></div>'+famBar(B.m,B.fam,'fam')+'<div class="tg'+(m.n==='جلود'?'':' wide')+'" style="padding:12px 0 0">'+L.map(j=>`<button class="tl${B.c===j?' on':''}" data-g="c" data-v="${j}" style="background-image:url(${m.s[j]})"><i>${j+1}</i></button>`).join('')+'</div>'+(B.c==null?'':pvHtml(B.m,B.c))}
 function rNames(){$('b-n').innerHTML=NMS.map((n,i)=>chip('n',i,B.n===i,n)).join('')}
 function rExt(){$('b-x').innerHTML=EXT.map((e,i)=>chip('x',i,B.x.indexOf(i)>-1,e.n+'<small>+'+e.p+' ريال</small>')).join('')}
-function openB(pre){
+function openB(pre,editK){
  B={f:null,i:null,s:null,m:null,c:null,n:null,x:[],cu:null,cd:'',cc:'',des:null,nimg:null,fam:'',cn:''};if(pre&&typeof pre.m==='number'){B.m=pre.m;B.c=pre.c}
+ const EI=(editK!=null&&CART[editK]&&CART[editK].bs)?CART[editK]:null;if(EI){B=Object.assign({},EI.bs,{x:EI.bs.x.slice()});B.edit=editK}
  $('bm').innerHTML=`<div class="sh"><h3>صمّم ألبومك</h3><button id="b-close" aria-label="إغلاق">×</button></div><div class="sb">
  <div id="b-prog"></div>
- <div class="bs fm" data-st="0"><h4>اسم العروس</h4><input id="b-bride" value="${BR}" placeholder="اسم العروس صاحبة هذا الألبوم"></div>
+ <div class="bs fm" data-st="0"><h4>اسم العروس</h4><input id="b-bride" value="${EI?'':BR}" placeholder="اسم العروس صاحبة هذا الألبوم"></div>
  <div class="bs" data-st="0"><h4>1) شكل الألبوم</h4><div class="ch" id="b-f"></div><div id="b-fi"></div><div id="b-cu"></div><input type="file" id="b-file" accept="image/*" hidden></div>
  <div class="bs" data-st="1"><h4>2) المقاس</h4><div class="ch" id="b-s"></div></div>
  <div class="bs" data-st="2"><h4>3) الخامة ولونها</h4><div class="ch" id="b-m"></div><div id="b-c"></div></div>
@@ -279,6 +280,7 @@ function openB(pre){
  <div class="err" id="b-err"></div></div>
  <div class="bar"><span class="tot" id="b-tot"></span><span class="nb"><button class="btn sec" id="b-back" type="button">رجوع</button><button class="btn" id="b-next" type="button">التالي ←</button><button class="btn" id="b-add" type="button">أضف إلى السلة</button></span></div>`;
  rForms();rImgs();rCu();rSizes();rMats();rColors();rNames();rExt();rDz();
+ if(EI){$('b-bride').value=EI.br;$('b-names').value=EI.names||'';$('b-note').value=EI.note||'';$('bm').querySelector('h3').textContent='تعديل الألبوم '+(editK+1)}
  $('bm').classList.add('stp');goStep(0);
  $('bm').style.display='block';$('bm').scrollTop=0;lock(1)
 }
@@ -288,7 +290,7 @@ function goStep(n){
  B.st=Math.max(0,Math.min(4,n));
  document.querySelectorAll('#bm .bs[data-st]').forEach(e=>e.classList.toggle('cur',+e.dataset.st===B.st));
  $('b-prog').innerHTML='<div class="dt">'+STEPN.map((x,i)=>'<i class="'+(i<=B.st?'on':'')+'"></i>').join('')+'</div><div class="lb">الخطوة <b>'+(B.st+1)+'</b> من 5 — '+STEPN[B.st]+'</div>';
- $('b-back').style.display=B.st?'':'none';$('b-next').style.display=B.st<4?'':'none';$('b-add').style.display=B.st===4?'':'none';
+ $('b-back').style.display=B.st?'':'none';$('b-next').style.display=B.st<4?'':'none';$('b-add').style.display=B.st===4?'':'none';$('b-add').textContent=B.edit!=null?'💾 حفظ التعديل':'أضف إلى السلة';
  $('b-err').textContent='';updTot();$('bm').scrollTop=0
 }
 function stepOk(n){
@@ -305,13 +307,14 @@ function addItem(){
  const miss=[];const br=$('b-bride').value.trim();if(!br)miss.push('اسم العروس');if(B.f==null&&!B.cu)miss.push('شكل الألبوم');if(B.s==null)miss.push('المقاس');if(B.m==null)miss.push('الخامة');else if(!B.cn.trim())miss.push('لون الخامة');if(B.n==null)miss.push('طريقة الأسماء');
  if(miss.length){for(let k=0;k<4;k++)if(!stepOk(k)){goStep(k);break}$('b-err').textContent='فضلًا اختر: '+miss.join('، ');return}
  const cd=B.cu?($('b-cd')?$('b-cd').value.trim():B.cd):'';
- CART.push({br:br,cu:!!B.cu,fx:B.cu?null:B.f,fj:B.cu?null:B.i,fi:(B.cu?B.cu:(B.i!=null?IMG[SITE.collections[B.f].i[B.i]]:FORMS[B.f].img)),ct:(B.c!=null?MATS[B.m].s[B.c]:''),cc:(B.c==null?B.cn.trim():''),cn:B.cn.trim(),f:(B.cu?'شكل خاص حسب الصورة المرفقة'+(cd?' ('+cd+')':''):FORMS[B.f].n),s:SZ[B.s].n.replace('ألبوم ',''),sd:SZ[B.s].d,m:MATS[B.m].n,c:(B.c!=null?B.c+1:''),col:(B.c!=null?B.cn.trim()+' (رقم '+(B.c+1)+')':B.cn.trim()),nm:NMS[B.n],names:$('b-names').value.trim(),x:B.x.map(i=>EXT[i].n),note:$('b-note').value.trim(),des:B.nimg?null:B.des,nimg:B.nimg||null,p:itemPrice()});
+ const it={bs:(()=>{const q=Object.assign({},B);delete q.edit;delete q.st;q.x=B.x.slice();return q})(),br:br,cu:!!B.cu,fx:B.cu?null:B.f,fj:B.cu?null:B.i,fi:(B.cu?B.cu:(B.i!=null?IMG[SITE.collections[B.f].i[B.i]]:FORMS[B.f].img)),ct:(B.c!=null?MATS[B.m].s[B.c]:''),cc:(B.c==null?B.cn.trim():''),cn:B.cn.trim(),f:(B.cu?'شكل خاص حسب الصورة المرفقة'+(cd?' ('+cd+')':''):FORMS[B.f].n),s:SZ[B.s].n.replace('ألبوم ',''),sd:SZ[B.s].d,m:MATS[B.m].n,c:(B.c!=null?B.c+1:''),col:(B.c!=null?B.cn.trim()+' (رقم '+(B.c+1)+')':B.cn.trim()),nm:NMS[B.n],names:$('b-names').value.trim(),x:B.x.map(i=>EXT[i].n),note:$('b-note').value.trim(),des:B.nimg?null:B.des,nimg:B.nimg||null,p:itemPrice()};
+ if(B.edit!=null&&CART[B.edit])CART[B.edit]=it;else CART.push(it);
  BR=br;closeB();rFab();openC()
 }
 function total(){return CART.reduce((a,i)=>a+i.p,0)}
 function rCart(){
  $('cm').innerHTML=`<div class="sh"><h3>السلة</h3><button id="c-close" aria-label="إغلاق">×</button></div><div class="sb">`+
- (CART.length?CART.map((it,k)=>`<div class="ci"><button class="rm" data-r="${k}">حذف</button><b>ألبوم ${k+1} — العروس: ${it.br}</b><br>الشكل: ${fnm(it)}${it.cu?`<br><img src="${it.fi}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:10px;margin:6px 0">`:''}<br>المقاس: ${it.s} (${it.sd})<br>الخامة: ${it.m} — ${clrT(it)}<br>الأسماء: ${it.nm}${it.names?' — '+it.names:''}${it.des?' 🎨 تصميم: '+dzL(it.des):''}${it.nimg?`<br>📎 تصميم الأسماء: مرفق<br><img src="${it.nimg}" alt="" style="width:90px;height:60px;object-fit:cover;border-radius:8px;margin-top:4px">`:''}${it.x.length?'<br>إضافات: '+it.x.join('، '):''}${it.note?'<br>ملاحظات: '+it.note:''}<br><b>${money(it.p)} ريال</b></div>`).join(''):'<div class="ci">السلة فارغة</div>')+
+ (CART.length?CART.map((it,k)=>`<div class="ci"><button class="rm" data-r="${k}">حذف</button>${it.bs?`<button class="rm" data-e="${k}" style="color:var(--ac2);margin-left:14px">✏️ تعديل</button>`:''}<b>ألبوم ${k+1} — العروس: ${it.br}</b><br>الشكل: ${fnm(it)}${it.cu?`<br><img src="${it.fi}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:10px;margin:6px 0">`:''}<br>المقاس: ${it.s} (${it.sd})<br>الخامة: ${it.m} — ${clrT(it)}<br>الأسماء: ${it.nm}${it.names?' — '+it.names:''}${it.des?' 🎨 تصميم: '+dzL(it.des):''}${it.nimg?`<br>📎 تصميم الأسماء: مرفق<br><img src="${it.nimg}" alt="" style="width:90px;height:60px;object-fit:cover;border-radius:8px;margin-top:4px">`:''}${it.x.length?'<br>إضافات: '+it.x.join('، '):''}${it.note?'<br>ملاحظات: '+it.note:''}<br><b>${money(it.p)} ريال</b></div>`).join(''):'<div class="ci">السلة فارغة</div>')+
  `<div class="bs"><button class="chip" id="c-more">+ إضافة ألبوم آخر</button> <button class="chip" id="c-pdf">📄 إرسال الطلب كملف PDF</button> <button class="chip" id="c-new">🗑️ تفريغ السلة</button></div>
  <div class="bs fm"><h4>بيانات المصوّرة</h4><label>اسم المصوّرة<input id="c-n" list="phn" value="${CUS.n}" placeholder="اكتبي اسمك" autocomplete="off"></label><datalist id="phn">${(typeof PHNAMES!=='undefined'?PHNAMES:[]).map(n=>`<option value="${n}">`).join('')}</datalist><label>رقم جوال المصوّرة<input id="c-p" type="tel" inputmode="tel" value="${CUS.p}" placeholder="05xxxxxxxx"></label></div>
  <div class="err" id="c-err"></div><div style="font-size:12.5px;color:var(--mut);margin-top:8px">الأسعار تقديرية، ويؤكدها الاستديو معك بعد استلام الطلب.</div></div>
@@ -451,7 +454,7 @@ $('bm').onclick=e=>{
   return}
  if(e.target.id==='b-cu-add'){$('b-file').click();return}
  if(e.target.id==='b-cu-rm'){B.cu=null;B.cd='';rCu();rSizes();return}
- if(e.target.id==='b-close')closeB();
+ if(e.target.id==='b-close'){const ed=B.edit!=null;closeB();if(ed)openC()}
  if(e.target.id==='b-next'&&stepOk(B.st))goStep(B.st+1);
  if(e.target.id==='b-back')goStep(B.st-1);
  setTimeout(updTot,0);
@@ -459,6 +462,8 @@ $('bm').onclick=e=>{
 };
 $('cm').onclick=e=>{
  const r=e.target.closest('[data-r]');
+ const ed=e.target.closest('[data-e]');
+ if(ed){CUS.n=$('c-n').value;CUS.p=$('c-p').value;closeC();openB(null,+ed.dataset.e);return}
  if(r){CUS.n=$('c-n').value;CUS.p=$('c-p').value;CART.splice(+r.dataset.r,1);rFab();rCart();return}
  if(e.target.id==='c-close')closeC();
  if(e.target.id==='c-more'){CUS.n=$('c-n').value;CUS.p=$('c-p').value;closeC();openB()}
