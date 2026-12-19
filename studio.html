@@ -656,8 +656,10 @@ function visHtml(){
 }
 function visLoad(){const e=$('vis');if(!e)return;const draw=()=>{e.innerHTML=visHtml();e.querySelectorAll('[data-vr]').forEach(b=>b.onclick=()=>{VR=b.dataset.vr;draw()})};draw();if(!VS)api('vis_stats').then(r=>{if(r&&r.ok){VS=r;draw()}else e.innerHTML='<div class="h2">زوار الموقع</div><div class="empty">تعذّر التحميل (تأكد من تحديث Apps Script)</div>'}).catch(()=>{e.innerHTML='<div class="h2">زوار الموقع</div><div class="empty">تعذّر التحميل</div>'})}
 const NOINV=['جديد','مؤكد','ملغي'];
+const PTAG=/\s*⟦دفعات:([^⟧]*)⟧/;
+function invPays(v){const m=String(v.notes||'').match(PTAG);return m?m[1].split('|').filter(Boolean).reduce((a,x)=>a+(Number(x.split('=')[1])||0),0):(v.status==='مدفوعة'?v.total:0)}
 function invOfNo(no){return (O.invoices||[]).filter(v=>v.status!=='ملغاة'&&(v.orders||[]).indexOf(no)>-1)[0]||null}
-function invTag(g){const inv=invOfNo(g.no);if(inv)return `<span class="tg" style="background:${inv.status==='مدفوعة'?'#dff3e4;color:#1f6b35':'#fdf3d8;color:#8a6a00'}">🧾 ${esc(inv.status)}</span>`;return g.rows.some(r=>NOINV.indexOf(r.status)<0)?'<span class="tg" style="background:#eee;color:#555">غير مفوتر</span>':''}
+function invTag(g){const inv=invOfNo(g.no);if(inv)return `<span class="tg" style="background:${inv.status==='مدفوعة'?'#dff3e4;color:#1f6b35':invPays(inv)>0?'#fde6cf;color:#a14d00':'#fdf3d8;color:#8a6a00'}">🧾 ${inv.status==='مدفوعة'?'مدفوعة':invPays(inv)>0?'مدفوعة جزئيًا':'غير مدفوعة'}</span>`;return g.rows.some(r=>NOINV.indexOf(r.status)<0)?'<span class="tg" style="background:#eee;color:#555">غير مفوتر</span>':''}
 function unbilledSort_(a){return a.sort((x,y)=>(y.amt-x.amt)||(y.al-x.al))}
 function unbilled(){const m={};groups().forEach(g=>{const rows=g.rows.filter(r=>NOINV.indexOf(r.status)<0);if(!rows.length||invOfNo(g.no))return;const k=(g.ph||'').trim();if(!k)return;const e=m[k]=m[k]||{ph:k,nos:[],al:0,amt:0};e.nos.push(g.no);e.al+=rows.length;e.amt+=rows.reduce((a,r)=>a+(Number(r.price)||0),0)});return unbilledSort_(Object.values(m))}
 let UBALL=false,UBQ='';
@@ -673,7 +675,7 @@ function sumView(){
  const t=B.today,bs=B.bookings,A=O.orders,cnt=s=>A.filter(r=>r.status===s).length;
  const up=bs.filter(b=>bact(b)&&b.date>=t).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)),pend=bs.filter(b=>b.status==='بانتظار التأكيد'&&b.date>=t).length;
  const in30=up.filter(b=>fromS(b.date)-fromS(t)<=30*86400000).length,npr=A.filter(r=>!(Number(r.price)>0)&&r.status!=='ملغي').length;
- const unpaidInv=O.invoices.filter(v=>v.status==='غير مدفوعة'),invSum=unpaidInv.reduce((a,v)=>a+v.total,0);
+ const unpaidInv=O.invoices.filter(v=>v.status==='غير مدفوعة'),invSum=unpaidInv.reduce((a,v)=>a+Math.max(0,v.total-invPays(v)),0);
  const UB=unbilled();
  const ex=B.extraRate||500,bkRest=bs.filter(b=>b.status==='مؤكد'&&b.date>=t).reduce((a,b)=>a+Math.max(0,(Number(b.price)||0)+(Number(b.extra)||0)*ex-(Number(b.paid)||0)),0);
  const card=(n,l,tab,of,sub,c)=>`<div class="stat" data-go="${tab}" data-of="${of||''}" data-sub="${sub||''}" style="${c?'border-top-color:'+c:''}"><b>${n}</b><span>${l}</span></div>`;
