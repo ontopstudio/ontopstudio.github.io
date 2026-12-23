@@ -170,22 +170,30 @@ const refOf=r=>r.no+'|'+r.bride+'|'+(r.names||'')+'|'+r.form;
 function usedRefs(){const s=new Set();Object.keys(M).forEach(k=>{if(k!=='_items')M[k].d.al.forEach(a=>a.ref&&s.add(a.ref))});return s}
 function sheet(h){$('sh').innerHTML=`<div class="sh" id="shb"><div>${h}</div></div>`;$('shb').onclick=e=>{if(e.target.id==='shb')shut()}}
 const shut=()=>{$('sh').innerHTML=''};
+const isPrev=o=>o.batch==='سابق'||/^ON-[\d-]*P\d+$/.test(o.no);
+let SHOWP=false;
 async function importOpen(){
  sheet('<div class="m" style="padding:20px;text-align:center">جارٍ تحميل الطلبات...</div>');
  try{if(!O){const r=await api('admin_orders');if(!r.ok)throw 0;O=r}}catch(e){sheet('<div class="m" style="padding:20px">تعذّر تحميل الطلبات</div><div class="acts"><button class="btn o" id="mx">إغلاق</button></div>');$('mx').onclick=shut;return}
- const used=usedRefs(),src=O.orders.filter(o=>o.batch&&o.status!=='ملغي'),phs=[...new Set(src.map(o=>o.ph||'بدون اسم'))].sort((a,b)=>a.localeCompare(b,'ar'));
- if(!phs.length){sheet('<div class="m" style="padding:20px">لا توجد ألبومات مُرسلة للمصنع</div><div class="acts"><button class="btn o" id="mx">إغلاق</button></div>');$('mx').onclick=shut;return}
- sheet(`<h3 style="color:var(--ac2)">+ إضافة من الطلبات المُرسلة للمصنع</h3><select id="ip">${phs.map(p=>{const n=src.filter(o=>(o.ph||'بدون اسم')===p&&!used.has(refOf(o))).length;return `<option value="${esc(p)}">${esc(p)} — ${n} جديد</option>`}).join('')}</select><div id="il"></div><div class="acts"><button class="btn" id="iok">إضافة المحدد</button><button class="btn o" id="mx">إلغاء</button></div>`);
- $('mx').onclick=shut;
- const draw=()=>{const p=$('ip').value,rs=src.filter(o=>(o.ph||'بدون اسم')===p&&!used.has(refOf(o)));
-  if(!rs.length){$('il').innerHTML='<div class="m" style="padding:14px">كل ألبومات هذه المصورة مضافة مسبقًا ✓</div>';return}
-  const g={};rs.forEach(o=>{const k=o.no+'|'+o.batch;(g[k]=g[k]||{no:o.no,batch:o.batch,rows:[]}).rows.push(o)});
-  $('il').innerHTML=Object.values(g).map((x,gi)=>`<label class="o"><input type="checkbox" checked data-g="${gi}"><span><b>${esc(x.no)}</b> · دفعة ${esc(x.batch)} · ${x.rows.length} ألبوم<div class="m">${x.rows.map(r=>esc(namesOf(r))).join(' | ')}</div></span></label>`).join('');
-  $('il').__g=Object.values(g)};
- $('ip').onchange=draw;draw();
- $('iok').onclick=()=>{const gs=$('il').__g||[],sel=[...document.querySelectorAll('#il input:checked')].map(i=>gs[+i.dataset.g]);if(!sel.length)return alert('لا شيء محدد');
-  const ph=$('ip').value,list=[];sel.forEach(g=>g.rows.forEach(r=>list.push({ph:ph,z:sizeOf(r),n:namesOf(r),no:r.no,ref:refOf(r),p:'',s:'wf',t:''})));
-  addRows(list);shut()}}
+ const all=O.orders.filter(o=>o.batch&&o.status!=='ملغي');
+ if(!all.length){sheet('<div class="m" style="padding:20px">لا توجد ألبومات مُرسلة للمصنع</div><div class="acts"><button class="btn o" id="mx">إغلاق</button></div>');$('mx').onclick=shut;return}
+ const draw=()=>{
+  const used=usedRefs(),src=all.filter(o=>SHOWP||!isPrev(o)),hasP=all.some(isPrev),
+   phs=[...new Set(src.map(o=>o.ph||'بدون اسم'))].sort((a,b)=>a.localeCompare(b,'ar')),prev=$('ip')?$('ip').value:'';
+  sheet(`<h3 style="color:var(--ac2)">+ إضافة من الطلبات المُرسلة للمصنع</h3>${phs.length?`<select id="ip">${phs.map(p=>{const n=src.filter(o=>(o.ph||'بدون اسم')===p&&!used.has(refOf(o))).length;return `<option value="${esc(p)}"${p===prev?' selected':''}>${esc(p)} — ${n} جديد</option>`}).join('')}</select><div id="il"></div>`:'<div class="m" style="padding:14px">لا ألبومات مُرسلة منك</div>'}
+   ${hasP?`<label class="o" style="border:0"><input type="checkbox" id="sp"${SHOWP?' checked':''}><span>إظهار ما أضافته الموظفة (دفعة سابق)</span></label>`:''}
+   <div class="acts"><button class="btn" id="iok">إضافة المحدد</button><button class="btn o" id="mx">إلغاء</button></div>`);
+  $('mx').onclick=shut;if($('sp'))$('sp').onchange=()=>{SHOWP=$('sp').checked;draw()};
+  const list=()=>{const p=$('ip').value,rs=src.filter(o=>(o.ph||'بدون اسم')===p&&!used.has(refOf(o)));
+   if(!rs.length){$('il').innerHTML='<div class="m" style="padding:14px">كل ألبومات هذه المصورة مضافة مسبقًا ✓</div>';$('il').__g=[];return}
+   const g={};rs.forEach(o=>{const k=o.no+'|'+o.batch;(g[k]=g[k]||{no:o.no,batch:o.batch,rows:[]}).rows.push(o)});
+   $('il').innerHTML=Object.values(g).map((x,gi)=>`<label class="o"><input type="checkbox" ${isPrev(x.rows[0])?'':'checked'} data-g="${gi}"><span><b>${esc(x.no)}</b> · دفعة ${esc(x.batch)} · ${x.rows.length} ألبوم<div class="m">${x.rows.map(r=>esc(namesOf(r))).join(' | ')}</div></span></label>`).join('');
+   $('il').__g=Object.values(g)};
+  if($('ip')){$('ip').onchange=list;list()}
+  $('iok').onclick=()=>{if(!$('ip'))return shut();const gs=$('il').__g||[],sel=[...document.querySelectorAll('#il input:checked')].map(i=>gs[+i.dataset.g]);if(!sel.length)return alert('لا شيء محدد');
+   const ph=$('ip').value,list2=[];sel.forEach(g=>g.rows.forEach(r=>list2.push({ph:ph,z:sizeOf(r),n:namesOf(r),no:r.no,ref:refOf(r),p:'',s:'wf',t:''})));
+   addRows(list2);shut()}};
+ draw()}
 /* ---------- تشغيل ---------- */
 (function(){let c='';try{c=localStorage.getItem('icode')||''}catch(e){}
  if(c&&URL_){CODE=c;loadAll().then(()=>{start()}).catch(()=>{CODE='';login()})}else login()})();
