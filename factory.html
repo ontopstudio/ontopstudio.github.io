@@ -122,7 +122,7 @@ function render(){
  <div class="acts"><button class="btn" id="imp">+ إضافة من الطلبات</button><button class="btn o" id="man">+ ألبوم يدوي</button></div></div>
  <div class="box"><h3>🖨 طلبات المطبعة</h3><div class="sc"><table class="t" style="min-width:560px"><thead><tr><th>نوع الطلب</th><th>العدد</th><th>السعر</th><th>الحالة</th><th>ملاحظات</th><th class="noprint"></th></tr></thead><tbody>${prs}</tbody></table></div>
  <div class="acts"><button class="btn" id="addp">+ طلب مطبعة</button></div></div>
- <div class="box"><h3>🧮 الملخص</h3><div class="sum"><div><span>إجمالي طلبات المطبعة</span><span>${mny(T.psum)}</span></div><div><span>إجمالي الألبومات (${T.ac} ألبوم)</span><span>${mny(T.asum)}</span></div><div class="g"><span>الإجمالي الكلي</span><span>${mny(T.all)}</span></div> <div class="acts"><button class="btn o" id="delm" style="color:#c0392b">حذف هذا الشهر</button></div></div>
+ <div class="box"><h3>🧮 الملخص</h3><div class="sum"><div><span>إجمالي طلبات المطبعة</span><span>${mny(T.psum)}</span></div><div><span>إجمالي الألبومات (${T.ac} ألبوم)</span><span>${mny(T.asum)}</span></div><div class="g"><span>الإجمالي الكلي</span><span>${mny(T.all)}</span></div> </div><div class="acts"><button class="btn o" id="delm" style="color:#c0392b">حذف هذا الشهر</button></div></div>
  ${invBox()}`;
  wire()}
 const itemOpts=cur=>{const l=ITEMS.slice();if(cur&&l.indexOf(cur)<0)l.push(cur);return '<option value="">— اختر —</option>'+l.map(x=>`<option${x===cur?' selected':''}>${esc(x)}</option>`).join('')+'<option value="__new">+ بند جديد...</option>'};
@@ -232,11 +232,11 @@ function invBox(){
  ${(v.pays||[]).map((p,k)=>`<div class="pay"><span>💵 ${esc(p.d)} — <b>${mny(p.a)}</b> ريال${p.n?' · '+esc(p.n):''}</span><button class="x" data-ipd="${esc(v.no)}|${k}">✕</button></div>`).join('')}
  <div class="acts"><button class="btn s" data-ipay="${esc(v.no)}">+ دفعة</button><button class="btn s o" data-ipdf="${esc(v.no)}">📄 PDF</button><button class="btn s o" data-icx="${esc(v.no)}" style="color:#c0392b">إلغاء الفاتورة</button></div></div>`}).join('');
  return `<div class="box" id="invbox"><h3>🧾 فواتير المصنع</h3><div class="m">غير مفوتر (مسعّر): <b>${U.al.length}</b> ألبوم · ${mny(as)} ريال — بنود مطبعة <b>${U.pr.length}</b> · ${mny(ps)} ريال</div>
- <div class="acts"><button class="btn" id="inew"${U.al.length+U.pr.length?'':' disabled style="opacity:.5"'}>+ إصدار فاتورة جديدة</button></div>${cards||'<div class="m" style="padding:10px 0">لا فواتير صادرة بعد</div>'}</div>`}
+ <div class="acts"><button class="btn" id="inew"${U.al.length+U.pr.length?'':' disabled style="opacity:.5"'}>+ إصدار فاتورة جديدة</button><button class="btn o" id="iman">+ فاتورة بمبلغ يدوي</button></div>${U.al.length+U.pr.length?'':'<div class="m">«إصدار فاتورة جديدة» يلزمه ألبومات أو بنود مسعّرة. للفاتورة التي لا تريد ربطها بالأسعار استخدم «فاتورة بمبلغ يدوي».</div>'}${cards||'<div class="m" style="padding:10px 0">لا فواتير صادرة بعد</div>'}</div>`}
 function refreshInv(){const e=$('invbox');if(!e)return;e.outerHTML=invBox();wireInv()}
 const invOf=no=>INV.list.find(v=>v.no===no);
 function wireInv(){
- if($('inew'))$('inew').onclick=invNew;
+ if($('inew'))$('inew').onclick=invNew;if($('iman'))$('iman').onclick=invManual;
  document.querySelectorAll('[data-ipay]').forEach(b=>b.onclick=()=>invPay(b.dataset.ipay));
  document.querySelectorAll('[data-ipdf]').forEach(b=>b.onclick=()=>invOpen(b.dataset.ipdf));
  document.querySelectorAll('[data-icx]').forEach(b=>b.onclick=()=>invCancel(b.dataset.icx));
@@ -256,6 +256,14 @@ function invNew(){
   const touched=new Set();al.forEach(o=>{o.a.inv=no;touched.add(o.k)});pr.forEach(o=>{o.x.inv=no;touched.add(o.k)});
   INV.list.push({no:no,date:$('idt').value||todayIso(),ac:al.length,asum:asum,psum:psum,all:asum+psum,lines:pr.map(o=>({a:o.x.i,q:o.x.q===''||o.x.q==null?'':String(o.x.q),p:+o.x.p})),pays:[]});
   touched.forEach(k=>touch(k));touch('_inv');shut();render();invOpen(no)}}
+function invManual(){
+ const t=parseFloat(prompt('إجمالي الفاتورة (ريال)'));if(!(t>0))return;
+ const n=parseInt(prompt('عدد الألبومات في الفاتورة (اتركه فارغًا إن لم يكن له معنى)','')||'0',10)||0,note=(prompt('وصف الفاتورة (اختياري)','')||'').trim();
+ const dp=parseFloat(prompt('المدفوع حتى الآن (اتركه 0 إن لم يُسدَّد شيء)','0'))||0;
+ INV.seq=(INV.seq||0)+1;const no='F-'+String(INV.seq).padStart(3,'0');
+ const v={no:no,date:todayIso(),ac:n,asum:n?t:0,psum:0,all:t,lines:n?[]:[{a:note||'حساب المصنع',q:'',p:t}],pays:[],man:1,note:note};
+ if(dp>0)v.pays.push({d:todayIso(),a:Math.min(dp,t),n:'دفعة سابقة'});
+ INV.list.push(v);touch('_inv');refreshInv()}
 function invPay(no){
  const v=invOf(no);if(!v)return;const rem=Math.max(0,v.all-invPaid(v));
  const a=parseFloat(prompt('مبلغ الدفعة (ريال) — المتبقي '+mny(rem),rem||''));if(!(a>0))return;
