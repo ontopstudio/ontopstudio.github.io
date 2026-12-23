@@ -100,7 +100,7 @@ function isLate(g){const open=g.rows.some(r=>['تم التسليم','ملغي','
 function render(){
  const nbox=O.orders.filter(o=>o.status==='معتمد').length,npr=O.orders.filter(r=>!(Number(r.price)>0)&&r.status!=='ملغي').length;
  const T=[['orders','📋','الطلبات','','#2f6db5'],['fac','🏭','المصنع',nbox,'#b5651d'],['phs','👩‍🎨','المصوّرات','','#8a5cb5'],['pr','💰','الأسعار',npr,'#2e9b4e'],['book','📅','حنان','','#c0607f'],['sum','📊','ملخص','','#2f4160']];
- $('app').innerHTML=`<header><h1>🗂 لوحة الاستديو</h1><div class="hb"><a href="invoice.html">🧾 الفواتير</a><button id="rf">↻ تحديث</button><button id="lo">خروج</button></div></header><div class="w"><div class="tabs main">${T.map(t=>`<button data-t="${t[0]}" class="${TAB===t[0]?'on':''}" style="--c:${t[4]}"><i>${t[1]}</i>${t[2]}${t[3]?' ('+t[3]+')':''}</button>`).join('')}</div><div id="body"></div></div>`;
+ $('app').innerHTML=`<header><h1>🗂 لوحة الاستديو</h1><div class="hb"><a href="invoice.html">🧾 الفواتير</a><a href="factory.html">🏭 المصنع</a><button id="rf">↻ تحديث</button><button id="lo">خروج</button></div></header><div class="w"><div class="tabs main">${T.map(t=>`<button data-t="${t[0]}" class="${TAB===t[0]?'on':''}" style="--c:${t[4]}"><i>${t[1]}</i>${t[2]}${t[3]?' ('+t[3]+')':''}</button>`).join('')}</div><div id="body"></div></div>`;
  $('rf').onclick=refresh;$('lo').onclick=()=>{try{localStorage.removeItem('icode')}catch(e){}CODE='';login()};
  document.querySelectorAll('.tabs.main button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;render()});
  TAB==='orders'?ordersView():TAB==='fac'?facView():TAB==='phs'?phsView():TAB==='pr'?prView():TAB==='book'?bookView():sumView()
