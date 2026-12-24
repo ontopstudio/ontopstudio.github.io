@@ -89,7 +89,7 @@ function login(){
  $('g').onclick=tryLogin;$('c').onkeydown=e=>{if(e.key==='Enter')tryLogin()}}
 async function tryLogin(){
  CODE=$('c').value.trim();if(!CODE)return;$('e').textContent='جارٍ التحقق...';
- try{await loadAll();try{localStorage.setItem('icode',CODE)}catch(e){}start()}
+ try{await loadAll();try{localStorage.setItem('icode',CODE)}catch(e){}start();reconcile()}
  catch(e){$('e').textContent=String(e.message)==='auth'?'رمز غير صحيح (يلزم رمز الاستديو)':'تعذّر الدخول — تأكد من نشر نسخة Apps Script الأخيرة'}}
 function start(){const ks=mks();if(!ks.length){const h=hijriNow(),k=mkey(h[0],h[1]);M[k]={ver:0,d:newDoc()};touch(k);CUR=k}else if(!CUR||!M[CUR])CUR=ks[0];render()}
 /* ---------- الحسابات ---------- */
@@ -129,10 +129,10 @@ const itemOpts=cur=>{const l=ITEMS.slice();if(cur&&l.indexOf(cur)<0)l.push(cur);
 function phNames(){const s=new Set();Object.keys(M).forEach(k=>{if(isMk(k))M[k].d.al.forEach(a=>a.ph&&s.add(a.ph))});if(O)O.orders.forEach(o=>o.batch&&o.ph&&s.add(o.ph));return [...s].sort((a,b)=>a.localeCompare(b,'ar'))}
 function wire(){
  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{CUR=b.dataset.m;render()});
- $('nm').onclick=newMonth;$('rf').onclick=async()=>{setSt('جارٍ التحديث...');try{await loadAll();if(!M[CUR]||M[CUR].d.del)CUR=mks()[0]||CUR;setSt('✓ محدّث');render()}catch(e){setSt('تعذّر التحديث',true)}};
+ $('nm').onclick=newMonth;$('rf').onclick=async()=>{setSt('جارٍ التحديث...');try{await loadAll();if(!M[CUR]||M[CUR].d.del)CUR=mks()[0]||CUR;setSt('✓ محدّث');render();reconcile()}catch(e){setSt('تعذّر التحديث',true)}};
  $('pr').onclick=()=>window.print();$('imp').onclick=importOpen;$('man').onclick=manualAdd;$('addp').onclick=()=>{M[CUR].d.pr.push({i:'',q:1,p:'',s:'wf',t:''});touch(CUR);render()};wireInv();$('delm').onclick=delMonth;
  const d=M[CUR].d;
- document.querySelectorAll('[data-f]').forEach(e=>{const ev=e.tagName==='SELECT'?'onchange':'oninput';e[ev]=()=>{const a=d.al[+e.dataset.i],f=e.dataset.f;if(f==='p')a.p=e.value===''?'':+e.value;else if(f==='s'){a.s=e.value;touch(CUR);return render()}else a[f]=e.value;touch(CUR);if(f==='p')sumLive()}});
+ document.querySelectorAll('[data-f]').forEach(e=>{const ev=e.tagName==='SELECT'?'onchange':'oninput';e[ev]=()=>{const a=d.al[+e.dataset.i],f=e.dataset.f;if(f==='p')a.p=e.value===''?'':+e.value;else if(f==='s'){const nv=e.value;albStatus(a,nv).then(ok=>{if(ok){a.s=nv;touch(CUR)}render()});return}else a[f]=e.value;touch(CUR);if(f==='p')sumLive()}});
  document.querySelectorAll('[data-pf]').forEach(e=>{const ev=e.tagName==='SELECT'?'onchange':'oninput';e[ev]=()=>{const a=d.pr[+e.dataset.i],f=e.dataset.pf;
   if(f==='i'&&e.value==='__new'){const n=(prompt('اسم البند الجديد')||'').trim();if(n){if(ITEMS.indexOf(n)<0){ITEMS.push(n);touch('_items')}a.i=n}return render()}
   if(f==='p'||f==='q')a[f]=e.value===''?'':+e.value;else if(f==='s'){a.s=e.value;touch(CUR);return render()}else a[f]=e.value;touch(CUR);if(f==='p')sumLive()}});
@@ -163,6 +163,32 @@ function addRows(list){
   let at=-1;for(let i=d.al.length-1;i>=0;i--)if(d.al[i].ph===a.ph){at=i;break}
   if(at<0)d.al.push(a);else d.al.splice(at+1,0,a)});
  touch(CUR);render()}
+/* ---------- الربط مع صفحة الاستديو (وصل البوكس) ---------- */
+const STG=["جديد","مؤكد","معتمد","في المصنع","تم الاستلام","معالجة الصور","طباعة","تركيب","جاهز للتسليم","أُبلغت المصورة","تم التسليم","ملغي"];
+const sgi=x=>STG.indexOf(x),RCV=STG.indexOf('تم الاستلام');
+async function loadOrders(force){if(O&&!force)return O;const r=await api('admin_orders');if(!r.ok)throw new Error('orders');O=r;return O}
+const findOrd=a=>a.ref&&O?O.orders.find(o=>o.status!=='ملغي'&&refOf(o)===a.ref):null;
+async function albStatus(a,val){
+ if(!a.ref)return true;
+ try{await loadOrders(true)}catch(e){alert('تعذّر الاتصال بصفحة الطلبات — لم يتغير شيء. حاول مرة أخرى.');return false}
+ const o=findOrd(a);if(!o)return true;
+ const cur=sgi(o.status);
+ if(val==='rc'){
+  if(cur>=RCV)return true;
+  if(!confirm('تأكيد: يُعلَّم «وصل البوكس» في صفحة الاستديو ويظهر للموظفة؟'))return false;
+  const r=await api('stage_set',{items:o.row+':'+o.no,stage:'تم الاستلام'});if(!r.ok){alert(r.error||'تعذّر الحفظ في صفحة الاستديو');return false}
+  o.status='تم الاستلام';return true}
+ if(cur>RCV){alert('هذا الألبوم بدأت معالجته عند الموظفة ('+o.status+')، لا يمكن إرجاعه إلى «في المصنع».');return false}
+ if(cur===RCV){
+  if(!confirm('يرجع البوكس «في المصنع» في صفحة الاستديو ويختفي عن الموظفة. موافق؟'))return false;
+  const r=await api('stage_set',{items:o.row+':'+o.no,stage:'في المصنع'});if(!r.ok){alert(r.error||'تعذّر الحفظ في صفحة الاستديو');return false}
+  o.status='في المصنع'}
+ return true}
+async function reconcile(){
+ try{await loadOrders(true)}catch(e){return}
+ let n=0;const ks=new Set();
+ mks().forEach(k=>M[k].d.al.forEach(a=>{if(a.ref&&a.s!=='rc'){const o=findOrd(a);if(o&&sgi(o.status)>=RCV){a.s='rc';n++;ks.add(k)}}}));
+ if(n){ks.forEach(k=>touch(k));setSt('✓ تحدّث '+n+' ألبوم كواصل من صفحة الاستديو');render()}}
 /* ---------- الإضافة من الطلبات ---------- */
 const sizeLabel=size=>String(size||'').replace(/\s*\(.*\)\s*$/,'').trim();
 const isUSB=r=>/يوسبي|USB/i.test(r.ext||'');
@@ -194,7 +220,7 @@ async function importOpen(){
    $('il').__g=Object.values(g)};
   if($('ip')){$('ip').onchange=list;list()}
   $('iok').onclick=()=>{if(!$('ip'))return shut();const gs=$('il').__g||[],sel=[...document.querySelectorAll('#il input:checked')].map(i=>gs[+i.dataset.g]);if(!sel.length)return alert('لا شيء محدد');
-   const ph=$('ip').value,list2=[];sel.forEach(g=>g.rows.forEach(r=>list2.push({ph:ph,z:sizeOf(r),n:namesOf(r),no:r.no,ref:refOf(r),p:'',s:'wf',t:''})));
+   const ph=$('ip').value,list2=[];sel.forEach(g=>g.rows.forEach(r=>list2.push({ph:ph,z:sizeOf(r),n:namesOf(r),no:r.no,ref:refOf(r),p:'',s:sgi(r.status)>=RCV?'rc':'wf',t:''})));
    addRows(list2);shut()}};
  draw()}
 
@@ -306,6 +332,6 @@ async function invOpen(no){
  }catch(e){sheet('<div class="m" style="padding:20px">تعذّر إنشاء الفاتورة</div><div class="acts"><button class="btn o" id="mx">إغلاق</button></div>');$('mx').onclick=shut}}
 /* ---------- تشغيل ---------- */
 (function(){let c='';try{c=localStorage.getItem('icode')||''}catch(e){}
- if(c&&URL_){CODE=c;loadAll().then(()=>{start()}).catch(()=>{CODE='';login()})}else login()})();
+ if(c&&URL_){CODE=c;loadAll().then(()=>{start();reconcile()}).catch(()=>{CODE='';login()})}else login()})();
 window.addEventListener('beforeunload',e=>{if(Object.keys(DIRTY).length){e.preventDefault();e.returnValue=''}});
 </script></body></html>
