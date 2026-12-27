@@ -881,6 +881,7 @@ document.addEventListener('click',e=>{if(e.target.id==='bk-my')bkMy()});
 #axI{display:flex;gap:8px;padding:9px 12px calc(9px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--ln);background:var(--card)}
 #axT{flex:1;min-width:0;font:16px 'Tajawal',system-ui,sans-serif;padding:9px 13px;border:1.5px solid var(--ln);border-radius:99px;background:var(--bg);color:var(--tx)}
 #axI button{border:0;background:var(--ac);color:#fff;border-radius:99px;padding:0 18px;font:700 14.5px 'Tajawal',system-ui,sans-serif;cursor:pointer}
+.axfb{display:flex;align-items:center;gap:6px;margin-top:9px;font-size:12.5px;color:var(--mut)}.axfb button{border:1px solid var(--ln);background:var(--bg);border-radius:99px;padding:1px 10px;cursor:pointer;font-size:14px;line-height:1.6}
 @media (prefers-reduced-motion:reduce){#axF,#axF .axlid{animation:none}.axty i{animation:none}}
 @media (min-width:700px){#axP{inset-inline-end:20px;bottom:20px}#axF{inset-inline-end:18px}}
 </style>
@@ -1013,18 +1014,47 @@ add('price',[['سعر',2],['اسعار',2],['كم',1],['بكم',2],['تكلفه'
 add('session',[['سعر الجلسه',7],['سعر جلسه',7],['سعر التصوير',5],['كم التصوير',5],['كم الجلسه',6],['تسعير الجلسه',7],['جلسه التصوير',5]],()=>({h:'📷 سعر جلسة التصوير <b>يختلف حسب الاحتياج</b>، وتُسعَّر من قِبل خدمة العملاء.<br>أرسل لنا نوع الجلسة وسنرد عليك بالسعر.',b:[waBtn('💬 اسأل عن السعر','أرغب بالسؤال عن سعر جلسة تصوير'),B('📷 خدمات الاستديو',{q:'ما خدمات الاستديو؟'})]}));
 
 /* ===== المطابقة ===== */
+/* ===== أجوبة يضيفها الاستديو (يتعلّم منها المساعد) ===== */
+const STOP=new Set(['هل','عندكم','عندك','ابغي','ابي','كم','وين','ايش','وش','ممكن','لو','في','من','الي','الى','على','عن','هذا','هذي','ذا','مع','او','ما','انتم','انت','تقدرون','فيه','يوجد']);
+const toks=t=>nz(t).split(' ').filter(w=>w.length>=3&&!STOP.has(w));
+let CUS=[],cusP=null;
+const prepCus=x=>({q:nz(x.q),qt:toks(x.q),kw:String(x.kw||'').split(/[،,\n]/).map(nz).filter(Boolean),a:String(x.a||'')});
+function setCus(a){CUS=(a||[]).map(prepCus)}
+function ensureCus(){
+ if(cusP)return cusP;
+ cusP=new Promise(res=>{
+  try{if(typeof SHEET_URL==='undefined'||!SHEET_URL||typeof jp!=='function')return res();
+   jp({action:'qa_cfg'}).then(r=>{if(r&&r.ok&&Array.isArray(r.items))setCus(r.items);res()}).catch(()=>res())}catch(e){res()}});
+ return cusP}
+function cusMatch(qn){
+ const t=' '+qn+' ';let best=null,bs=0;
+ for(const c of CUS){let s=0;
+  if(c.q&&c.q===qn)s=100;
+  else{for(const k of c.kw)if(t.indexOf(k)>-1)s+=7;
+   if(c.qt.length>=2){const n=c.qt.filter(w=>t.indexOf(w)>-1).length;if(n>=2&&n/c.qt.length>=0.75)s+=12}
+   else if(c.qt.length===1&&t.indexOf(c.qt[0])>-1)s+=5}
+  if(s>bs){bs=s;best=c}}
+ return best?{c:best,s:bs}:null}
 function route(q){
- const t=' '+nz(q)+' ';let best=null,bs=0;
+ const qn=nz(q),t=' '+qn+' ';let best=null,bs=0;
  for(const it of K){let s=0;for(const [k,w] of it.kw){if(k&&t.indexOf(k)>-1)s+=w}
   if(s>bs){bs=s;best=it}}
- if(best&&bs>=3)return{it:best,r:best.fn(nz(q))};
+ const cm=cusMatch(qn);
+ if(cm&&cm.s>=7&&cm.s>=bs)return{it:{id:'custom'},r:{h:esc(cm.c.a).replace(/\n/g,'<br>'),b:[waBtn('💬 تواصل معنا','مرحبًا، لدي استفسار: '+q)]}};
+ if(best&&bs>=3)return{it:best,r:best.fn(qn)};
  return null}
+/* تسجيل بلا بيانات شخصية: سؤال بلا جواب، أو 👎 */
+const LOGGED={};
+function logQ(kind,q,id){
+ try{if(typeof SHEET_URL==='undefined'||!SHEET_URL)return;if(typeof TOFF!=='undefined'&&TOFF)return;
+  const k=kind+'|'+nz(q);if(LOGGED[k])return;LOGGED[k]=1;
+  fetch(SHEET_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'qa',k:kind,q:String(q).slice(0,150),i:id||''})}).catch(()=>{})}catch(e){}}
 
 /* ===== الواجهة ===== */
 let cur='on',greeted=false,busy=false;
 function setChar(c){cur=c;$$('axFi').src=IMG[c];$$('axHi').src=IMG[c];$$('axF').classList.toggle('top',c==='top')}
 function scrollEnd(){const m=$$('axM');m.scrollTop=m.scrollHeight}
-function addMsg(html,who,ch,btns){
+function addMsg(html,who,ch,btns,meta){
  const m=document.createElement('div');m.className='axm '+(who==='u'?'u':'b');
  let s='';if(who!=='u')s+='<img class="axa" alt="" src="'+IMG[ch||'on']+'">';
  s+='<div class="axt">'+html;
@@ -1032,16 +1062,17 @@ function addMsg(html,who,ch,btns){
   if(b.u)return'<a class="axbtn'+(b.p?' p':'')+'" target="_blank" rel="noopener" href="'+esc(b.u)+'">'+esc(b.t)+'</a>';
   const d=b.f?'data-f="'+b.f+'"':b.s?'data-s="'+b.s+'"':'data-q="'+esc(b.q)+'"';
   return'<button type="button" class="axbtn'+(b.p?' p':'')+'" '+d+'>'+esc(b.t)+'</button>'}).join('')+'</div>'}
+ if(meta)s+='<div class="axfb" data-q="'+esc(meta.q)+'" data-i="'+esc(meta.i)+'"><span>هل كان الجواب مفيدًا؟</span><button type="button" data-fb="up" aria-label="مفيد">👍</button><button type="button" data-fb="dn" aria-label="غير مفيد">👎</button></div>';
  s+='</div>';m.innerHTML=s;$$('axM').appendChild(m);scrollEnd();return m}
 function ask(q){
  q=String(q||'').trim();if(!q||busy)return;busy=true;
  addMsg(esc(q),'u');
  const ty=addMsg('<div class="axty"><i></i><i></i><i></i></div>','b',cur);
- setTimeout(()=>{
-  ty.remove();let res=route(q),ch='on',h,b;
-  if(res){h=res.r.h;b=res.r.b;if(res.it.top)ch='top'}
-  else{h='ما قدرت أفهم سؤالك تمامًا 🙏 تقدر تختار من الأسئلة السريعة، أو تراسل خدمة العملاء عبر واتساب وبنرد عليك.';b=[waBtn('💬 اسأل خدمة العملاء','مرحبًا، لدي استفسار: '+q)]}
-  setChar(ch);addMsg(h,'b',ch,b);busy=false},420)}
+ Promise.all([new Promise(r=>setTimeout(r,420)),Promise.race([ensureCus(),new Promise(r=>setTimeout(r,2500))])]).then(()=>{
+  ty.remove();let res=route(q),ch='on',h,b,meta=null;
+  if(res){h=res.r.h;b=res.r.b;if(res.it.top)ch='top';if(['greet','thanks','price'].indexOf(res.it.id)<0)meta={q:q,i:res.it.id}}
+  else{h='ما قدرت أفهم سؤالك تمامًا 🙏 تقدر تختار من الأسئلة السريعة، أو تراسل خدمة العملاء عبر واتساب وبنرد عليك.';b=[waBtn('💬 اسأل خدمة العملاء','مرحبًا، لدي استفسار: '+q)];logQ('miss',q)}
+  setChar(ch);addMsg(h,'b',ch,b,meta);busy=false})}
 const CH=[['📍 وين موقعكم؟'],['🕒 هل أنتم مفتوحون الآن؟'],['🪪 هل عندكم تصوير أحوال؟'],['👥 تصورون رجال ونساء؟'],['💍 كم أسعار الباقات؟'],['📚 كم أسعار الألبومات؟'],['🛍 كيف أطلب ألبوم؟'],['⏳ كم مدة تجهيز الألبوم؟'],['🚚 هل يوجد توصيل؟'],['💳 ما طرق الدفع؟'],['🎓 هل عندكم دورات تصوير؟'],['🖨️ ما خدمات المطبعة؟']];
 $$('axC').innerHTML=CH.map(c=>'<button type="button">'+c[0]+'</button>').join('');
 const FN={
@@ -1052,7 +1083,7 @@ const FN={
  portal:()=>{let a=false;try{a=!!AUTH}catch(e){}if(a){const f=$$('fab');if(f)f.click()}else if(typeof openL==='function')openL()},
  myorders:()=>{let a=false;try{a=!!AUTH}catch(e){}if(a){const f=$$('mob');if(f)f.click()}else if(typeof openL==='function')openL()}
 };
-function openP(){$$('axP').hidden=false;$$('axF').style.display='none';hideB();
+function openP(){ensureCus();$$('axP').hidden=false;$$('axF').style.display='none';hideB();
  if(!greeted){greeted=true;setChar('on');addMsg('هلا والله 👋 أنا «<b>أون</b>»، مساعد استديو ONTOP.<br>اسألني عن الأسعار والباقات والألبومات والخدمات، أو اختر من الأسئلة السريعة 👇','b','on')}
  setTimeout(()=>{scrollEnd();$$('axT').focus({preventScroll:true})},50)}
 function closeP(){$$('axP').hidden=true;$$('axF').style.display='';setChar('on')}
@@ -1064,14 +1095,18 @@ $$('axX').addEventListener('click',closeP);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$$('axP').hidden)closeP()});
 $$('axI').addEventListener('submit',e=>{e.preventDefault();const t=$$('axT');const v=t.value;t.value='';ask(v)});
 $$('axC').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent.replace(/^[^\u0600-\u06FF]+/,''))});
-$$('axM').addEventListener('click',e=>{const b=e.target.closest('button[data-f],button[data-s],button[data-q]');if(!b)return;
+$$('axM').addEventListener('click',e=>{const fb=e.target.closest('button[data-fb]');if(fb){const row=fb.parentNode,q=row.dataset.q,i=row.dataset.i;
+  if(fb.dataset.fb==='up'){row.innerHTML='<span>سعدت بخدمتك 🌷</span>'}
+  else{logQ('down',q,i);row.outerHTML='<div class="axbs"><span class="axs" style="margin:0">شكرًا لملاحظتك 🙏 راح نراجع الجواب.</span><a class="axbtn p" target="_blank" rel="noopener" href="'+esc(wa('مرحبًا، لدي استفسار: '+q))+'">💬 اسأل خدمة العملاء</a></div>'}
+  return}
+ const b=e.target.closest('button[data-f],button[data-s],button[data-q]');if(!b)return;
  if(b.dataset.q){ask(b.dataset.q);return}
  closeP();
  if(b.dataset.f){setTimeout(()=>{const f=FN[b.dataset.f];if(f)f()},60)}
  else if(b.dataset.s){setTimeout(()=>{const el=document.querySelector(b.dataset.s);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},60)}});
 setChar('on');
 try{if(!sessionStorage.getItem('axb')){bt1=setTimeout(()=>{showB();try{sessionStorage.setItem('axb','1')}catch(e){}},5000)}}catch(e){bt1=setTimeout(showB,5000)}
-window.__AX={route,status,statusLine,ask};
+window.__AX={route,status,statusLine,ask,setCus};
 })();
 </script>
 

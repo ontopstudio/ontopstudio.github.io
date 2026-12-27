@@ -35,7 +35,7 @@ header h1{font-size:17px}header button,header a{background:rgba(255,255,255,.18)
 .sheet label{display:block;font-size:13.5px;margin-top:10px}.sheet input,.sheet select,.sheet textarea{width:100%;padding:9px 10px;border:1.5px solid var(--ln);border-radius:10px;background:var(--card);margin-top:4px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.blk2{border:1.5px solid var(--ln);border-radius:14px;padding:10px;margin-top:12px;background:var(--card)}
 .btn2{border:1.5px solid var(--ln);background:var(--bg);border-radius:10px;padding:8px 14px;cursor:pointer;font-size:14px;font-family:inherit}.btn2[disabled]{opacity:.5}
-header h1{white-space:nowrap}.hb{display:flex;gap:6px;flex-wrap:nowrap}.hb a,.hb button{margin:0!important;padding:5px 10px!important;font-size:13px!important;white-space:nowrap}
+header{flex-wrap:wrap;row-gap:8px}header h1{white-space:nowrap}.hb{display:flex;gap:6px;flex-wrap:wrap}.hb a,.hb button{margin:0!important;padding:5px 10px!important;font-size:13px!important;white-space:nowrap}
 .tabs.main{flex-wrap:nowrap;gap:5px;margin-bottom:10px}.tabs.main button{flex:1 1 0;min-width:0;padding:6px 1px;font-size:11.5px;line-height:1.35;font-weight:700;background:#fff;color:var(--c);border:1.5px solid var(--c);border-radius:12px}.tabs.main button.on{background:var(--c);color:#fff}.tabs.main button i{display:block;font-style:normal;font-size:17px;line-height:1.2}
 .chips.st button{border-color:var(--c);color:var(--c);background:#fff;padding:3px 10px;font-size:13px}.chips.st button.on{background:var(--c);color:#fff}
 .bar2.one{flex-wrap:nowrap}.bar2.one input{flex:2;min-width:0}.bar2.one select{flex:1;min-width:0}.bar2.one button{flex:none;padding:8px 10px;border:1.5px solid var(--ln);border-radius:10px;background:var(--card);cursor:pointer;font-size:13px}
@@ -81,7 +81,7 @@ function jp(params){return new Promise((res,rej)=>{
  s.src=URL_+(URL_.indexOf('?')>-1?'&':'?')+q+'&callback='+cb;document.body.appendChild(s)})}
 const api=(a,p)=>jp(Object.assign({action:a,code:CODE},p||{}));
 async function loadAll(){const [o,b]=await Promise.all([api('admin_orders'),api('admin_list')]);if(!o.ok||!b.ok)return false;O=o;B=b;if(!YM){const a=b.today.split('-');YM={y:+a[0],m:+a[1]-1}}return true}
-async function refresh(){PHL=null;VS=null;try{if(await loadAll()){render();return true}}catch(e){}alert('تعذّر التحديث');return false}
+async function refresh(){PHL=null;VS=null;QAL=null;try{if(await loadAll()){render();return true}}catch(e){}alert('تعذّر التحديث');return false}
 function login(){
  $('app').innerHTML=`<header><h1>🗂 لوحة الاستديو</h1></header><div class="login"><div style="font-size:38px">🗂</div><h2 style="font-size:19px;color:var(--ac2)">دخول الاستديو</h2><input id="c" type="password" placeholder="رمز الاستديو" autocomplete="off"><div class="err" id="e">${URL_?'':'لم يُربط الموقع بجدول قوقل بعد'}</div><button class="btn" id="g" style="width:100%">دخول</button></div>`;
  $('g').onclick=tryLogin;$('c').onkeydown=e=>{if(e.key==='Enter')tryLogin()}
@@ -99,11 +99,12 @@ function gStatus(g){const s=[...new Set(g.rows.map(r=>r.status||'جديد'))];re
 function isLate(g){const open=g.rows.some(r=>['تم التسليم','ملغي','أُبلغت المصورة'].indexOf(r.status)<0);return open&&g.ts&&(Date.now()-g.ts)/86400000>LATE_DAYS}
 function render(){
  const nbox=O.orders.filter(o=>o.status==='معتمد').length,npr=O.orders.filter(r=>!(Number(r.price)>0)&&r.status!=='ملغي').length;
- const T=[['orders','📋','الطلبات','','#2f6db5'],['fac','🏭','المصنع',nbox,'#b5651d'],['phs','👩‍🎨','المصوّرات','','#8a5cb5'],['pr','💰','الأسعار',npr,'#2e9b4e'],['book','📅','حنان','','#c0607f'],['sum','📊','ملخص','','#2f4160']];
+ const T=[['orders','📋','الطلبات','','#2f6db5'],['fac','🏭','المصنع',nbox,'#b5651d'],['phs','👩‍🎨','المصوّرات','','#8a5cb5'],['pr','💰','الأسعار',npr,'#2e9b4e'],['book','📅','حنان','','#c0607f'],['qa','🤖','المساعد',qaN()||'','#7a5cb5'],['sum','📊','ملخص','','#2f4160']];
  $('app').innerHTML=`<header><h1>🗂 لوحة الاستديو</h1><div class="hb"><a href="invoice.html">🧾 الفواتير</a><a href="factory.html">🏭 المصنع</a><button id="rf">↻ تحديث</button><button id="lo">خروج</button></div></header><div class="w"><div class="tabs main">${T.map(t=>`<button data-t="${t[0]}" class="${TAB===t[0]?'on':''}" style="--c:${t[4]}"><i>${t[1]}</i>${t[2]}${t[3]?' ('+t[3]+')':''}</button>`).join('')}</div><div id="body"></div></div>`;
  $('rf').onclick=refresh;$('lo').onclick=()=>{try{localStorage.removeItem('icode')}catch(e){}CODE='';login()};
  document.querySelectorAll('.tabs.main button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;render()});
- TAB==='orders'?ordersView():TAB==='fac'?facView():TAB==='phs'?phsView():TAB==='pr'?prView():TAB==='book'?bookView():sumView()
+ TAB==='orders'?ordersView():TAB==='fac'?facView():TAB==='phs'?phsView():TAB==='pr'?prView():TAB==='book'?bookView():TAB==='qa'?qaView():sumView();
+ if(QAL===null&&TAB!=='qa')qaLoad()
 }
 /* =============== المصنع: سجل الألبومات + الدفعات + PDF =============== */
 const FA=window.FAC_ASSETS||{forms:[],sw:[[],[],[]],logo:''};
@@ -113,6 +114,7 @@ const FSZD={'A6':'A6','A5':'A5(30*21)','A5 + USB':'A5(30*21) + USB','وسط':'ا
 const FNMS=NMS.concat(['نفس الشكل','خشب نفس الشكل']);
 const USBX='يوسبي خشبي محفور بأسماء العرسان';
 let FSUB='wait',FSEL={},FCLOSED={};
+let QAL=null,QSUB='new',QLOAD=false,QLIST=[];
 const isUSB=r=>/يوسبي|USB/i.test(r.ext||'');
 const sizeLabel=size=>String(size||'').replace(/\s*\(.*\)\s*$/,'').trim();
 function rowSizeLbl(r){let l=sizeLabel(r.size);if(isUSB(r)&&l==='A5')l='A5 + USB';return l}
@@ -675,6 +677,48 @@ async function phsView(){
  ${L.map(x=>{const nw=x.src==='تسجيل ذاتي'&&dd(x.date)<=7;return `<div class="card" style="margin-top:8px"><div class="t" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><b>${esc(x.name)}</b> ${nw?'<span class="badge" style="background:#2e9b4e">جديدة</span>':''}</span><span class="badge" style="background:${x.state==='on'?'#2e9b4e':x.state==='wait'?'#d89b00':'#c0392b'}">${x.state==='on'?'مفعّلة':x.state==='wait'?'بانتظار الموافقة':'موقوفة'}</span></div><div class="m"><bdi dir="ltr">${esc(x.phone)}</bdi>${x.src?' · '+esc(x.src):''}${x.date?' · '+esc(String(x.date).slice(0,10)):''}</div><div style="margin-top:8px">${x.state==='on'?`<button class="btn2" data-ph="${x.row}|${x.phone}|0" style="color:#c0392b">⛔ إيقاف الحساب</button>`:`<button class="btn2" data-ph="${x.row}|${x.phone}|1">✅ تفعيل</button>`}</div></div>`}).join('')||'<div class="empty">لا توجد نتائج</div>'}`;
  $('phq').oninput=e=>{PHQ=e.target.value;const p=e.target.selectionStart;phsView().then(()=>{const i=$('phq');if(i){i.focus();i.setSelectionRange(p,p)}})};
  body.querySelectorAll('[data-ph]').forEach(b=>b.onclick=async()=>{const [row,ph,on]=b.dataset.ph.split('|');if(on==='0'&&!confirm('إيقاف حساب هذه المصوّرة؟ لن تستطيع الدخول للبوابة.'))return;b.disabled=true;const r=await api('ph_set',{row:row,phone:ph,on:on});if(!r.ok){alert(r.error||'تعذّر التنفيذ');PHL=null}else{const x=PHL.list.find(y=>y.row==row);if(x){x.on=on==='1';x.state=on==='1'?'on':'off'}}phsView()})
+}
+
+/* =============== المساعد «أون»: أسئلة العملاء التي لا يعرف جوابها =============== */
+const QBOT={loc:'الموقع',hours:'الدوام',gender:'رجال ونساء',svc:'خدمات الاستديو',outside:'خارج الاستديو',events:'المناسبات',pkgs:'الباقات',book:'الحجز',deposit:'العربون',xhour:'الساعة الإضافية',albprice:'أسعار الألبومات',mats:'الخامات',usb:'اليوسبي',boxes:'الصناديق',order:'طلب الألبوم',portal:'بوابة المصوّرات',status:'حالة الطلب',edit:'تعديل الطلب',prep:'مدة التجهيز',ship:'التوصيل',pay:'الدفع',courses:'الدورات',print:'المطبعة',services:'الخدمات',offers:'العروض',hanan:'حنان',reviews:'الآراء',social:'التواصل الاجتماعي',contact:'الواتساب',price:'الأسعار',session:'سعر الجلسة',custom:'جواب أضفته'};
+const qaN=()=>QAL&&QAL.rows?QAL.rows.filter(x=>x.st==='جديد').length:0;
+function qaBadge(){const t=document.querySelector('.tabs.main [data-t="qa"]');if(!t)return;const n=qaN();t.innerHTML=t.innerHTML.replace(/\s*\(\d+\)/,'')+(n?' ('+n+')':'')}
+async function qaLoad(){if(QLOAD)return;QLOAD=true;try{const r=await api('qa_list');QAL=(r&&r.ok&&Array.isArray(r.rows))?r:{rows:null}}catch(e){QAL={rows:null}}QLOAD=false;qaBadge();if(TAB==='qa')qaView()}
+function qaView(){
+ const body=$('body');
+ if(QAL===null){body.innerHTML='<div class="empty">جارٍ التحميل...</div>';qaLoad();return}
+ if(!QAL.rows){body.innerHTML='<div class="empty">تعذّر تحميل الأسئلة.<br>تأكد أنك نشرت آخر نسخة من Apps Script.<br><button class="btn" id="qr" style="margin-top:8px">إعادة المحاولة</button></div>';$('qr').onclick=()=>{QAL=null;qaView()};return}
+ const R=QAL.rows,cnt=k=>R.filter(x=>x.st===k).length,key={new:'جديد',ans:'مجاب',hid:'تجاهل'}[QSUB]||'جديد';
+ QLIST=R.filter(x=>x.st===key).sort((a,b)=>(b.c+b.d)-(a.c+a.d)||String(b.last).localeCompare(String(a.last)));
+ const sub=(k,l,n)=>`<button data-qs="${k}" class="${QSUB===k?'on':''}">${l} (${n})</button>`;
+ body.innerHTML=`<div class="h2">🤖 المساعد «أون» <span class="m">أسئلة العملاء</span></div>
+ <div class="m">هنا الأسئلة التي لم يعرف المساعد جوابها، مرتبة بالأكثر تكرارًا. اكتب جوابًا فيتعلّم منه المساعد في الموقع خلال دقائق. أرقام الجوال تُحذف تلقائيًا من الأسئلة.</div>
+ <div class="tabs" style="margin:10px 0 4px">${sub('new','بحاجة لجواب',cnt('جديد'))}${sub('ans','مجابة',cnt('مجاب'))}${sub('hid','مخفية',cnt('تجاهل'))}</div>
+ <div style="margin:6px 0"><button class="btn o" id="qa-add">➕ إضافة سؤال وجواب</button></div>
+ ${QLIST.length?QLIST.map((x,i)=>`<div class="card"><div class="t"><span>${esc(x.q)}</span><span>${x.c>1?`<span class="badge">تكرر ${x.c} مرة</span> `:''}${x.d?`<span class="badge" style="background:#8a5cb5">👎 ${x.d}</span>`:''}</span></div>
+  <div class="m">${x.bot?'ردّ عليه المساعد بقسم «'+esc(QBOT[x.bot]||x.bot)+'» ولم يعجب العميل · ':''}آخر مرة ${esc(x.last)}</div>
+  ${x.a?`<div class="m" style="margin-top:6px;background:var(--bg);padding:8px 10px;border-radius:10px"><b>الجواب:</b> ${esc(x.a)}${x.kw?`<br><b>كلمات مفتاحية:</b> ${esc(x.kw)}`:''}</div>`:''}
+  <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn" data-qe="${i}">${x.a?'✏️ تعديل الجواب':'✍️ أضف جوابًا'}</button><button class="btn o" data-qh="${i}">${x.st==='تجاهل'?'إظهار':'إخفاء'}</button><button class="btn o" data-qd="${i}">🗑 حذف</button></div></div>`).join(''):`<div class="empty">${QSUB==='new'?'لا توجد أسئلة بحاجة لجواب 👌':QSUB==='ans'?'لم تضف أجوبة بعد':'لا توجد أسئلة مخفية'}</div>`}`;
+ body.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{QSUB=b.dataset.qs;qaView()});
+ $('qa-add').onclick=()=>qaEdit(null);
+ body.querySelectorAll('[data-qe]').forEach(b=>b.onclick=()=>qaEdit(QLIST[+b.dataset.qe]));
+ body.querySelectorAll('[data-qh]').forEach(b=>b.onclick=async()=>{const x=QLIST[+b.dataset.qh];b.disabled=true;const r=await api('qa_save',{k:x.k,st:x.st==='تجاهل'?'':'تجاهل',a:x.a,kw:x.kw});if(!r.ok){alert(r.error||'تعذّر التنفيذ');b.disabled=false;return}QAL=null;qaView()});
+ body.querySelectorAll('[data-qd]').forEach(b=>b.onclick=async()=>{const x=QLIST[+b.dataset.qd];if(!confirm('حذف هذا السؤال نهائيًا؟'))return;b.disabled=true;const r=await api('qa_del',{k:x.k});if(!r.ok){alert(r.error||'تعذّر الحذف');b.disabled=false;return}QAL=null;qaView()})
+}
+function qaEdit(x){
+ sheetOpen(`<h3 style="color:var(--ac2)">${x?'✍️ جواب المساعد':'➕ سؤال وجواب جديد'}</h3>
+ <label>السؤال${x?'':' (كما يكتبه العميل)'}<input id="q-q" maxlength="150" value="${esc(x?x.q:'')}"${x?' readonly':''}></label>
+ <label>كلمات مفتاحية <span class="m">(اختياري — افصل بينها بفاصلة، مثل: شركات، مؤتمرات، فعاليات)</span><input id="q-k" maxlength="200" value="${esc(x?x.kw:'')}"></label>
+ <label>الجواب الذي يعرضه المساعد<textarea id="q-a" rows="5" maxlength="700">${esc(x?x.a:'')}</textarea></label>
+ <div class="m" style="margin-top:6px">يظهر الجواب للعميل في المحادثة خلال دقائق من الحفظ، ومعه زر واتساب.</div>
+ <div style="display:flex;gap:8px;margin-top:12px"><button class="btn g" id="q-ok">💾 حفظ الجواب</button><button class="btn o" id="q-x">إلغاء</button></div>`);
+ $('q-x').onclick=sheetClose;
+ $('q-ok').onclick=async()=>{const q=$('q-q').value.trim(),kw=$('q-k').value.trim(),a=$('q-a').value.trim();
+  if(!x&&q.length<3){alert('اكتب السؤال');return}if(!a){alert('اكتب الجواب');return}
+  const b=$('q-ok');b.disabled=true;b.textContent='جارٍ الحفظ...';
+  const r=await api('qa_save',{k:x?x.k:'',q:q,kw:kw,a:a,st:'مجاب'});
+  if(!r.ok){alert(r.error||'تعذّر الحفظ');b.disabled=false;b.textContent='💾 حفظ الجواب';return}
+  QAL=null;sheetClose();QSUB='ans';qaView()}
 }
 function stmtRows(name){return O.orders.filter(r=>(r.ph||'بدون اسم')===name&&r.status!=='ملغي')}
 function stmtOpen(name){
