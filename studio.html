@@ -348,7 +348,7 @@ function aeView(){
  <div class="h2" style="margin:12px 0 4px">الأسماء</div>
  <div class="row2"><input placeholder="الاسم الأول" id="a-n1" value="${esc(a.n1)}"><input placeholder="الاسم الثاني" id="a-n2" value="${esc(a.n2)}"></div>
  <input style="margin-top:6px;width:100%" placeholder="التاريخ (مثال: 1448/1/16)" id="a-dt" value="${esc(a.dt)}">
- <div class="chips2"><button data-md="text" class="${a.mode==='text'?'on':''}">✍️ نص عادي</button><button data-md="design" class="${a.mode==='design'?'on':''}">🎨 تصميم</button><button data-md="image" class="${a.mode==='image'?'on':''}">📷 صورة مصممة</button></div>
+ <div class="chips2"><button data-md="text" class="${a.mode==='text'?'on':''}">✍️ نص عادي</button><button data-md="design" class="${a.mode==='design'?'on':''}">🎨 تصميم</button><button data-md="image" id="a-mdimg" class="${a.mode==='image'?'on':''}"${(a.mode==='image'||imgOk(a.ph,a.pp))?'':' hidden'}>📷 صورة مصممة</button></div>
  ${a.mode==='design'?`<div class="m">الخط</div><div class="chips2">${NDesign.FONTS.map((f,i)=>`<button data-df="${i}" class="${a.f===i?'on':''}">${f[1]}</button>`).join('')}</div><div class="m">الترتيب</div><div class="chips2">${NDesign.LAYS.map((f,i)=>`<button data-dl="${i}" class="${a.l===i?'on':''}">${f[1]}</button>`).join('')}</div><canvas id="a-cv" width="900" height="600" class="nprev" style="width:100%;max-height:none"></canvas>`:''}
  ${a.mode==='image'?`<label class="btn o" style="cursor:pointer;display:inline-block;margin-top:4px">📷 اختيار الصورة<input type="file" accept="image/*" hidden id="a-nf"></label>${a.nimgData?`<img class="nprev" src="${a.nimgData}">`:(a.nimg?'<div class="m">صورة محفوظة مسبقًا (ارفع غيرها لاستبدالها)</div>':'<div class="m">لم تُرفع صورة بعد</div>')}`:''}
  <div class="row2" style="margin-top:10px"><label>المقاس<select id="a-sz"><option value="">— اختر</option>${FSIZES.map(s=>`<option value="${esc(s)}" ${a.sz===s?'selected':''}>${esc(FSZD[s]||s)}</option>`).join('')}<option value="__x" ${a.sz==='__x'?'selected':''}>آخر (اكتبه)</option></select>${a.sz==='__x'?`<input id="a-szx" placeholder="اكتب المقاس" value="${esc(a.szx)}">`:''}</label>
@@ -360,7 +360,8 @@ function aeView(){
  <div class="err" id="a-e"></div><div class="acts"><button class="ok" id="a-s">حفظ</button><button id="a-x">إلغاء</button></div>`);
  const g=id=>$(id);
  g('a-x').onclick=sheetClose;
- g('a-br').oninput=e=>AE.bride=e.target.value;g('a-ph').oninput=e=>AE.ph=e.target.value;g('a-pp').oninput=e=>AE.pp=e.target.value;
+ g('a-br').oninput=e=>AE.bride=e.target.value;g('a-ph').oninput=e=>{AE.ph=e.target.value;aeChip()};g('a-pp').oninput=e=>{AE.pp=e.target.value;aeChip()};
+ if(!PHL)api('ph_list').then(r=>{if(r&&r.ok){PHL=r;aeChip()}}).catch(()=>{});
  const nm=()=>{AE.touched=true;if(AE.mode==='design')aeDraw()};
  g('a-n1').oninput=e=>{AE.n1=e.target.value;nm()};g('a-n2').oninput=e=>{AE.n2=e.target.value;nm()};g('a-dt').oninput=e=>{AE.dt=e.target.value;nm()};
  document.querySelectorAll('#sh [data-fi]').forEach(x=>x.onclick=()=>{AE.fi=+x.dataset.fi;AE.simgData='';AE.reuseImg='';AE.pic='';AE.simg='';aeView()});
@@ -380,6 +381,8 @@ function aeView(){
  g('a-s').onclick=aeSave;
  if(a.mode==='design')aeDraw()
 }
+const imgOk=(n,p)=>{if(!PHL||!PHL.list)return false;const nn=String(n||'').trim(),pp=String(p||'').replace(/\D/g,'').slice(-9);return PHL.list.some(x=>x.img&&((nn&&x.name===nn)||(pp.length>=9&&String(x.phone).replace(/\D/g,'').slice(-9)===pp)))};
+function aeChip(){const b=$('a-mdimg');if(b)b.hidden=!(AE.mode==='image'||imgOk(AE.ph,AE.pp))}
 async function aeDraw(){await NDesign.loadFonts();const cv=$('a-cv');if(!cv)return;const c=cv.getContext('2d');NDesign.draw(c,900,600,{a:AE.n1,b:AE.n2,d:AE.dt,f:AE.f,l:AE.l},{bg:'#fff'})}
 async function aeSave(){
  const a=AE,err=m=>{$('a-e').textContent=m};
@@ -388,6 +391,7 @@ async function aeSave(){
  if(!bride)return err('اكتب اسم العروس أو الأسماء');
  if(a.fi===-1&&!a.row&&!a.simgData&&!a.simg)return err('ارفع صورة الشكل');
  if(a.mode==='image'&&!a.nimg&&!a.nimgData)return err('ارفع صورة الأسماء المصممة أو اختر نمطًا آخر');
+ if(a.mode==='image'&&!a.row&&!imgOk(a.ph,a.pp))return err('رفع الأسماء كصورة خاص بالمصوّرة المسموح لها. اكتب الأسماء كنص، أو فعّل لها الخيار من تبويب المصوّرات');
  const sz=a.sz==='__x'?a.szx.trim():a.sz;if(!sz)return err('اختر المقاس');
  const ns=a.ns==='__x'?a.nsx.trim():a.ns;
  let size=sz,ext=a.ext||'';
@@ -674,8 +678,9 @@ async function phsView(){
  const n=k=>PHL.list.filter(x=>x.state===k).length;
  body.innerHTML=`<div class="h2">المصوّرات <span class="m">مفعّلة ${n('on')} · موقوفة ${n('off')} · بانتظار ${n('wait')}</span></div><input id="phq" placeholder="بحث بالاسم أو الجوال" value="${esc(PHQ)}" style="width:100%;padding:9px;border:1.5px solid var(--ln);border-radius:12px;margin:6px 0 4px">
  <div class="m" style="margin-bottom:6px">المصوّرة تسجّل نفسها فتُفعَّل فوراً. الإيقاف يمنعها من الدخول والتسجيل من جديد.</div>
- ${L.map(x=>{const nw=x.src==='تسجيل ذاتي'&&dd(x.date)<=7;return `<div class="card" style="margin-top:8px"><div class="t" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><b>${esc(x.name)}</b> ${nw?'<span class="badge" style="background:#2e9b4e">جديدة</span>':''}</span><span class="badge" style="background:${x.state==='on'?'#2e9b4e':x.state==='wait'?'#d89b00':'#c0392b'}">${x.state==='on'?'مفعّلة':x.state==='wait'?'بانتظار الموافقة':'موقوفة'}</span></div><div class="m"><bdi dir="ltr">${esc(x.phone)}</bdi>${x.src?' · '+esc(x.src):''}${x.date?' · '+esc(String(x.date).slice(0,10)):''}</div><div style="margin-top:8px">${x.state==='on'?`<button class="btn2" data-ph="${x.row}|${x.phone}|0" style="color:#c0392b">⛔ إيقاف الحساب</button>`:`<button class="btn2" data-ph="${x.row}|${x.phone}|1">✅ تفعيل</button>`}</div></div>`}).join('')||'<div class="empty">لا توجد نتائج</div>'}`;
+ ${L.map(x=>{const nw=x.src==='تسجيل ذاتي'&&dd(x.date)<=7;return `<div class="card" style="margin-top:8px"><div class="t" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><b>${esc(x.name)}</b> ${nw?'<span class="badge" style="background:#2e9b4e">جديدة</span>':''}</span><span class="badge" style="background:${x.state==='on'?'#2e9b4e':x.state==='wait'?'#d89b00':'#c0392b'}">${x.state==='on'?'مفعّلة':x.state==='wait'?'بانتظار الموافقة':'موقوفة'}</span></div><div class="m"><bdi dir="ltr">${esc(x.phone)}</bdi>${x.src?' · '+esc(x.src):''}${x.date?' · '+esc(String(x.date).slice(0,10)):''}</div><div style="margin-top:8px">${x.state==='on'?`<button class="btn2" data-ph="${x.row}|${x.phone}|0" style="color:#c0392b">⛔ إيقاف الحساب</button>`:`<button class="btn2" data-ph="${x.row}|${x.phone}|1">✅ تفعيل</button>`} ${x.state==='on'?`<button class="btn2" data-pi="${x.row}|${x.phone}|${x.img?0:1}">📷 رفع الأسماء كصورة: ${x.img?'مسموح ✓':'غير مسموح'}</button>`:''}</div></div>`}).join('')||'<div class="empty">لا توجد نتائج</div>'}`;
  $('phq').oninput=e=>{PHQ=e.target.value;const p=e.target.selectionStart;phsView().then(()=>{const i=$('phq');if(i){i.focus();i.setSelectionRange(p,p)}})};
+ body.querySelectorAll('[data-pi]').forEach(b=>b.onclick=async()=>{const [row,ph,on]=b.dataset.pi.split('|');b.disabled=true;try{const r=await api('ph_imgset',{row:row,phone:ph,on:on});if(!r.ok){alert(r.error||'تعذّر التنفيذ');b.disabled=false;return}const it=PHL.list.find(x=>String(x.row)===row);if(it)it.img=on==='1';phsView()}catch(e){alert('تعذّر الاتصال');b.disabled=false}});
  body.querySelectorAll('[data-ph]').forEach(b=>b.onclick=async()=>{const [row,ph,on]=b.dataset.ph.split('|');if(on==='0'&&!confirm('إيقاف حساب هذه المصوّرة؟ لن تستطيع الدخول للبوابة.'))return;b.disabled=true;const r=await api('ph_set',{row:row,phone:ph,on:on});if(!r.ok){alert(r.error||'تعذّر التنفيذ');PHL=null}else{const x=PHL.list.find(y=>y.row==row);if(x){x.on=on==='1';x.state=on==='1'?'on':'off'}}phsView()})
 }
 

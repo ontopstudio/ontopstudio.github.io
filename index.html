@@ -483,9 +483,9 @@ function loadND(){return ND||(ND=new Promise(res=>{const go=()=>NDesign.loadFont
 function dzL(d){try{if(window.NDesign)return NDesign.FONTS[d.f|0][1]+' — '+NDesign.LAYS[d.l|0][1]}catch(e){}return 'مصمّم'}
 function dzTxt(d){return [d.a,d.b].filter(Boolean).join(' و ')+(d.d?' — '+d.d:'')}
 function rDz(){const bx=$('b-dz');if(!bx)return;
- const d=B.des?`<div class="ci" style="margin-top:10px;border-color:var(--ac2)"><b>🎨 تصميم الأسماء ✅</b><div style="font-size:13px;color:var(--mut)">${esc_(dzTxt(B.des))} — ${esc_(dzL(B.des))}</div><div style="display:flex;gap:8px;margin-top:8px"><button class="chip" id="dz-open" type="button">تعديل التصميم</button><button class="chip" id="dz-rm" type="button">حذف التصميم</button></div></div>`:`<button class="chip" id="dz-open" type="button" style="margin-top:10px;width:100%;border-style:dashed">🎨 صمّمي الأسماء وشوفيها على البوكس</button>`;
+ const d=B.des?`<div class="ci" style="margin-top:10px;border-color:var(--ac2)"><b>🎨 تصميم الأسماء ✅</b><div style="font-size:13px;color:var(--mut)">${esc_(dzTxt(B.des))} — ${esc_(dzL(B.des))}</div><div style="display:flex;gap:8px;margin-top:8px"><button class="chip" id="dz-open" type="button">تعديل التصميم</button><button class="chip" id="dz-rm" type="button">حذف التصميم</button></div></div>`:`<button class="chip" id="dz-open" type="button" style="margin-top:10px;width:100%;border-style:dashed">🎨 صمّمي الأسماء</button>`;
  const n=B.nimg?`<div class="ci" style="margin-top:8px;border-color:var(--ac2);display:flex;gap:10px;align-items:center"><img src="${B.nimg}" alt="" style="width:84px;height:84px;object-fit:cover;border-radius:10px"><div style="flex:1"><b>📎 تصميم جاهز مرفق ✅</b><div style="display:flex;gap:8px;margin-top:8px"><button class="chip" id="ni-open" type="button">تغيير</button><button class="chip" id="ni-rm" type="button">حذف</button></div></div></div>`:`<button class="chip" id="ni-open" type="button" style="margin-top:8px;width:100%;border-style:dashed">📎 أرفقي تصميم جاهز للأسماء</button>`;
- bx.innerHTML=d+n+'<input type="file" id="ni-file" accept="image/*" hidden><div id="ni-err" style="font-size:13px;color:#c0392b"></div>'}
+ bx.innerHTML=d+((AUTH&&AUTH.img)||B.nimg?n:'')+'<input type="file" id="ni-file" accept="image/*" hidden><div id="ni-err" style="font-size:13px;color:#c0392b"></div>'}
 $('bm').addEventListener('click',e=>{if(e.target.id==='dz-open')openDz();if(e.target.id==='dz-rm'){B.des=null;rDz()}if(e.target.id==='ni-open')$('ni-file').click();if(e.target.id==='ni-rm'){B.nimg=null;rDz()}});
 $('bm').addEventListener('change',e=>{if(e.target.id!=='ni-file'||!e.target.files[0])return;const f=e.target.files[0];e.target.value='';readImgN(f,u=>{if(!u){const x=$('ni-err');if(x)x.textContent='تعذّر قراءة الصورة، جرّبي صورة أخرى';return}B.nimg=u;B.des=null;rDz()})});
 async function openDz(){
@@ -501,21 +501,18 @@ function dzView(){
  <div class="bs fm"><div style="display:flex;gap:8px"><label style="flex:1">الاسم الأول<input id="dz-a" value="${esc_(D.a)}"></label><label style="flex:1">الاسم الثاني<input id="dz-b" value="${esc_(D.b)}"></label></div><label>التاريخ (اختياري)<input id="dz-d" value="${esc_(D.d)}" placeholder="1448/1/16"></label></div>
  <div class="bs"><h4>الخط</h4><div class="ch">${N.FONTS.map((f,i)=>`<button type="button" class="chip${D.f===i?' on':''}" data-df="${i}">${f[1]}</button>`).join('')}</div></div>
  <div class="bs"><h4>ترتيب الأسماء</h4><div class="ch">${N.LAYS.map((f,i)=>`<button type="button" class="chip${D.l===i?' on':''}" data-dl="${i}">${f[1]}</button>`).join('')}</div></div>
- <div class="bs"><h4>شكل البوكس للمعاينة</h4><div class="ch" style="flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px">${FORMS.map((f,i)=>`<button type="button" class="chip${D.bx===i?' on':''}" data-db="${i}" style="flex:none;width:88px;padding:5px"><img src="${f.img}" alt="" style="width:76px;height:76px;object-fit:cover;border-radius:8px;margin:0 0 3px"><span style="font-size:11px;display:block;line-height:1.3">${f.n}</span></button>`).join('')}</div></div>
- <div class="bs"><h4>معاينة على البوكس</h4><canvas id="dz-cv" width="720" height="900" style="width:100%;border-radius:14px;border:1px solid var(--ln);background:#eee"></canvas><div style="font-size:12.5px;color:var(--mut);margin-top:6px">المعاينة تقريبية لمكان الأسماء ولونها، والتنفيذ النهائي حسب المصنع.</div></div></div>
+ <div class="bs"><h4>معاينة الأسماء</h4><canvas id="dz-cv" width="900" height="600" style="width:100%;border-radius:14px;border:1px solid var(--ln);background:#fff"></canvas><div style="font-size:12.5px;color:var(--mut);margin-top:6px">هكذا تصل الأسماء للمصنع، والتنفيذ النهائي حسب المصنع.</div></div></div>
 
  <div class="bar"><span class="tot"></span><button class="btn" id="dz-ok" style="border:0;font-family:inherit;cursor:pointer">اعتماد التصميم</button></div>`;
  dzDraw()}
 async function dzDraw(){
- const cv=$('dz-cv');if(!cv||!DZ)return;const src=DZ.bx===-1?(B.cu||null):FORMS[DZ.bx].img;
- const im=await new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
- cv.width=720;cv.height=im?Math.round(720*im.height/im.width):900;
- NDesign.onBox(cv,im,DZ.bx,{a:DZ.a,b:DZ.b,d:DZ.d,f:DZ.f,l:DZ.l})}
+ const cv=$('dz-cv');if(!cv||!DZ)return;cv.width=900;cv.height=600;
+ NDesign.draw(cv.getContext('2d'),900,600,{a:DZ.a,b:DZ.b,d:DZ.d,f:DZ.f,l:DZ.l},{bg:'#fff'})}
 $('dzm').addEventListener('input',e=>{const t=e.target;if(!DZ)return;if(t.id==='dz-a')DZ.a=t.value;else if(t.id==='dz-b')DZ.b=t.value;else if(t.id==='dz-d')DZ.d=t.value;else return;dzDraw()});
-$('dzm').addEventListener('click',e=>{const t=e.target.closest('[data-df],[data-dl],[data-db],#dz-x,#dz-ok');if(!t||!DZ)return;
+$('dzm').addEventListener('click',e=>{const t=e.target.closest('[data-df],[data-dl],#dz-x,#dz-ok');if(!t||!DZ)return;
  if(t.id==='dz-x'){$('dzm').style.display='none';return}
  if(t.id==='dz-ok'){if(!DZ.a.trim()&&!DZ.b.trim()){alert('اكتبي الاسمين أولًا');return}B.des={a:DZ.a.trim(),b:DZ.b.trim(),d:DZ.d.trim(),f:DZ.f,l:DZ.l};B.nimg=null;const ni=$('b-names');if(ni)ni.value=dzTxt(B.des);$('dzm').style.display='none';rDz();return}
- if(t.dataset.df!=null)DZ.f=+t.dataset.df;else if(t.dataset.dl!=null)DZ.l=+t.dataset.dl;else if(t.dataset.db!=null)DZ.bx=+t.dataset.db;dzView()});
+ if(t.dataset.df!=null)DZ.f=+t.dataset.df;else if(t.dataset.dl!=null)DZ.l=+t.dataset.dl;dzView()});
 /* ---- طلباتي: بمطابقة رقم الجوال فقط، بدون أسعار ---- */
 const MYL={review:['بانتظار التأكيد','#d89b00'],prep:['جاري التجهيز','#2f6db5'],ready:['جاهز للاستلام ✅','#2e9b4e'],done:['تم التسليم','#6f675e'],cancel:['مُلغى','#c0392b']};
 async function chkMy(){const ph=dig(CUS.p||'');if(!AUTH||ph.length<9)return;try{const r=await jp({action:'ph_orders',phone:ph});if(r&&r.ok){MYR=r;const b=$('mob');if(b)b.textContent=r.ready?'📋 طلباتي ('+r.ready+' جاهز ✅)':'📋 طلباتي'}}catch(e){}}
@@ -600,7 +597,7 @@ $('mob').onclick=openMy;
 let AUTH=null;
 async function sha(s){const b=new TextEncoder().encode(s.trim().toLowerCase());const d=await crypto.subtle.digest('SHA-256',b);return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function applyAuth(){const on=!!AUTH;$('fab').style.display=on?'block':'none';$('hb').style.display=on?'inline-block':'none';$('lgb').style.display=on?'none':'inline-block';$('who').innerHTML=on?'تم تسجيل الدخول · <a href="#" id="lgo" style="color:var(--ac)">تسجيل الخروج</a>':'';$('mob').style.display=on?'inline-block':'none';if(on){rFab();chkMy()}}
-function loadAuth(){try{CUS.p=localStorage.getItem('php')||'';CUS.n=localStorage.getItem('phn')||''}catch(e){}try{const s=JSON.parse(localStorage.getItem('ph')||'null');if(s){if(s.h==='sheet'&&s.c){AUTH={n:'مصوّرة',h:'sheet'};jp({action:'ph_login',code:s.c}).then(r=>{if(r&&r.ph===true&&r.name){AUTH.n=r.name;CUS.n=r.name;CUS.p=r.phone||CUS.p;chkMy()}if(r&&r.ph===false){AUTH=null;try{localStorage.removeItem('ph')}catch(e){}applyAuth()}}).catch(()=>{})}else{const f=PH.find(q=>q.h===s.h);if(f)AUTH={n:f.n,h:f.h}}}}catch(e){}applyAuth()}
+function loadAuth(){try{CUS.p=localStorage.getItem('php')||'';CUS.n=localStorage.getItem('phn')||''}catch(e){}try{const s=JSON.parse(localStorage.getItem('ph')||'null');if(s){if(s.h==='sheet'&&s.c){AUTH={n:'مصوّرة',h:'sheet'};jp({action:'ph_login',code:s.c}).then(r=>{if(r&&r.ph===true&&r.name){AUTH.n=r.name;AUTH.img=!!r.img;CUS.n=r.name;CUS.p=r.phone||CUS.p;chkMy()}if(r&&r.ph===false){AUTH=null;try{localStorage.removeItem('ph')}catch(e){}applyAuth()}}).catch(()=>{})}else{const f=PH.find(q=>q.h===s.h);if(f)AUTH={n:f.n,h:f.h}}}}catch(e){}applyAuth()}
 function openL(){
  $('lgm').innerHTML=`<div class="sh"><h3>بوابة المصوّرات</h3><button id="lg-x" aria-label="إغلاق">×</button></div><div class="sb"><div class="bs"><div style="font-size:14.5px;color:var(--mut);line-height:1.9">هذه البوابة مخصصة للمصوّرات المتعاونات مع الاستديو، لتسجيل طلبات ألبومات عرايسهن واختياراتهن.<br>أدخلي رقم جوالك المسجّل لدى الاستديو.</div></div><div class="bs fm"><label>رقم الجوال<input id="lg-c" type="text" inputmode="tel" autocomplete="off" placeholder="05xxxxxxxx" dir="ltr"></label><div class="err" id="lg-e"></div></div><div class="bs"><button class="btn" id="lg-go" style="border:0;font-family:inherit;cursor:pointer;width:100%">دخول</button></div><div class="bs" style="text-align:center"><button class="chip" id="lg-how" type="button">🎬 كيف أطلب الألبومات؟ شاهدي الشرح</button></div><div class="bs" style="text-align:center"><button class="chip" id="lg-req" type="button">📝 أول مرة؟ سجّلي رقمك وادخلي مباشرة</button></div><div class="bs fm" id="lg-rq" style="display:none"><label>الاسم<input id="lg-rn" autocomplete="off" placeholder="اسمك أو اسم الاستديو"></label><label>رقم الجوال<input id="lg-rp" inputmode="tel" autocomplete="off" placeholder="05xxxxxxxx" dir="ltr"></label><div class="err" id="lg-re"></div><button class="btn" id="lg-rs" type="button" style="border:0;font-family:inherit;cursor:pointer;width:100%;margin-top:8px">تسجيل ودخول</button></div></div>`;
  $('lgm').style.display='block';lock(1)
@@ -613,7 +610,7 @@ async function doLogin(){
  let r=null;try{r=await jp({action:'ph_login',code:v.trim()})}catch(e){}
  if(r&&typeof r.ph==='boolean'){
   if(!r.ph){$('lg-e').textContent=r.pending?'طلبك بانتظار موافقة الاستديو، سنفعّل رقمك قريبًا':r.off?'هذا الرقم موقوف، تواصلي مع الاستديو':r.unknown?'هذا الرقم غير مسجّل. اضغطي «أول مرة؟» لتسجيل رقمك':'غير صحيح';return}
-  AUTH={n:r.name||'مصوّرة',h:'sheet'};try{localStorage.setItem('ph',JSON.stringify({h:'sheet',c:v.trim()}))}catch(e){}
+  AUTH={n:r.name||'مصوّرة',h:'sheet',img:!!r.img};try{localStorage.setItem('ph',JSON.stringify({h:'sheet',c:v.trim()}))}catch(e){}
   if(r.name){CUS.n=r.name;CUS.p=r.phone||'';try{localStorage.setItem('phn',CUS.n);localStorage.setItem('php',CUS.p)}catch(e){}}
  }else{
   const f=PH.find(q=>q.h===hs);if(!f){$('lg-e').textContent=(typeof SHEET_URL!=='undefined'&&SHEET_URL&&!r)?'تعذّر الاتصال، تأكدي من الإنترنت وحاولي مرة أخرى':'غير صحيح';return}
