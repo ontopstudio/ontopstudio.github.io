@@ -186,14 +186,15 @@ async function albStatus(a,val){
  return true}
 async function reconcile(){
  try{await loadOrders(true)}catch(e){return}
- let n=0;const ks=new Set();
+ let n=0,nf=0;const ks=new Set();
+ mks().forEach(k=>M[k].d.al.forEach(a=>{if(a.ref&&/^\s*صورة أسماء مرفقة\s*$/.test(a.n||'')){const o=findOrd(a);if(o&&o.bride){a.n=o.bride;nf++;ks.add(k)}}}));
  mks().forEach(k=>M[k].d.al.forEach(a=>{if(a.ref&&a.s!=='rc'){const o=findOrd(a);if(o&&sgi(o.status)>=RCV){a.s='rc';n++;ks.add(k)}}}));
- if(n){ks.forEach(k=>touch(k));setSt('✓ تحدّث '+n+' ألبوم كواصل من صفحة الاستديو');render()}}
+ if(n||nf){ks.forEach(k=>touch(k));setSt(n?'✓ تحدّث '+n+' ألبوم كواصل من صفحة الاستديو':'✓ صُحّحت أسماء '+nf+' ألبوم من الطلبات');render()}}
 /* ---------- الإضافة من الطلبات ---------- */
 const sizeLabel=size=>String(size||'').replace(/\s*\(.*\)\s*$/,'').trim();
 const isUSB=r=>/يوسبي|USB/i.test(r.ext||'');
 function rowDes(r){try{const d=JSON.parse(r.des||'');return d&&typeof d==='object'&&(d.a||d.b)?d:null}catch(e){return null}}
-function namesOf(r){const d=rowDes(r);if(d)return [d.a,d.b].filter(Boolean).join(' و ')+(d.d?' '+d.d:'');return r.names||r.bride||''}
+function namesOf(r){const d=rowDes(r);if(d)return [d.a,d.b].filter(Boolean).join(' و ')+(d.d?' '+d.d:'');if(/صورة أسماء مرفقة/.test(r.names||''))return r.bride||r.names;return r.names||r.bride||''}
 function sizeOf(r){let z=sizeLabel(r.size);if(isUSB(r)&&!/USB/i.test(z))z+=' + USB';return z}
 const refOf=r=>r.no+'|'+r.bride+'|'+(r.names||'')+'|'+r.form;
 function usedRefs(){const s=new Set();Object.keys(M).forEach(k=>{if(isMk(k))M[k].d.al.forEach(a=>a.ref&&s.add(a.ref))});return s}
