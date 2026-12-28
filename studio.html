@@ -327,7 +327,7 @@ function aeFrom(r){
  const lab=r?rowSizeLbl(r):'A5',known=FSIZES.indexOf(lab)>-1,fi=r?rowFormIdx(r):0;
  const ns=r?(r.nm||''):'',nsKnown=FNMS.indexOf(ns)>-1,mc=r&&/^\d+$/.test(String(r.color))?+r.color:0;
  return {row:r,bride:r?r.bride:'',ph:r?r.ph:'',pp:r?r.phPhone:'',fi:r?(((r.simg&&!isPic(r.simg))||fi<0)?-1:fi):0,simg:r&&!isPic(r.simg)?r.simg:'',pic:r&&isPic(r.simg)?r.simg:'',simgData:'',
-  mode:r?(r.nimg?'image':d?'design':'text'):'text',n1:n1,n2:n2,dt:d?d.d||'':sp.dt,f:d?d.f|0:1,l:d?d.l|0:0,w:d?(d.w==null?0:d.w|0):1,n:d?(d.n|0):1,nimg:r?r.nimg:'',nimgData:'',touched:false,
+  mode:r?(r.nimg?'image':d?'design':'text'):'text',n1:n1,n2:n2,dt:d?d.d||'':sp.dt,f:d?d.f|0:1,e:d&&d.e!=null?d.e|0:3,l:d?d.l|0:0,w:d?(d.w==null?0:d.w|0):1,n:d?(d.n|0):1,nimg:r?r.nimg:'',nimgData:'',touched:false,
   sz:known?lab:(r?'__x':'A5'),szx:known?'':(r?r.size:''),mat:r?r.mat:'',mc:mc,mct:r&&!/^\d*$/.test(String(r.color))?String(r.color):'',
   ns:r?(nsKnown?ns:(ns?'__x':'')):'',nsx:r&&ns&&!nsKnown?ns:'',snote:r?r.snote:'',price:r?r.price||'':'',status:r?r.status:'معتمد',ext:r?r.ext:''}
 }
@@ -349,7 +349,7 @@ function aeView(){
  <div class="row2"><input placeholder="الاسم الأول" id="a-n1" value="${esc(a.n1)}"><input placeholder="الاسم الثاني" id="a-n2" value="${esc(a.n2)}"></div>
  <input style="margin-top:6px;width:100%" placeholder="التاريخ (مثال: 1448/1/16)" id="a-dt" value="${esc(a.dt)}">
  <div class="chips2"><button data-md="text" class="${a.mode==='text'?'on':''}">✍️ نص عادي</button><button data-md="design" class="${a.mode==='design'?'on':''}">🎨 تصميم</button><button data-md="image" id="a-mdimg" class="${a.mode==='image'?'on':''}"${(a.mode==='image'||imgOk(a.ph,a.pp))?'':' hidden'}>📷 صورة مصممة</button></div>
- ${a.mode==='design'?`<div class="m">الخط</div><div class="chips2">${NDesign.FONTS.map((f,i)=>`<button data-df="${i}" class="${a.f===i?'on':''}">${f[1]}</button>`).join('')}</div><div class="m">الترتيب</div><div class="chips2">${NDesign.LAYS.map((f,i)=>`<button data-dl="${i}" class="${a.l===i?'on':''}">${f[1]}</button>`).join('')} </div><div class="m">شكل الواو</div><div class="chips2">${[[0,'واو عادية'],[1,'واو زخرفية'],[2,'بدون واو']].map(x=>`<button data-dw="${x[0]}" class="${a.w===x[0]?'on':''}">${x[1]}</button>`).join('')}</div><div class="m">أرقام التاريخ</div><div class="chips2">${[[1,'هندية ١٤٤٨'],[0,'إنجليزية 1448']].map(x=>`<button data-dn="${x[0]}" class="${a.n===x[0]?'on':''}">${x[1]}</button>`).join('')}</div><canvas id="a-cv" width="900" height="600" class="nprev" style="width:100%;max-height:none"></canvas>`:''}
+ ${a.mode==='design'?`<div id="ae-en"><div class="m">الخط الإنجليزي</div><div class="chips2">${NDesign.EN.map((f,i)=>`<button data-de="${i}" class="${a.e===i?'on':''}">${f[1]}</button>`).join('')}</div><div class="m">الرابط بين الاسمين</div><div class="chips2">${[[1,'&'],[0,'and'],[2,'بدون']].map(x=>`<button data-dw="${x[0]}" class="${a.w===x[0]?'on':''}">${x[1]}</button>`).join('')}</div></div><div id="ae-ar"><div class="m">الخط</div><div class="chips2">${NDesign.FONTS.map((f,i)=>`<button data-df="${i}" class="${a.f===i?'on':''}">${f[1]}</button>`).join('')}</div></div><div class="m">الترتيب</div><div class="chips2">${NDesign.LAYS.map((f,i)=>`<button data-dl="${i}" class="${a.l===i?'on':''}">${f[1]}</button>`).join('')} </div><div id="ae-ar2"><div class="m">شكل الواو</div><div class="chips2">${[[0,'واو عادية'],[1,'واو زخرفية'],[2,'بدون واو']].map(x=>`<button data-dw="${x[0]}" class="${a.w===x[0]?'on':''}">${x[1]}</button>`).join('')}</div><div class="m">أرقام التاريخ</div><div class="chips2">${[[1,'هندية ١٤٤٨'],[0,'إنجليزية 1448']].map(x=>`<button data-dn="${x[0]}" class="${a.n===x[0]?'on':''}">${x[1]}</button>`).join('')}</div></div><canvas id="a-cv" width="900" height="600" class="nprev" style="width:100%;max-height:none"></canvas>`:''}
  ${a.mode==='image'?`<label class="btn o" style="cursor:pointer;display:inline-block;margin-top:4px">📷 اختيار الصورة<input type="file" accept="image/*" hidden id="a-nf"></label>${a.nimgData?`<img class="nprev" src="${a.nimgData}">`:(a.nimg?'<div class="m">صورة محفوظة مسبقًا (ارفع غيرها لاستبدالها)</div>':'<div class="m">لم تُرفع صورة بعد</div>')}`:''}
  <div class="row2" style="margin-top:10px"><label>المقاس<select id="a-sz"><option value="">— اختر</option>${FSIZES.map(s=>`<option value="${esc(s)}" ${a.sz===s?'selected':''}>${esc(FSZD[s]||s)}</option>`).join('')}<option value="__x" ${a.sz==='__x'?'selected':''}>آخر (اكتبه)</option></select>${a.sz==='__x'?`<input id="a-szx" placeholder="اكتب المقاس" value="${esc(a.szx)}">`:''}</label>
  <label>الخامة (اختياري)<select id="a-mat"><option value="">— بدون</option>${FMATS.map(s=>`<option ${a.mat===s?'selected':''}>${s}</option>`).join('')}<option ${a.mat==='نفس الشكل والخامة'?'selected':''}>نفس الشكل والخامة</option></select></label></div>
@@ -369,6 +369,7 @@ function aeView(){
  psFill($('a-ps'),AE.fi===-1&&!AE.simgData?AE.simg:'',(k,img)=>{AE.fi=-1;AE.simg=k;AE.pic='';AE.simgData='';AE.reuseImg=img||'';AE.reuse=true;aeView()});
  g('a-sf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{AE.simgData=await fFile(f,700,.78);AE.fi=-1;AE.simgNew=true;AE.simg='';AE.pic='';AE.reuseImg='';aeView()}catch(x){alert('تعذّر قراءة الصورة')}};
  document.querySelectorAll('#sh [data-md]').forEach(x=>x.onclick=async()=>{AE.mode=x.dataset.md;AE.touched=true;if(AE.mode==='design')await NDesign.loadFonts();aeView()});
+ document.querySelectorAll('#sh [data-de]').forEach(x=>x.onclick=()=>{AE.e=+x.dataset.de;AE.touched=true;aeView()});
  document.querySelectorAll('#sh [data-df]').forEach(x=>x.onclick=()=>{AE.f=+x.dataset.df;AE.touched=true;aeView()});
  document.querySelectorAll('#sh [data-dl]').forEach(x=>x.onclick=()=>{AE.l=+x.dataset.dl;AE.touched=true;aeView()});
  document.querySelectorAll('#sh [data-dw]').forEach(x=>x.onclick=()=>{AE.w=+x.dataset.dw;AE.touched=true;aeView()});
@@ -385,7 +386,7 @@ function aeView(){
 }
 const imgOk=(n,p)=>{if(!PHL||!PHL.list)return false;const nn=String(n||'').trim(),pp=String(p||'').replace(/\D/g,'').slice(-9);return PHL.list.some(x=>x.img&&((nn&&x.name===nn)||(pp.length>=9&&String(x.phone).replace(/\D/g,'').slice(-9)===pp)))};
 function aeChip(){const b=$('a-mdimg');if(b)b.hidden=!(AE.mode==='image'||imgOk(AE.ph,AE.pp))}
-async function aeDraw(){await NDesign.loadFonts();const cv=$('a-cv');if(!cv)return;const c=cv.getContext('2d');NDesign.draw(c,900,600,{a:AE.n1,b:AE.n2,d:AE.dt,f:AE.f,l:AE.l,w:AE.w,n:AE.n},{bg:'#fff'})}
+async function aeDraw(){await NDesign.loadFonts();const cv=$('a-cv');if(!cv)return;const c=cv.getContext('2d');const en=NDesign.isLat(AE.n1+' '+AE.n2);[['ae-en',en],['ae-ar',!en],['ae-ar2',!en]].forEach(x=>{const e=$(x[0]);if(e)e.style.display=x[1]?'':'none'});NDesign.draw(c,900,600,{a:AE.n1,b:AE.n2,d:AE.dt,f:AE.f,l:AE.l,w:AE.w,n:AE.n,e:AE.e},{bg:'#fff'})}
 async function aeSave(){
  const a=AE,err=m=>{$('a-e').textContent=m};
  const n1=a.n1.trim(),n2=a.n2.trim(),dt=a.dt.trim();
@@ -401,7 +402,7 @@ async function aeSave(){
  else if(DIMS[sz]!==undefined){size=DIMS[sz]?sz+' ('+DIMS[sz]+')':sz;if(a.row&&sz==='A5'&&isUSB(a.row)&&sizeLabel(a.row.size)==='A5'){/* كان A5 + USB وتحوّل لـ A5 */ext=ext.split(/،|,/).map(x=>x.trim()).filter(x=>x&&!/يوسبي|USB/i.test(x)).join('، ')}}
  const names=a.mode==='image'?'صورة أسماء مرفقة':[n1,n2].filter(Boolean).join(' و ')+(dt?' — '+dt:'');
  const color=a.mct.trim()||(a.mc?a.mc:'');
- const des=a.mode==='design'?JSON.stringify({a:n1,b:n2,d:dt,f:a.f,l:a.l,w:a.w,n:a.n}):'';
+ const des=a.mode==='design'?JSON.stringify({a:n1,b:n2,d:dt,f:a.f,l:a.l,w:a.w,n:a.n,e:a.e}):'';
  $('a-s').textContent='جارٍ الحفظ...';$('a-s').disabled=true;
  try{
   let simg=a.fi===-1?a.simg:(a.pic||''),nimg=a.mode==='image'?a.nimg:'';

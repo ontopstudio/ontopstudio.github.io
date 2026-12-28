@@ -492,7 +492,7 @@ $('bm').addEventListener('change',e=>{if(e.target.id!=='ni-file'||!e.target.file
 async function openDz(){
  const t=(($('b-names')||{}).value||'').trim();let a='',b='',d='';
  if(B.des){a=B.des.a;b=B.des.b;d=B.des.d||''}else{const m=t.match(/^(.*?)[\s—–\-]*([0-9٠-٩]{1,4}[\/\-.][0-9٠-٩]{1,2}[\/\-.][0-9٠-٩]{1,4})\s*$/),nm=m?m[1].trim():t;d=m?m[2]:'';const p=nm.split(/\s+و\s+|\s*&\s*/);a=(p[0]||'').trim();b=(p.slice(1).join(' و ')||'').trim()}
- DZ={a:a,b:b,d:d,f:B.des?B.des.f:1,l:B.des?B.des.l:0,w:B.des?(B.des.w==null?0:B.des.w|0):1,n:B.des?(B.des.n|0):1,bx:B.cu?-1:(B.f!=null?B.f:0)};
+ DZ={a:a,b:b,d:d,f:B.des?B.des.f:1,l:B.des?B.des.l:0,e:B.des&&B.des.e!=null?B.des.e|0:3,w:B.des?(B.des.w==null?0:B.des.w|0):1,n:B.des?(B.des.n|0):1,bx:B.cu?-1:(B.f!=null?B.f:0)};
  $('dzm').style.display='block';$('dzm').innerHTML='<div class="sh"><h3>تصميم الأسماء</h3><button id="dz-x" aria-label="إغلاق">×</button></div><div class="sb"><div class="bs" style="text-align:center;color:var(--mut)">جارٍ التحميل...</div></div>';
  if(!await loadND()){$('dzm').style.display='none';alert('تعذّر تحميل المصمم، حاولي مرة أخرى');return}
  dzView()}
@@ -501,21 +501,24 @@ function dzView(){
  $('dzm').innerHTML=`<div class="sh"><h3>تصميم الأسماء</h3><button id="dz-x" aria-label="إغلاق">×</button></div><div class="sb">
  <div class="bs fm"><div style="display:flex;gap:8px"><label style="flex:1">الاسم الأول<input id="dz-a" value="${esc_(D.a)}"></label><label style="flex:1">الاسم الثاني<input id="dz-b" value="${esc_(D.b)}"></label></div><label>التاريخ (اختياري)<input id="dz-d" value="${esc_(D.d)}" placeholder="1448/1/16"></label></div>
  <div class="bs"><h4>معاينة الأسماء</h4><canvas id="dz-cv" width="900" height="600" style="width:100%;border-radius:14px;border:1px solid var(--ln);background:#fff"></canvas><div style="font-size:12.5px;color:var(--mut);margin-top:6px">هكذا تصل الأسماء للمصنع، والتنفيذ النهائي حسب المصنع.</div></div>
- <div class="bs"><h4>الخط</h4><div class="ch">${N.FONTS.map((f,i)=>`<button type="button" class="chip${D.f===i?' on':''}" data-df="${i}">${f[1]}</button>`).join('')}</div></div>
+ <div class="bs" id="dzfe"><h4>الخط الإنجليزي</h4><div class="ch">${N.EN.map((f,i)=>`<button type="button" class="chip${D.e===i?' on':''}" data-de="${i}">${f[1]}</button>`).join('')}</div></div>
+ <div class="bs" id="dzfa"><h4>الخط</h4><div class="ch">${N.FONTS.map((f,i)=>`<button type="button" class="chip${D.f===i?' on':''}" data-df="${i}">${f[1]}</button>`).join('')}</div></div>
  <div class="bs"><h4>ترتيب الأسماء</h4><div class="ch">${N.LAYS.map((f,i)=>`<button type="button" class="chip${D.l===i?' on':''}" data-dl="${i}">${f[1]}</button>`).join('')}</div></div>
- <div class="bs"><h4>شكل الواو</h4><div class="ch">${[[0,'واو عادية'],[1,'واو زخرفية'],[2,'بدون واو']].map(x=>`<button type="button" class="chip${D.w===x[0]?' on':''}" data-dw="${x[0]}">${x[1]}</button>`).join('')}</div></div>
- <div class="bs"><h4>أرقام التاريخ</h4><div class="ch">${[[1,'هندية ١٤٤٨'],[0,'إنجليزية 1448']].map(x=>`<button type="button" class="chip${D.n===x[0]?' on':''}" data-dn="${x[0]}">${x[1]}</button>`).join('')}</div></div>
+ <div class="bs" id="dzwe"><h4>الرابط بين الاسمين</h4><div class="ch">${[[1,'&'],[0,'and'],[2,'بدون']].map(x=>`<button type="button" class="chip${D.w===x[0]?' on':''}" data-dw="${x[0]}">${x[1]}</button>`).join('')}</div></div>
+ <div class="bs" id="dzwa"><h4>شكل الواو</h4><div class="ch">${[[0,'واو عادية'],[1,'واو زخرفية'],[2,'بدون واو']].map(x=>`<button type="button" class="chip${D.w===x[0]?' on':''}" data-dw="${x[0]}">${x[1]}</button>`).join('')}</div></div>
+ <div class="bs" id="dzna"><h4>أرقام التاريخ</h4><div class="ch">${[[1,'هندية ١٤٤٨'],[0,'إنجليزية 1448']].map(x=>`<button type="button" class="chip${D.n===x[0]?' on':''}" data-dn="${x[0]}">${x[1]}</button>`).join('')}</div></div>
 
  <div class="bar"><span class="tot"></span><button class="btn" id="dz-ok" style="border:0;font-family:inherit;cursor:pointer">اعتماد التصميم</button></div>`;
  dzDraw()}
+function dzLang(){const en=NDesign.isLat(DZ.a+' '+DZ.b);[['dzfe',en],['dzwe',en],['dzfa',!en],['dzwa',!en],['dzna',!en]].forEach(x=>{const e=$(x[0]);if(e)e.style.display=x[1]?'':'none'})}
 async function dzDraw(){
  const cv=$('dz-cv');if(!cv||!DZ)return;cv.width=900;cv.height=600;
- NDesign.draw(cv.getContext('2d'),900,600,{a:DZ.a,b:DZ.b,d:DZ.d,f:DZ.f,l:DZ.l,w:DZ.w,n:DZ.n},{bg:'#fff'})}
+ dzLang();NDesign.draw(cv.getContext('2d'),900,600,{a:DZ.a,b:DZ.b,d:DZ.d,f:DZ.f,l:DZ.l,w:DZ.w,n:DZ.n,e:DZ.e},{bg:'#fff'})}
 $('dzm').addEventListener('input',e=>{const t=e.target;if(!DZ)return;if(t.id==='dz-a')DZ.a=t.value;else if(t.id==='dz-b')DZ.b=t.value;else if(t.id==='dz-d')DZ.d=t.value;else return;dzDraw()});
-$('dzm').addEventListener('click',e=>{const t=e.target.closest('[data-df],[data-dl],[data-dw],[data-dn],#dz-x,#dz-ok');if(!t||!DZ)return;
+$('dzm').addEventListener('click',e=>{const t=e.target.closest('[data-df],[data-de],[data-dl],[data-dw],[data-dn],#dz-x,#dz-ok');if(!t||!DZ)return;
  if(t.id==='dz-x'){$('dzm').style.display='none';return}
- if(t.id==='dz-ok'){if(!DZ.a.trim()&&!DZ.b.trim()){alert('اكتبي الاسمين أولًا');return}B.des={a:DZ.a.trim(),b:DZ.b.trim(),d:DZ.d.trim(),f:DZ.f,l:DZ.l,w:DZ.w,n:DZ.n};B.nimg=null;const ni=$('b-names');if(ni)ni.value=dzTxt(B.des);$('dzm').style.display='none';rDz();return}
- if(t.dataset.df!=null)DZ.f=+t.dataset.df;else if(t.dataset.dl!=null)DZ.l=+t.dataset.dl;else if(t.dataset.dw!=null)DZ.w=+t.dataset.dw;else if(t.dataset.dn!=null)DZ.n=+t.dataset.dn;dzView()});
+ if(t.id==='dz-ok'){if(!DZ.a.trim()&&!DZ.b.trim()){alert('اكتبي الاسمين أولًا');return}B.des={a:DZ.a.trim(),b:DZ.b.trim(),d:DZ.d.trim(),f:DZ.f,l:DZ.l,w:DZ.w,n:DZ.n,e:DZ.e};B.nimg=null;const ni=$('b-names');if(ni)ni.value=dzTxt(B.des);$('dzm').style.display='none';rDz();return}
+ if(t.dataset.df!=null)DZ.f=+t.dataset.df;else if(t.dataset.de!=null)DZ.e=+t.dataset.de;else if(t.dataset.dl!=null)DZ.l=+t.dataset.dl;else if(t.dataset.dw!=null)DZ.w=+t.dataset.dw;else if(t.dataset.dn!=null)DZ.n=+t.dataset.dn;dzView()});
 /* ---- طلباتي: بمطابقة رقم الجوال فقط، بدون أسعار ---- */
 const MYL={review:['بانتظار التأكيد','#d89b00'],prep:['جاري التجهيز','#2f6db5'],ready:['جاهز للاستلام ✅','#2e9b4e'],done:['تم التسليم','#6f675e'],cancel:['مُلغى','#c0392b']};
 async function chkMy(){const ph=dig(CUS.p||'');if(!AUTH||ph.length<9)return;try{const r=await jp({action:'ph_orders',phone:ph});if(r&&r.ok){MYR=r;const b=$('mob');if(b)b.textContent=r.ready?'📋 طلباتي ('+r.ready+' جاهز ✅)':'📋 طلباتي'}}catch(e){}}
