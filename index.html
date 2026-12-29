@@ -219,7 +219,7 @@ function rPkgs(){$('pkgs').innerHTML=PKGS.map((p,i)=>`<div class="pk2${p.top?' t
 rPkgs();
 function rNote(){$('pnote').innerHTML=`<b>الأسعار بالريال السعودي.</b> يتم تأكيد الحجز بعد دفع العربون (${mn_(DEP)} ريال) ويُخصم من سعر الباقة.<br><b>إضافات اختيارية:</b> ساعة إضافية (${mn_(XR)} ريال للساعة)، ميني ألبوم للعائلة، وتصوير العرض التشويقي داخل القاعة (${mn_(TEASER)} ريال، للباقتين الاقتصادية والفضية، ومشمول في الفل داي).`}
 rNote();
-const PRICES={albums:[{n:"ألبوم A6",d:"ألبوم صغير",p:350},{n:"ألبوم A5",d:"30 × 21 سم",p:595},{n:"ألبوم وسط",d:"38 × 26 سم",p:695},{n:"ألبوم A4",d:"30 × 45 سم",p:790},{n:"ألبوم A3",d:"30 × 60 سم",p:1190},{n:"ألبوم بانوراما",d:"30 × 80 سم",p:1390}],withA6:[{n:"ألبوم A5",d:"30 × 21 سم",p:595},{n:"ألبوم وسط + A6",d:"38 × 26 سم",p:750},{n:"ألبوم A4 + A6",d:"30 × 45 سم",p:790},{n:"ألبوم A3 + A6",d:"30 × 60 سم",p:1190},{n:"ألبوم بانوراما + A6",d:"30 × 80 سم",p:1390}],extras:[{n:"ألبوم صغير A6 إضافي",d:"بنفس تصميم الألبوم",p:"+100"},{n:"يوسبي خشبي محفور",d:"أسماء العرسان بالليزر، سعة 8 جيجا",p:"35"}]};
+const PRICES={albums:[{n:"ألبوم مقاس A6",d:"ألبوم صغير",p:350},{n:"ألبوم مقاس A5",d:"30 × 21 سم",p:595},{n:"ألبوم وسط",d:"38 × 26 سم",p:695},{n:"ألبوم مقاس A4",d:"30 × 45 سم",p:790},{n:"ألبوم مقاس A3",d:"30 × 60 سم",p:1190},{n:"ألبوم بانوراما",d:"30 × 80 سم",p:1390}],withA6:[{n:"ألبوم مقاس A5",d:"30 × 21 سم",p:595},{n:"ألبوم وسط + A6",d:"38 × 26 سم",p:750},{n:"ألبوم مقاس A4 + A6",d:"30 × 45 سم",p:790},{n:"ألبوم مقاس A3 + A6",d:"30 × 60 سم",p:1190},{n:"ألبوم بانوراما + A6",d:"30 × 80 سم",p:1390}],extras:[{n:"ألبوم صغير A6 إضافي",d:"بنفس تصميم الألبوم",p:"+100"},{n:"يوسبي خشبي محفور",d:"أسماء العرسان بالليزر، سعة 8 جيجا",p:"35"}]};
 const prow=x=>`<div class="pr-row"><div class="pn"><b>${x.n}</b><span>${x.d}</span></div><div class="pc"><strong>${x.p}</strong><small>ريال</small></div></div>`;
 const palb=x=>`<div class="pa"><div class="pn"><b>${x.n}</b><span>${x.d}</span></div><div class="pb"><div class="pc"><small>الألبوم</small><strong>${x.p}</strong><small>ريال</small></div>${x.w?`<div class="pc w"><small>+ ألبوم A6</small><strong>${x.w}</strong><small>ريال</small></div>`:''}</div></div>`;
 $('pl').innerHTML=`<div class="ph2">الألبومات حسب المقاس</div>${PRICES.withA6.map(prow).join('')}<div class="ph2">إضافات اختيارية لأي ألبوم</div>${PRICES.extras.map(prow).join('')}<div class="fr"><b>مجانًا مع كل ألبوم:</b> المعالجة والتصميم، ميني ألبوم، اللوحة، والأسماء أكريليك.<br><b>طباعة وتغليف:</b> ألوان دقيقة، خامات فاخرة، وتغليف محكم مع شحن آمن.</div><div style="text-align:center;margin-top:16px"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('أرغب بطلب ألبوم')}">اطلب عبر واتساب</a></div>`;
@@ -246,7 +246,7 @@ const NMS=["بصمة ذهبي","بصمة فضي","بصمة أسود","أسماء
 const EXT=[{n:"ألبوم A6 إضافي بنفس التصميم",p:100},{n:"يوسبي خشبي محفور بأسماء العرسان",p:35}];
 let CART=[],B={},CUS={n:'',p:''},BR='',CARTNO=null;
 const money=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
-const lock=on=>{document.body.style.overflow=on?'hidden':''};
+const lock=on=>{document.body.style.overflow=on?'hidden':'';const o=on&&['bm','bkm','cm'].some(i=>$(i)&&$(i).style.display==='block');document.body.classList.toggle('mo',!!o);if(!o&&typeof axTipSet==='function')axTipSet(null)};
 function rFab(){$('fab').textContent=CART.length?'🛒 السلة ('+CART.length+')':'🛒 صمّم ألبومك'}
 function szList(){const w=!B.cu&&B.f!=null&&FORMS[B.f].n.indexOf('خشب')>-1;return SZ.map((x,i)=>({x:x,i:i})).filter(o=>!(w&&o.x.n.indexOf('A3')>-1))}
 const chip=(g,v,on,h)=>`<button class="chip${on?' on':''}" data-g="${g}" data-v="${v}">${h}</button>`;
@@ -266,10 +266,11 @@ function rColors(){if(B.m==null){$('b-c').innerHTML='';return}const m=MATS[B.m],
 function rNames(){$('b-n').innerHTML=NMS.map((n,i)=>chip('n',i,B.n===i,n)).join('')}
 function rExt(){$('b-x').innerHTML=EXT.map((e,i)=>chip('x',i,B.x.indexOf(i)>-1,e.n+'<small>+'+e.p+' ريال</small>')).join('')}
 function openB(pre,editK){
- B={f:null,i:null,s:null,m:null,c:null,n:null,x:[],cu:null,cd:'',cc:'',des:null,nimg:null,fam:'',cn:''};if(pre&&typeof pre.m==='number'){B.m=pre.m;B.c=pre.c}
+ AXD={};B={f:null,i:null,s:null,m:null,c:null,n:null,x:[],cu:null,cd:'',cc:'',des:null,nimg:null,fam:'',cn:''};if(pre&&typeof pre.m==='number'){B.m=pre.m;B.c=pre.c}
  const EI=(editK!=null&&CART[editK]&&CART[editK].bs)?CART[editK]:null;if(EI){B=Object.assign({},EI.bs,{x:EI.bs.x.slice()});B.edit=editK}
  $('bm').innerHTML=`<div class="sh"><h3>صمّم ألبومك</h3><button id="b-close" aria-label="إغلاق">×</button></div><div class="sb">
  <div id="b-prog"></div>
+ <div class="axq" id="b-help"><button type="button" data-axq="كيف أصمم الأسماء؟">💡 كيف أصمم الأسماء؟</button><button type="button" data-axq="ما الفرق بين الخامات؟">🎨 ما الفرق بين الخامات؟</button></div>
  <div class="bs fm" data-st="0"><h4>اسم العروس</h4><input id="b-bride" value="${EI?'':BR}" placeholder="اسم العروس صاحبة هذا الألبوم"></div>
  <div class="bs" data-st="0"><h4>1) شكل الألبوم</h4><div class="ch" id="b-f"></div><div id="b-fi"></div><div id="b-cu"></div><input type="file" id="b-file" accept="image/*" hidden></div>
  <div class="bs" data-st="1"><h4>2) المقاس</h4><div class="ch" id="b-s"></div></div>
@@ -292,7 +293,7 @@ function goStep(n){
  document.querySelectorAll('#bm .bs[data-st]').forEach(e=>e.classList.toggle('cur',+e.dataset.st===B.st));
  $('b-prog').innerHTML='<div class="dt">'+STEPN.map((x,i)=>'<i class="'+(i<=B.st?'on':'')+'"></i>').join('')+'</div><div class="lb">الخطوة <b>'+(B.st+1)+'</b> من 5 — '+STEPN[B.st]+'</div>';
  $('b-back').style.display=B.st?'':'none';$('b-next').style.display=B.st<4?'':'none';$('b-add').style.display=B.st===4?'':'none';$('b-add').textContent=B.edit!=null?'💾 حفظ التعديل':'أضف إلى السلة';
- $('b-err').textContent='';updTot();$('bm').scrollTop=0
+ $('b-err').textContent='';updTot();$('bm').scrollTop=0;if(typeof bTips==='function')bTips()
 }
 function stepOk(n){
  const m=[];
@@ -314,7 +315,7 @@ function addItem(){
 }
 function total(){return CART.reduce((a,i)=>a+i.p,0)}
 function rCart(){
- $('cm').innerHTML=`<div class="sh"><h3>السلة</h3><button id="c-close" aria-label="إغلاق">×</button></div><div class="sb">`+
+ $('cm').innerHTML=`<div class="sh"><h3>السلة</h3><button id="c-close" aria-label="إغلاق">×</button></div><div class="sb">`+(CART.length?axNote('عندك '+(CART.length===1?'ألبوم واحد':CART.length===2?'ألبومان':CART.length+' ألبومات')+' في السلة 🌷 تأكدي من الأسماء والتاريخ قبل الإرسال.'):'')+
  (CART.length?CART.map((it,k)=>`<div class="ci"><button class="rm" data-r="${k}">حذف</button>${it.bs?`<button class="rm" data-e="${k}" style="color:var(--ac2);margin-left:14px">✏️ تعديل</button>`:''}<b>ألبوم ${k+1} — العروس: ${it.br}</b><br>الشكل: ${fnm(it)}${it.cu?`<br><img src="${it.fi}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:10px;margin:6px 0">`:''}<br>المقاس: ${it.s} (${it.sd})<br>الخامة: ${it.m} — ${clrT(it)}<br>الأسماء: ${it.nm}${it.names?' — '+it.names:''}${it.des?' 🎨 تصميم: '+dzL(it.des):''}${it.nimg?`<br>📎 تصميم الأسماء: مرفق<br><img src="${it.nimg}" alt="" style="width:90px;height:60px;object-fit:cover;border-radius:8px;margin-top:4px">`:''}${it.x.length?'<br>إضافات: '+it.x.join('، '):''}${it.note?'<br>ملاحظات: '+it.note:''}<br><b>${money(it.p)} ريال</b></div>`).join(''):'<div class="ci">السلة فارغة</div>')+
  `<div class="bs"><button class="chip" id="c-more">+ إضافة ألبوم آخر</button> <button class="chip" id="c-pdf">📄 إرسال الطلب كملف PDF</button> <button class="chip" id="c-new">🗑️ تفريغ السلة</button></div>
  <div class="bs fm"><h4>بيانات المصوّرة</h4><label>اسم المصوّرة<input id="c-n" list="phn" value="${CUS.n}" placeholder="اكتبي اسمك" autocomplete="off"></label><datalist id="phn">${(typeof PHNAMES!=='undefined'?PHNAMES:[]).map(n=>`<option value="${n}">`).join('')}</datalist><label>رقم جوال المصوّرة<input id="c-p" type="tel" inputmode="tel" value="${CUS.p}" placeholder="05xxxxxxxx"></label></div>
@@ -441,7 +442,7 @@ async function shareImg(mode){
  }
 }
 $('bm').addEventListener('change',e=>{if(e.target.id!=='b-file'||!e.target.files[0])return;const f=e.target.files[0];e.target.value='';readImg(f,u=>{if(!u){$('b-err').textContent='تعذّر قراءة الصورة، جرّبي صورة أخرى';return}B.cu=u;B.cd='';B.f=null;B.i=null;if(B.s!=null&&!szList().some(o=>o.i===B.s))B.s=null;$('b-err').textContent='';rForms();rImgs();rCu();rSizes()})});
-$('bm').addEventListener('input',e=>{if(e.target.id==='b-cd')B.cd=e.target.value;if(e.target.id==='b-cn')B.cn=e.target.value});
+$('bm').addEventListener('input',e=>{if(e.target.id==='b-cd')B.cd=e.target.value;if(e.target.id==='b-cn')B.cn=e.target.value;bTips()});
 $('bm').onclick=e=>{
  const t=e.target.closest('[data-g]');
  if(t){const g=t.dataset.g,v=+t.dataset.v;$('b-err').textContent='';setTimeout(updTot,0);
@@ -459,7 +460,7 @@ $('bm').onclick=e=>{
  if(e.target.id==='b-close'){const ed=B.edit!=null;closeB();if(ed)openC()}
  if(e.target.id==='b-next'&&stepOk(B.st))goStep(B.st+1);
  if(e.target.id==='b-back')goStep(B.st-1);
- setTimeout(updTot,0);
+ setTimeout(updTot,0);setTimeout(bTips,0);
  if(e.target.id==='b-add')addItem()
 };
 $('cm').onclick=e=>{
@@ -695,7 +696,7 @@ function bkFd(){return bkPk().find(p=>/فل/.test(p.name))}
 function bkCalc(pk){const r=bkRates(),price=pk.price||0,ex=BKS.extra*r.rate,tz=(BKS.teaser&&bkTz(pk))?TEASER:0,total=price+ex+tz;return {tz:tz,price:price,ex:ex,total:total,dep:r.dep,rest:Math.max(0,total-r.dep),rate:r.rate}}
 function bkTerms(){const r=bkRates();return ['الالتزام بالوقت المحدد في الحجز، ما لم يكن هناك ظرف قاهر للتأخير.','يكون التصوير بعدد الساعات المحددة في الباقة المختارة.','في حال زيادة الساعات عن ساعات الباقة، تُحتسب كل ساعة إضافية بمبلغ '+mny(r.rate)+' ريال.','يُدفع باقي سعر الباقة عند البدء في التصوير.','يتم تأكيد الحجز بعد دفع العربون ('+mny(r.dep)+' ريال)، ويُخصم من إجمالي سعر الباقة.','في حال إلغاء العروس بعد تأكيد الحجز، فإن مبلغ العربون غير مسترد.','مدة تسليم الألبوم تتراوح من (3 أشهر إلى 5 أشهر كحد أقصى)، وتبدأ المدة بعد اختيار العروس لصور الألبوم.']}
 async function openBk(name){
- BKS={f:BKS.f,cfg:null,pi:null,date:null,time:'',extra:0,teaser:false,ym:null,busy:false,agree:false};
+ AXD={};BKS={f:BKS.f,cfg:null,pi:null,date:null,time:'',extra:0,teaser:false,ym:null,busy:false,agree:false};
  $('bkm').style.display='block';lock(1);$('bkm').scrollTop=0;
  $('bkm').innerHTML='<div class="sh"><h3>حجز موعد تصوير</h3><button id="bk-x" aria-label="إغلاق">×</button></div><div class="sb"><div class="bs" style="text-align:center;color:var(--mut)">جارٍ تحميل المواعيد...</div></div>';
  try{BKS.cfg=await jp({action:'config'});applyCfg(BKS.cfg)}catch(e){BKS.cfg=null}
@@ -714,7 +715,7 @@ function bkRender(){
  <div class="bs"><h4>5) شروط الحجز</h4><div class="terms"><ol>${bkTerms().map(t=>'<li>'+t+'</li>').join('')}</ol></div><label class="ck"><input type="checkbox" id="bk-ag" ${BKS.agree?'checked':''}> قرأتُ شروط الحجز وأوافق عليها</label></div>
  <div class="err" id="bk-e"></div></div>
  <div class="bar"><span class="tot" id="bk-s" style="font-size:13px;font-weight:600"></span><button class="btn" id="bk-go" style="border:0;font-family:inherit;cursor:pointer">إرسال طلب الحجز</button></div>`;
- bkP();bkC();bkT()
+ bkP();bkC();bkT();kTips()
 }
 function bkP(){$('bk-p').innerHTML=bkPk().map((p,i)=>`<button class="chip${BKS.pi===i?' on':''}" data-bp="${i}">${p.name}<small>${p.hours?p.hours+' ساعات تصوير':''}</small></button>`).join('')}
 function bkC(){
@@ -777,7 +778,7 @@ async function bkSubmit(){
 }
 function bkClose(){$('bkm').style.display='none';lock(0)}
 $('bkm').onclick=e=>{
- const t=e.target;
+ setTimeout(kTips,30);const t=e.target;
  if(t.id==='bk-x'||t.id==='bk-x2'){bkClose();return}
  if(t.id==='bk-go'){bkSubmit();return}
  if(t.id==='my-open'){bkMy();return}
@@ -794,6 +795,55 @@ $('bkm').onclick=e=>{
  else if(b.dataset.bx){BKS.extra=Math.max(0,Math.min(10,BKS.extra+(+b.dataset.bx)));bkT()}
 };
 $('bkm').addEventListener('input',e=>{if(e.target.id==='bk-tm'){BKS.time=e.target.value;$('bk-s').innerHTML=dayN(BKS.date)+' '+BKS.date+'<br>'+hij(BKS.date)+(BKS.time?' · '+BKS.time:'')}});
+$('bkm').addEventListener('input',()=>setTimeout(kTips,30));$('bkm').addEventListener('change',()=>setTimeout(kTips,30));
+/* ===== نصائح المساعد داخل الطلب والحجز (لطيفة ولا تمنع شيئًا) ===== */
+let AXD={};
+const axImg=()=>{try{return window.__AX&&window.__AX.img?window.__AX.img():''}catch(e){return ''}};
+function axNote(h){return '<div class="axnote"><img alt="" src="'+axImg()+'"><div>'+h+'</div></div>'}
+function axTipSet(o){let t=$('ax-tip');if(!t){t=document.createElement('div');t.id='ax-tip';document.body.appendChild(t)}
+ if(!o){t.className='';t.innerHTML='';t.dataset.k='';return}
+ if(t.dataset.k===o.k&&t.classList.contains('on')&&t.dataset.h===o.h)return;
+ t.dataset.k=o.k;t.dataset.h=o.h;t.innerHTML='<img alt="" src="'+axImg()+'"><div class="axtx">'+o.h+'</div><button type="button" class="axtd" data-axx="'+o.k+'" aria-label="إخفاء">×</button>';t.className='on';clearTimeout(axTm);if(o.k!=='miss')axTm=setTimeout(()=>{const z=$('ax-tip');if(z)z.className=''},13000)}
+let axTm;
+function axPick(l){axTipSet(l.filter(x=>x&&!AXD[x.k])[0]||null)}
+const aD=s=>String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+function oneBox(v){v=String(v||'').trim();if(!v)return false;const t=v.split(/\s+/);return /[&+＆]/.test(v)||t.indexOf('و')>0||(t.length>=2&&t[1].length>=5&&t[1][0]==='و')}
+function dateFix(v){const m=aD(v).match(/(1[34]\d\d)\s*([:\-.\\\/،,])\s*(\d{1,2})\s*([:\-.\\\/،,])\s*(\d{1,2})/);return m&&(m[2]!=='/'||m[4]!=='/')?{f:m[1]+'/'+m[3]+'/'+m[5],r:m[0]}:null}
+function bMiss(){const m=[],br=($('b-bride')||{}).value||'';
+ if(!br.trim())m.push({t:'اسم العروس',s:0});
+ if(B.f==null&&!B.cu)m.push({t:'شكل الألبوم',s:0});else if(!B.cu&&B.i==null)m.push({t:'صورة الشكل',s:0});
+ if(B.s==null)m.push({t:'المقاس',s:1});
+ if(B.m==null)m.push({t:'الخامة',s:2});else if(!(B.cn||'').trim())m.push({t:'لون الخامة',s:2});
+ if(B.n==null)m.push({t:'طريقة الأسماء',s:3});
+ return m}
+function bTips(){
+ if(!$('bm')||$('bm').style.display!=='block'||!$('b-bride'))return;
+ const L=[],br=$('b-bride').value,nm=($('b-names')||{}).value||'',df=dateFix(nm),ms=bMiss();
+ if(B.st===4&&ms.length)L.push({k:'miss',h:'📝 قبل الإضافة للسلة ينقص: '+ms.map(x=>'<button type="button" class="axlk" data-axg="'+x.s+'">'+x.t+'</button>').join(' ')+'<br><small>اضغطي على الاسم لتذهبي إليه.</small>'});
+ if(oneBox(br))L.push({k:'br1',h:'💡 يبدو أنك كتبتِ اسمين في خانة العروس. اكتبي اسم العروس وحدها هنا، وأسماء العرسان في خطوة «الأسماء».'});
+ if(df)L.push({k:'dt',h:'📅 التاريخ كُتب بفاصل غير معتاد. الأفضل: <b>'+df.f+'</b> <button type="button" class="axlk" data-axfix="b-names">صحّحيه لي</button>'});
+ const nn=nm.replace(df?df.r:/\d+[\/\d:.\-\\]*/g,' ');if(/[\u0600-\u06FF]/.test(nn)&&/[a-zA-Z]/.test(nn))L.push({k:'mix',h:'🔤 الأسماء مكتوبة بالعربي والإنجليزي معًا. تأكدي أن هذا مقصود، فلكل لغة خط مناسب.'});
+ if((B.cn||'').trim()&&B.m==null)L.push({k:'cm',h:'🎨 كتبتِ لونًا قبل اختيار الخامة. اختاري الخامة أولًا ثم اكتبي لونها.'});
+ if(!B.edit&&$('b-bride').value.trim()&&B.s!=null&&CART.some(it=>it.bs&&it.br===$('b-bride').value.trim()&&it.bs.f===B.f&&it.bs.s===B.s&&it.bs.m===B.m&&it.bs.cn===B.cn))L.push({k:'dup',h:'🔁 في سلتك ألبوم بنفس المواصفات لهذه العروس. تأكدي أنه ليس مكررًا.'});
+ axPick(L)}
+function kTips(){
+ if(!$('bkm')||$('bkm').style.display!=='block'||!$('bk-p')||typeof BKS==='undefined'||!BKS||!BKS.f){axPick([]);return}
+ const pk=bkPk()[BKS.pi],r=bkRates(),L=[];
+ if(!pk)L.push({k:'p',h:'👋 ابدئي باختيار الباقة المناسبة لك، وإن احتجتِ شرحًا اضغطي على أيقونتي وأنا حاضرة.'});
+ else if(!BKS.date)L.push({k:'d',h:'📅 اختاري تاريخ الحجز من التقويم. الأيام المطفأة غير متاحة (مغلقة أو مكتملة).'});
+ else if(!BKS.time)L.push({k:'t',h:'⏰ بقي وقت البدء. اختاري الوقت المناسب لبداية التصوير.'});
+ if(pk&&BKS.extra>0)L.push({k:'x',h:'⏱ الساعة الإضافية بـ <b>'+mny(r.rate)+' ريال</b>، وتُضاف على سعر الباقة.'});
+ if(pk&&BKS.teaser&&bkTz(pk))L.push({k:'tz',h:'🎬 العرض التشويقي يُضاف على سعر الباقة، وهو اختياري.'});
+ if(pk&&BKS.date&&BKS.time){const c=bkCalc(pk);
+  if(!($('bk-ag')&&$('bk-ag').checked))L.push({k:'ag',h:'💳 العربون <b>'+mny(r.dep)+' ريال</b> يثبّت الحجز ويُخصم من إجمالي الباقة. اقرئي الشروط ثم وافقي عليها.'});
+  else L.push({k:'sum',h:'✅ ملخص حجزك: <b>'+pk.name+'</b> · '+BKS.date+' · '+(BKS.time||($('bk-tm')||{}).value)+'<br>الإجمالي '+mny(c.total)+' ريال · العربون '+mny(c.dep)+' ريال. راجعيه ثم اضغطي «إرسال طلب الحجز».'})}
+ axPick(L)}
+document.addEventListener('click',e=>{
+ const x=e.target.closest('[data-axx]');if(x){AXD[x.dataset.axx]=1;axTipSet(null);return}
+ const g=e.target.closest('[data-axg]');if(g){goStep(+g.dataset.axg);return}
+ const f=e.target.closest('[data-axfix]');if(f){const i=$(f.dataset.axfix),d=dateFix(i.value);if(d){i.value=i.value.replace(d.r,d.f);i.dispatchEvent(new Event('input',{bubbles:true}))}return}
+ const q=e.target.closest('[data-axq]');if(q&&window.__AX){window.__AX.open();window.__AX.ask(q.dataset.axq)}
+});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(b)openBk(PKGS[+b.dataset.bk].n);if(e.target.id==='bk-open')openBk(null)});
 
 /* ===== خدمات التصوير داخل الاستديو + ساعديني أختار ===== */
@@ -860,6 +910,16 @@ document.addEventListener('click',e=>{if(e.target.id==='bk-my')bkMy()});
 @keyframes axbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 #axB{position:absolute;bottom:calc(100% + 10px);inset-inline-end:0;width:max-content;max-width:210px;background:var(--card);color:var(--tx);border:1.5px solid var(--ln);border-radius:16px;padding:8px 13px;font:700 13.5px/1.6 'Tajawal',system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.18);text-align:start;opacity:0;transform:translateY(6px);pointer-events:none;transition:.35s}
 #axB.on{opacity:1;transform:none;pointer-events:auto}
+#ax-tip{display:none;position:fixed;z-index:34;inset-inline:10px;top:calc(64px + env(safe-area-inset-top,0px));background:var(--card);border:1.5px solid var(--ac2);border-radius:16px;padding:8px 10px;box-shadow:0 8px 22px rgba(0,0,0,.18);gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.7}
+#ax-tip.on{display:flex}
+#ax-tip img,.axnote img{width:32px;height:32px;border-radius:50%;object-fit:contain;flex:none;background:var(--bg)}
+#ax-tip .axtx{flex:1;min-width:0}
+#ax-tip .axtd{border:0;background:none;font-size:20px;line-height:1;cursor:pointer;color:var(--mut);padding:0 2px}
+.axlk{border:1.5px solid var(--ac2);background:var(--bg);color:inherit;border-radius:999px;padding:1px 10px;font:inherit;font-size:12.5px;cursor:pointer;margin:2px 0}
+.axnote{display:flex;gap:8px;align-items:center;background:var(--card);border:1.5px solid var(--ln);border-radius:14px;padding:8px 10px;font-size:13.5px;margin-bottom:10px}
+.axq{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.axq button{border:1.5px dashed var(--ln);background:var(--card);color:inherit;border-radius:999px;padding:4px 11px;font:inherit;font-size:12.5px;cursor:pointer}
+body.mo #axF{z-index:35}body.mo #axP{z-index:36}
+
 #axB:after{content:"";position:absolute;top:100%;inset-inline-end:22px;border:7px solid transparent;border-top-color:var(--ln)}
 #axP{position:fixed;z-index:26;inset-inline-end:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(400px,calc(100vw - 24px));height:min(600px,calc(100dvh - 90px));display:flex;flex-direction:column;background:var(--bg);border:1.5px solid var(--ln);border-radius:22px;box-shadow:0 14px 44px rgba(0,0,0,.32);overflow:hidden;font-family:'Tajawal',system-ui,sans-serif;color:var(--tx)}
 #axP[hidden]{display:none}
@@ -1016,6 +1076,8 @@ add('contact',[['واتس',5],['واتساب',5],['رقم',3],['جوال',3],['�
 add('price',[['سعر',2],['اسعار',2],['كم',1],['بكم',2],['تكلفه',1],['كلفه',1],['ريال',1],['تسعيره',2]],()=>({h:'عن أي سعر تسأل؟ 👇',b:[B('📚 الألبومات',{q:'كم أسعار الألبومات؟'}),B('💍 باقات الزواجات',{q:'كم أسعار الباقات؟'}),B('📷 جلسة تصوير',{q:'كم سعر جلسة التصوير؟'})]}));
 add('session',[['سعر الجلسه',7],['سعر جلسه',7],['سعر التصوير',5],['كم التصوير',5],['كم الجلسه',6],['تسعير الجلسه',7],['جلسه التصوير',5]],()=>({h:'📷 سعر جلسة التصوير <b>يختلف حسب الاحتياج</b>، وتُسعَّر من قِبل خدمة العملاء.<br>أرسل لنا نوع الجلسة وسنرد عليك بالسعر.',b:[waBtn('💬 اسأل عن السعر','أرغب بالسؤال عن سعر جلسة تصوير'),B('📷 خدمات الاستديو',{q:'ما خدمات الاستديو؟'})]}));
 
+add('namesdz',[['تصميم الاسماء',8],['اصمم الاسماء',9],['كيف اصمم الاسماء',10],['تصميم اسماء',7],['كتابه الاسماء',6],['الاسماء والتاريخ',6],['خط الاسماء',5]],()=>({h:'✍️ <b>تصميم الأسماء:</b><ol style="margin:4px 0;padding-inline-start:20px"><li>في خطوة «الأسماء» اضغطي «🎨 صمّمي الأسماء».</li><li>اكتبي اسم العروس في المربع الأول والعريس في الثاني، والتاريخ اختياري بصيغة مثل 1448/2/21.</li><li>اختاري الخط وترتيب الأسماء وشاهدي المعاينة، ثم اعتمدي التصميم.</li></ol>وإن كان عندك تصميم جاهز يمكنك إرفاقه (إن كانت الميزة مفعّلة لك).'}),1);
+
 /* ===== المطابقة ===== */
 /* ===== أجوبة يضيفها الاستديو (يتعلّم منها المساعد) ===== */
 const STOP=new Set(['هل','عندكم','عندك','ابغي','ابي','كم','وين','ايش','وش','ممكن','لو','في','من','الي','الى','على','عن','هذا','هذي','ذا','مع','او','ما','انتم','انت','تقدرون','فيه','يوجد']);
@@ -1050,6 +1112,7 @@ function route(q){
 const LOGGED={};
 function logQ(kind,q,id){
  try{if(typeof SHEET_URL==='undefined'||!SHEET_URL)return;if(typeof TOFF!=='undefined'&&TOFF)return;
+  {const _m=document.getElementById('bm'),_b=document.getElementById('bkm'),_s=(_m&&_m.style.display==='block')?'[مصورة] ':(_b&&_b.style.display==='block')?'[عروس] ':'';if(_s)q=_s+q}
   const k=kind+'|'+nz(q);if(LOGGED[k])return;LOGGED[k]=1;
   fetch(SHEET_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'qa',k:kind,q:String(q).slice(0,150),i:id||''})}).catch(()=>{})}catch(e){}}
 
@@ -1109,7 +1172,7 @@ $$('axM').addEventListener('click',e=>{const fb=e.target.closest('button[data-fb
  else if(b.dataset.s){setTimeout(()=>{const el=document.querySelector(b.dataset.s);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},60)}});
 setChar('on');
 try{if(!sessionStorage.getItem('axb')){bt1=setTimeout(()=>{showB();try{sessionStorage.setItem('axb','1')}catch(e){}},5000)}}catch(e){bt1=setTimeout(showB,5000)}
-window.__AX={route,status,statusLine,ask,setCus};
+window.__AX={route,status,statusLine,ask,setCus,open:openP,img:()=>IMG.on};
 })();
 </script>
 
