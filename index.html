@@ -973,7 +973,7 @@ body.mo #axF{z-index:35}body.mo #axP{z-index:36}
 </style>
 <button id="axF" type="button" aria-label="مساعد ONTOP، اسألني"><img class="axi" id="axFi" alt=""><i class="axlid"></i><span id="axB"></span></button>
 <div id="axP" role="dialog" aria-label="مساعد ONTOP" hidden>
- <div class="axh"><img id="axHi" alt=""><div><b>أون</b><small>مساعد ONTOP · أجاوبك على طول</small></div><button id="axX" type="button" aria-label="إغلاق">×</button></div>
+ <div class="axh"><img id="axHi" alt=""><div><b id="axHn">أون</b><small id="axHs">مساعد ONTOP · أجاوبك على طول</small></div><button id="axX" type="button" aria-label="إغلاق">×</button></div>
  <div id="axM" aria-live="polite"></div>
  <div id="axC"></div>
  <form id="axI" autocomplete="off"><input id="axT" type="text" maxlength="200" placeholder="اكتب سؤالك هنا..." enterkeyhint="send"><button type="submit">إرسال</button></form>
@@ -1123,12 +1123,35 @@ function cusMatch(qn){
    else if(c.qt.length===1&&t.indexOf(c.qt[0])>-1)s+=5}
   if(s>bs){bs=s;best=c}}
  return best?{c:best,s:bs}:null}
+/* ===== مقاسات طباعة الصور: عدّل القائمة هنا فقط ===== */
+const PRS=[{k:'6x6',n:'صور 6×6 سم'},{k:'a5',n:'صور A5'},{k:'a4',n:'صور A4'},{k:'a3',n:'لوحات A3'}];
+function prints(q){
+ const t=nz(q).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)),has=x=>new RegExp('(^| )(و|ب|ل)?(ال|لل)?('+x+')').test(t);
+ if(/البوم|فيزا|شنقن|شنغن|احوال|هويه|باقه|باقات|زواج|عروس|عرايس|بوكس|صندوق|صناديق|خامه|خامات|مده |متي|توصيل|شحن/.test(t))return null;
+ const m=t.match(/(\d{1,3})\s*(?:[x×*✕]|في)\s*(\d{1,3})/),a=t.match(/(?:^|[^a-z])a\s?([3-6])(?!\d)/);
+ const photo=has('صور|صوره|صورتي')&&!has('صورون|صورو'),verb=has('طباع|[اتين]طبع'),print=verb||has('لوحه|لوحات|بوستر'),size=has('مقاس|قياس|حجم|احجام'),price=has('سعر|اسعار|بكم|كم تكلف|تكلفه');
+ let k='',n='';
+ if(m){const x=+m[1],y=+m[2],lo=Math.min(x,y),hi=Math.max(x,y);n=x+'×'+y;k=lo+'x'+hi;k={'15x21':'a5','21x30':'a4','30x42':'a3'}[k]||k}
+ else if(a){k='a'+a[1];n='A'+a[1]}
+ const ab=['21x30','26x38','30x45','30x60','30x80'];
+ const go=(h,b)=>({it:{id:'prints',top:1},r:{h,b}});
+ const send=n?'أرغب بطباعة صور مقاس '+n:'أرغب بطباعة صور',how='<br><b>كيف تطلب؟</b> أرسل صورك عبر واتساب، أو تصوّر عندنا في الاستديو واختر المقاس اللي يناسبك.';
+ const B1=waBtn('💬 أرسل صورك للطباعة',send),B2=B('📷 التصوير في الاستديو',{s:'#studio'}),B3=B('📚 مقاسات الألبومات',{q:'مقاسات وأسعار الألبومات'});
+ const askW=()=>go('تقصد مقاسات <b>الصور</b> أو <b>الألبومات</b>؟ 👇',[B('🖼️ مقاسات الصور',{q:'مقاسات طباعة الصور'}),B3]);
+ if(n&&!photo&&!print&&(a||ab.indexOf(k)>-1))return askW();
+ if(!n&&!(verb&&(photo||price))&&!((photo||print)&&size))return size&&!photo&&!print?askW():null;
+ if(price)return go('🖼️ سعر طباعة الصور'+(n?' مقاس <b>'+n+'</b>':'')+(n?' يختلف <b>حسب العدد</b>':' يختلف <b>حسب المقاس والعدد</b>')+'، وتأكده لك خدمة العملاء عبر واتساب.',[waBtn('💬 اسأل عن السعر','أرغب بمعرفة سعر طباعة صور'+(n?' مقاس '+n:'')),B('🖼️ مقاسات الصور',{q:'مقاسات طباعة الصور'})]);
+ if(n){const f=PRS.find(p=>p.k===k);
+  return f?go('نعم، متوفر ✅ <b>'+f.n+'</b>.'+how,[B1,B2,B('🖼️ كل المقاسات',{q:'مقاسات طباعة الصور'})])
+   :go('🖼️ نطبع أغلب المقاسات، ونأكد لك مقاس <b>'+n+'</b> عبر واتساب.',[waBtn('💬 اسأل عن مقاس '+n,'هل تتوفر طباعة صور مقاس '+n+'؟'),B('🖼️ مقاسات الصور',{q:'مقاسات طباعة الصور'})])}
+ return go('🖼️ <b>نطبع أغلب المقاسات المعروفة في الاستديوهات، ومنها:</b><ul>'+PRS.map(p=>'<li>'+p.n+'</li>').join('')+'</ul>'+how.replace('<br>',''),[B1,B2,B3])}
 function route(q){
  const qn=nz(q),t=' '+qn+' ';let best=null,bs=0;
  for(const it of K){let s=0;for(const [k,w] of it.kw){if(k&&t.indexOf(k)>-1)s+=w}
   if(s>bs){bs=s;best=it}}
  const cm=cusMatch(qn);
  if(cm&&cm.s>=7&&cm.s>=bs)return{it:{id:'custom'},r:{h:esc(cm.c.a).replace(/\n/g,'<br>'),b:[waBtn('💬 تواصل معنا','مرحبًا، لدي استفسار: '+q)]}};
+ const pr=prints(q);if(pr)return pr;
  if(best&&bs>=3)return{it:best,r:best.fn(qn)};
  return null}
 /* تسجيل بلا بيانات شخصية: سؤال بلا جواب، أو 👎 */
@@ -1141,7 +1164,7 @@ function logQ(kind,q,id){
 
 /* ===== الواجهة ===== */
 let cur='on',greeted=false,busy=false;
-function setChar(c){cur=c;$$('axFi').src=IMG[c];$$('axHi').src=IMG[c];$$('axF').classList.toggle('top',c==='top')}
+function setChar(c){cur=c;$$('axFi').src=IMG[c];$$('axHi').src=IMG[c];$$('axHn').textContent=c==='top'?'توب':'أون';$$('axHs').textContent=(c==='top'?'مساعدة':'مساعد')+' ONTOP · أجاوبك على طول';$$('axF').classList.toggle('top',c==='top')}
 function scrollEnd(){const m=$$('axM');m.scrollTop=m.scrollHeight}
 function addMsg(html,who,ch,btns,meta){
  const m=document.createElement('div');m.className='axm '+(who==='u'?'u':'b');
