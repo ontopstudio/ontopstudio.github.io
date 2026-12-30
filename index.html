@@ -1086,8 +1086,8 @@ add('print',[['طباعه',4],['تجليد',5],['اطار',5],['اطارات',5]
  const P=getS().print||[];
  return{h:'🖨️ <b>خدمات المطبعة:</b><ul>'+P.map(x=>'<li>'+x.i+' <b>'+esc(x.n)+'</b> — '+esc(x.d)+'</li>').join('')+'</ul>للطلب أو الاستفسار تواصل معنا عبر واتساب.',b:[waBtn('💬 اطلب / استفسر','أرغب بالاستفسار عن خدمات المطبعة'),B('خدمات المطبعة',{s:'#print'})]}},1);
 add('services',[['خدمات',4],['وش عندكم',6],['ايش عندكم',6],['وش تقدمون',6],['ماذا تقدمون',6],['ايش تقدمون',6],['عن الاستديو',5],['من انتم',5],['تعريف',3],['ايش تسوون',6],['وش تسوون',6]],()=>{
- const S=getS(),sin=(typeof SIN!=='undefined')?SIN:[];
- return{h:'📷 <b>داخل الاستديو:</b> '+sin.map(x=>esc(x.n.replace('تصوير ',''))).join('، ')+'.<br>🎉 <b>مناسبات وخارج الاستديو:</b> '+(S.studio||[]).map(x=>esc(x.n)).join('، ')+'.<br>🖨️ <b>المطبعة:</b> '+(S.print||[]).map(x=>esc(x.n)).join('، ')+'.',b:[B('📷 خدمات الاستديو',{s:'#studio'}),B('🖨️ المطبعة',{s:'#print'})]}});
+ const sin=(typeof SIN!=='undefined')?SIN:[];
+ return{h:'📷 <b>داخل الاستديو:</b> '+sin.map(x=>esc(x.n.replace('تصوير ',''))).join('، ')+'.<span style="display:block;height:6px"></span>💍 <b>الزواجات والمناسبات:</b> داخل القاعة وخارجها، والزواجات بعدسة المصوّرة حنان واصلي.<span style="display:block;height:6px"></span>📚 <b>الألبومات والمطبعة:</b> تصميم وطباعة وصناعة الألبومات، وإطارات ومطبوعات.<span style="display:block;height:6px"></span>🎓 <b>الدورات:</b> دورات تدريبية معتمدة في التصوير الفوتوغرافي.<span style="display:block;height:6px"></span>وش الخدمة اللي تهمك؟ 👇',b:[B('📷 خدمات الاستديو',{s:'#studio'}),B('💍 باقات الزواج',{q:'كم أسعار الباقات؟'}),B('📚 الألبومات',{s:'#albums'}),B('🎓 الدورات',{q:'هل عندكم دورات تصوير؟'})]}});
 add('offers',[['عروض',6],['عرض',2],['خصم',6],['تخفيض',6],['تنزيلات',6],['كود خصم',7]],()=>{
  const o=getS().offers||[];
  if(o.length)return{h:'🎁 <b>العروض الحالية:</b><ul>'+o.map(x=>'<li><b>'+esc(x.t)+'</b>'+(x.d?' — '+esc(x.d):'')+(x.e?' <small>('+esc(x.e)+')</small>':'')+'</li>').join('')+'</ul>'};
@@ -1152,7 +1152,7 @@ function addMsg(html,who,ch,btns,meta){
   const d=b.f?'data-f="'+b.f+'"':b.s?'data-s="'+b.s+'"':'data-q="'+esc(b.q)+'"';
   return'<button type="button" class="axbtn'+(b.p?' p':'')+'" '+d+'>'+esc(b.t)+'</button>'}).join('')+'</div>'}
  if(meta)s+='<div class="axfb" data-q="'+esc(meta.q)+'" data-i="'+esc(meta.i)+'"><span>هل كان الجواب مفيدًا؟</span><button type="button" data-fb="up" aria-label="مفيد">👍</button><button type="button" data-fb="dn" aria-label="غير مفيد">👎</button></div>';
- s+='</div>';m.innerHTML=s;$$('axM').appendChild(m);scrollEnd();return m}
+ s+='</div>';m.innerHTML=s;const M=$$('axM');M.appendChild(m);scrollEnd();if(who!=='u'&&m.offsetHeight>M.clientHeight-12)M.scrollTop+=m.getBoundingClientRect().top-M.getBoundingClientRect().top-8;return m}
 function ask(q){
  q=String(q||'').trim();if(!q||busy)return;busy=true;
  addMsg(esc(q),'u');
@@ -1162,7 +1162,7 @@ function ask(q){
   if(res){h=res.r.h;b=res.r.b;if(res.it.top)ch='top';if(['greet','thanks','price'].indexOf(res.it.id)<0)meta={q:q,i:res.it.id}}
   else{h='ما قدرت أفهم سؤالك تمامًا 🙏 تقدر تختار من الأسئلة السريعة، أو تراسل خدمة العملاء عبر واتساب وبنرد عليك.';b=[waBtn('💬 اسأل خدمة العملاء','مرحبًا، لدي استفسار: '+q)];logQ('miss',q)}
   setChar(ch);addMsg(h,'b',ch,b,meta);busy=false})}
-const CH=[['📍 وين موقعكم؟'],['🕒 هل الاستديو مفتوح الآن؟'],['🪪 هل عندكم تصوير أحوال؟'],['👥 تصورون رجال ونساء؟'],['💍 كم أسعار الباقات؟'],['📚 كم أسعار الألبومات؟'],['🛍 كيف أطلب ألبوم؟'],['⏳ كم مدة تجهيز الألبوم؟'],['🚚 هل يوجد توصيل؟'],['💳 ما طرق الدفع؟'],['🎓 هل عندكم دورات تصوير؟'],['🖨️ ما خدمات المطبعة؟']];
+const CH=[['✨ ما هي خدمات الاستديو لديكم؟'],['📍 وين موقعكم؟'],['🕒 هل الاستديو مفتوح الآن؟'],['🪪 هل عندكم تصوير أحوال؟'],['👥 تصورون رجال ونساء؟'],['💍 كم أسعار الباقات؟'],['📚 كم أسعار الألبومات؟'],['🛍 كيف أطلب ألبوم؟'],['⏳ كم مدة تجهيز الألبوم؟'],['🚚 هل يوجد توصيل؟'],['💳 ما طرق الدفع؟'],['🎓 هل عندكم دورات تصوير؟'],['🖨️ ما خدمات المطبعة؟']];
 $$('axC').innerHTML=CH.map(c=>'<button type="button">'+c[0]+'</button>').join('');
 const FN={
  book:()=>{if(typeof openBk==='function')openBk(null)},
